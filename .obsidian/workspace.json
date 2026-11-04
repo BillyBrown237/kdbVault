@@ -1,0 +1,243 @@
+{
+  "main": {
+    "id": "0c88d8efd892ad35",
+    "type": "split",
+    "children": [
+      {
+        "id": "76e8c2ffb90559d1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c1e025d2bf5e72f5",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Resources/Claude Skills/PL Coding Skills Bundle/design/SKILL.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "SKILL"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "d4c73d5be167232d",
+    "type": "split",
+    "children": [
+      {
+        "id": "c57223d61986b32c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e7adeb9aeeea681f",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "7e31f84c80c2d20d",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "b185a44a27e938c0",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "4ba9605f7e72eb9e",
+    "type": "split",
+    "children": [
+      {
+        "id": "4feabc29b4f81c7a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e5890b84682db627",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Resources/Claude Skills/PL Coding Skills Bundle/design/SKILL.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "ba7a87427e66c627",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Resources/Claude Skills/PL Coding Skills Bundle/design/SKILL.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "0af863909ed1f7ff",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "633383e883ff7eb8",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "9fe93890ab19ff60",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Resources/Claude Skills/PL Coding Skills Bundle/design/SKILL.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          },
+          {
+            "id": "376cfe657aacf735",
+            "type": "leaf",
+            "state": {
+              "type": "git-view",
+              "state": {},
+              "icon": "git-pull-request",
+              "title": "Source Control"
+            }
+          }
+        ],
+        "currentTab": 5
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "obsidian-git:Open Git source control": false,
+      "obsidian-kanban:Create new board": false,
+      "templater-obsidian:Templater": false
+    }
+  },
+  "active": "c1e025d2bf5e72f5",
+  "lastOpenFiles": [
+    "Resources/Claude Skills/PL Coding Skills Bundle/android-data-layer/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/android-compose-components/SKILL.md",
+    "Standards/Project Documentation Standard/Skill/SKILL.md",
+    "Projects/Social Proof Platform/Social Proof Platform.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/PL Coding Skills Bundle.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/pr-quiz/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/pr-quiz/scripts/publish_quiz.py",
+    "Resources/Claude Skills/PL Coding Skills Bundle/pr-quiz/scripts",
+    "Resources/Claude Skills/PL Coding Skills Bundle/pr-quiz/assets/pr-quiz.yml",
+    "Resources/Claude Skills/PL Coding Skills Bundle/pr-quiz/assets",
+    "Resources/Claude Skills/PL Coding Skills Bundle/pr-quiz",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-unit-testing/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-unit-testing",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-presentation-mvi/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-presentation-mvi",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-navigation/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-navigation",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-module-structure/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-module-structure",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-error-handling/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-error-handling",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-di-koin/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-data-layer/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-compose-components/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/kmp-compose-architecture/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/tokens.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/states.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/interview.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/error-framework.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/design-principles.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/build.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/references/accessibility.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/design/assets/brief.template.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/android-unit-testing/SKILL.md",
+    "Resources/Claude Skills/PL Coding Skills Bundle/android-ui-testing/SKILL.md"
+  ]
+}
