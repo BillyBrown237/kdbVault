@@ -59,6 +59,7 @@ Read `CLAUDE.md`, the standard, and `Standards/Engineering Standards.md`. For an
 | Operations | `new_item.py ... runbook` or `incident`; postmortems follow the project's postmortem template |
 | Change an approved document | Edit, add a change-log row, bump `version` and `updated` |
 | Change an accepted ADR | Create a new ADR that supersedes it; set the old one's status to `superseded` and link both ways |
+| Reusable AI prompt | No script: create `Delivery/<Project> - <Name> Prompt.md` by hand with `type: prompt`, following the standard's writing rule on prompts (header table, *How to use*, the prompt in one fenced `text` block with no wikilinks, change log); add it to the home note's *Document index* |
 | Grow the project | Re-run `scaffold_project.py` with the higher tier or new flags; it only adds missing documents and updates the home note |
 
 ## Step 4: validate and report

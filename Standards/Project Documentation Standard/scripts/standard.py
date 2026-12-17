@@ -37,7 +37,7 @@ VALID_TYPES = {
     "project", "prfaq", "brief", "prd", "capability-map", "glossary", "design-doc", "adr",
     "decision-log", "slo", "capacity-plan", "threat-model", "dpia", "process", "runbook",
     "template", "standard", "roadmap", "risk-register", "backlog", "epic", "story",
-    "checklist", "launch-plan", "incident", "research",
+    "checklist", "launch-plan", "incident", "research", "prompt",
 }
 STORY_REQUIRED_FIELDS = ("key", "title", "epic", "epic_key", "milestone", "story_type",
                          "priority", "points", "requirements", "depends_on", "status")

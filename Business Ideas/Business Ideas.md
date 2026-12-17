@@ -5,7 +5,7 @@ tags: [business-idea, hub]
 ---
 # Business Ideas
 
-Promising (mostly AI-powered) businesses to try once I'm stable. 16 ideas so far. Each has its own folder in `Ideas/` with an overview (outcome, buyers, issues to resolve, my notes), a *Prompts* note (copy-paste kit) and a *Test Log* (what I tried, costs, results). Where ideas came from is in `Sources/`.
+Promising (mostly AI-powered) businesses to try once I'm stable. 19 ideas so far. Each has its own folder in `Ideas/` with an overview (outcome, buyers, issues to resolve, my notes), a *Prompts* note (copy-paste kit) and a *Test Log* (what I tried, costs, results). Where ideas came from is in `Sources/`.
 
 > [!important] My goal: an extra **100,000 FCFA a month**, then scale
 > The source prices are a YouTuber's coaching pitch, so I set my own FCFA price in each idea note. **Clients for goal** = 100,000 ÷ my monthly price per client.
@@ -183,6 +183,7 @@ views:
 | --- | --- | --- |
 | [[Free Repo Offer Playbook]] | Free GitHub repos sold as done-for-you retainers to US SMBs and startups | 8 |
 | [[Local Business Repo Playbook]] | Same author, aimed at local businesses (dentists, HVAC, gyms, contractors, brokers) | 8 |
+| [[Pinterest Affiliate with Meta Muse]] | YouTube tutorial: Meta Muse runs a recipe Pinterest account + site that earns from Amazon affiliate links | 1 |
 
 ## How this section is organized
 

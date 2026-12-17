@@ -86,4 +86,5 @@ Repo checked 2026-11-04: it exists, ~47.5k stars, license MIT. Each item below i
 ## Log
 
 %% Decisions and status changes, newest first. Day-to-day test notes go in the Test Log. %%
+- 2026-11-14: this audit is now step 2 and 3 of the combined offer in [[AI-Built Site Fixes]] (added by Claude); this note stays as the source and prompt kit
 - 2026-11-04: added from [[Free Repo Offer Playbook]]

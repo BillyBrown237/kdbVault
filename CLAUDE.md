@@ -40,3 +40,4 @@ The folder and feature-note conventions below apply to projects created before t
 
 - [[Anti-Theft App]] — Android intruder-photo / anti-theft app; backlog and research notes in its folder.
 - [[QR Platform]] — free-to-use, proprietary QR code platform; reference project for the documentation standard (tier L, key QRP).
+- [[Orbit]] — free, local-first browser workspace extension (Chrome first): bookmarks, tabs and sessions, new-tab dashboard, notes and tasks (tier M, key ORB). Public name: Ndabo; "Orbit" is the internal project name.

@@ -1,17 +1,17 @@
 ---
 type: standard
 status: approved
-version: 1.1
+version: 1.2
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-13
 tags: [standard, documentation]
 ---
 # Project Documentation Standard
 
 | | |
 | --- | --- |
-| **Status** | Approved · version 1.1 |
+| **Status** | Approved · version 1.2 |
 | **Owner** | Aniki |
 | **Applies to** | Every project in `Projects/` created from 2026-11-04. Older projects adopt it when next reworked |
 | **Reference project** | [[QR Platform]] (tier L, the first project built this way) |
@@ -73,7 +73,7 @@ Projects/<Project>/
 ├─ Security/      <Project> - Threat Model.md · - Data Protection Impact Assessment.md
 ├─ Operations/    <Project> - Incident Response.md · - Postmortem Template.md · Runbooks/<Project> - RB-001 <Title>.md · Incidents/<Project> - YYYY-MM-DD - <title>.md
 ├─ Engineering/   <Project> - Engineering Notes.md · - API Style Guide.md · - Test Strategy.md
-├─ Delivery/      <Project> - Roadmap.md · - Risk Register.md · - Backlog.md · Epics/<KEY>-E01.md · Stories/<KEY>-101.md
+├─ Delivery/      <Project> - Roadmap.md · - Risk Register.md · - Backlog.md · - <Name> Prompt.md (optional, any tier) · Epics/<KEY>-E01.md · Stories/<KEY>-101.md
 └─ Launch/        <Project> - Production Readiness Review.md · - Launch Plan.md
 ```
 
@@ -88,7 +88,7 @@ Every note starts with YAML frontmatter:
 
 | Field | Required on | Values |
 | --- | --- | --- |
-| `type` | all | `project`, `prfaq`, `brief`, `prd`, `capability-map`, `glossary`, `design-doc`, `adr`, `decision-log`, `slo`, `capacity-plan`, `threat-model`, `dpia`, `process`, `runbook`, `template`, `standard`, `roadmap`, `risk-register`, `backlog`, `epic`, `story`, `checklist`, `launch-plan`, `research` |
+| `type` | all | `project`, `prfaq`, `brief`, `prd`, `capability-map`, `glossary`, `design-doc`, `adr`, `decision-log`, `slo`, `capacity-plan`, `threat-model`, `dpia`, `process`, `runbook`, `template`, `standard`, `roadmap`, `risk-register`, `backlog`, `epic`, `story`, `checklist`, `launch-plan`, `research`, `prompt` |
 | `project` | all project notes | `"[[<Project>]]"` |
 | `status` | all except `backlog`, `decision-log` | Documents: `draft`, `in-review`, `approved`, `superseded`. ADRs: `proposed`, `accepted`, `rejected`, `superseded`. Projects: `idea`, `planning`, `active`, `paused`, `done`, `archived`. Epics: `Backlog`, `In progress`, `Done`. Stories: `Backlog`, `Ready`, `In progress`, `In review`, `Done`, `Dropped` |
 | `created` | all | `YYYY-MM-DD` |
@@ -108,7 +108,8 @@ Every document then opens with a **header table** (status, owner, upstream and d
 6. **Facts vs. unknowns:** never invent facts, numbers, prices, laws or dates. Unknowns go to the document's *Open questions* table with an owner. Figures from research name their source and date; estimates are labeled as estimates.
 7. **Terms** are defined once in the project glossary and used exactly.
 8. **Language:** documents are written in the project's `language`. Field names, IDs and file names stay in English.
-9. **Diagrams** use Mermaid; **links** use `[[wikilinks]]`; inside tables, escape the alias pipe (`[[Note\|Alias]]`).
+9. **Prompts** (`type: prompt`, optional, in `Delivery/`) hold a reusable prompt for an AI session about the project: a header table, a *How to use* line, the prompt in one fenced `text` block (no wikilinks inside it), and a change log. A prompt gives instructions; it never states project facts, which stay in their own documents.
+10. **Diagrams** use Mermaid; **links** use `[[wikilinks]]`; inside tables, escape the alias pipe (`[[Note\|Alias]]`).
 
 ## 7. Lifecycle
 
@@ -155,3 +156,4 @@ python3 "Standards/Project Documentation Standard/scripts/validate_project.py" -
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | First version, generalized from the QR Platform documentation |
 | 1.1 | 2026-11-04 | Added the optional `research` type and `Strategy/<Project> - Competitor Research.md` for competitor and market research (first used by Social Proof Platform) |
+| 1.2 | 2026-11-13 | Added the optional `prompt` type and `Delivery/<Project> - <Name> Prompt.md` for reusable AI-session prompts (first used by Mboa Safe) |
