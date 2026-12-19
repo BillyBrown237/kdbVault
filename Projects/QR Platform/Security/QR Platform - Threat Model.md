@@ -2,10 +2,10 @@
 type: threat-model
 project: "[[QR Platform]]"
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, security, threat-model]
 ---
 # QR Platform - Threat Model
@@ -105,7 +105,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after m
 | T4 | API | **E**levation: accessing another workspace's codes (IDOR) | M | H | Workspace check in services + EF query filter + generated cross-workspace tests | L |
 | T5 | Routes | **T**ampering: direct modification of `routing.routes` | L | H | DB roles: redirect read-only; API only via application code; DB not exposed; audit log of route changes | L |
 | T6 | Redirect | **D**enial of service: request floods | M | H | Cloudflare DDoS protection, per-IP limits at Nginx, cache layers, no per-code caps | M |
-| T7 | Redirect | **I**nformation disclosure: enumerating short IDs to discover private links | M | L | 7-char random IDs, 404-burst limits per IP, no listing endpoints | L |
+| T7 | Redirect | **I**nformation disclosure: enumerating short IDs or guessing custom slugs to discover links | M | L | 7-char random IDs; custom slugs 6–32 characters are public identifiers chosen by the owner (not secrets, and the UI says so); 404-burst limits per IP; no listing endpoints | L |
 | T8 | Pages | **T**ampering/XSS: malicious page content attacking visitors | M | M | No user JavaScript, escaping, CSP, separate site from dashboard | L |
 | T9 | Uploads | Malicious files (polyglots, SVG with script, illegal images) | M | H | Type sniffing, re-encode raster images, reject uploaded SVG, `nosniff`, hash scanning (DD-007 §4.6) | M |
 | T10 | Worker / API | **I**nformation disclosure via SSRF when fetching user URLs | M | H | Guarded HTTP client blocking private, loopback and link-local ranges; limited redirects; timeouts | L |
@@ -121,7 +121,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after m
 
 ## 5. Security requirements (summary)
 
-- OWASP ASVS 4 Level 2 for V2 (authentication), V3 (sessions), V4 (access control), V5 (validation), V12 (files), V14 (configuration).
+- OWASP ASVS 5.0 Level 2 for V2 (validation and business logic), V5 (file handling), V6 (authentication), V7 (session management), V8 (authorization), V13 (configuration).
 - Security headers on all hosts: HSTS (preload after M2 stabilizes), CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - Dependency updates weekly; critical CVEs patched within 72 hours.
 - Weekly OWASP ZAP baseline scan; authenticated scan before each milestone launch.
@@ -140,3 +140,4 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after m
 | Date | Scope | Outcome |
 | --- | --- | --- |
 | 2026-11-04 | Initial model for M0–M2 | In review |
+| 2026-12-19 | Added custom slugs to T7; updated to OWASP ASVS 5.0 | In review |

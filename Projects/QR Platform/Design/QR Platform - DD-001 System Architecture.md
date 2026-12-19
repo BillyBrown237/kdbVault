@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-001
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-001 System Architecture
@@ -41,7 +41,7 @@ It must run on one VPS (4 vCPU, 8 GB RAM, 200 GB disk), be built and operated by
 
 **Hard constraints:** one Contabo VPS (4 vCPU, 8 GB RAM, 200 GB disk, Ubuntu 24.04) · brand and domains undecided, so every domain is configuration · no payments handled by the platform.
 
-**Performance targets (to confirm with load tests on the VPS):** redirect p95 under 20 ms at the origin on a cache hit, at least 1,000 redirects per second sustained · dashboard API p95 under 200 ms · public tool pages usable on a 3G connection (under 200 KB of JavaScript for the generator page).
+**Performance targets (to confirm with load tests on the VPS):** redirect p95 under 20 ms at the origin on a cache hit, at least 1,000 redirects per second sustained · dashboard API p95 under 200 ms · public tool pages usable on a mid-range Android over 4G (under 200 KB of JavaScript for the generator page).
 
 **Non-goals**
 - Multi-region or active-active deployment (single region until [[QR Platform - Roadmap|M8]]).
@@ -110,7 +110,7 @@ The only thing the stacks share is an external Docker network, `qrp-edge`, creat
 
 ### 3.1 Domains
 
-Three hostnames, all from configuration ([[QR-ADR-015 - Separate short domain for redirects and user content|ADR-015]]):
+Three hostnames from two registrable domains, all from configuration ([[QR-ADR-015 - Separate short domain for redirects and user content|ADR-015]]):
 
 | Setting | Example | Serves |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ Modules/Codes/
 
 Rules, enforced by `ArchitectureTests` (NetArchTest):
 - A module never references another module's internal or infrastructure project.
-- Each module owns one PostgreSQL schema and its own `DbContext`; no cross-schema joins in code. Reads across modules go through `Contracts` interfaces; writes across modules go through integration events.
+- Each module owns one PostgreSQL schema and its own `DbContext`; no cross-schema joins in code. Reads across modules go through `Contracts` interfaces; writes across modules go through integration events, except the synchronous route and account-deletion paths in [[QR-ADR-021 - Synchronous route and deletion writes across modules|ADR-021]]: the calling module invokes Routing's contract inside its own transaction, and Routing writes its own schema.
 - Hosts are the only place modules are composed.
 - No MediatR (licence changed to commercial in 2025); plain application services with explicit interfaces, and a small in-house dispatcher for integration events.
 
@@ -223,6 +223,7 @@ flowchart LR
   ACC[Accounts] -- UserDeleted --> COD[Codes]
   ACC -- UserDeleted --> PAG[Pages]
   ACC -- UserDeleted --> ANA[Analytics]
+  ACC -. tombstone and cut-off via contract (ADR-021) .-> ROU
   COD -- DynamicCodeCreated / DestinationChanged / StatusChanged --> ROU[Routing]
   PAG -- PagePublished / PageUnpublished --> ROU
   COD -- DestinationChanged --> SAF[Safety]
@@ -232,6 +233,8 @@ flowchart LR
 ```
 
 Events are written to the publishing module's `outbox` table in the same transaction as the change, then delivered by the worker (§8). Delivery is at-least-once, so every handler is idempotent.
+
+Account deletion uses a synchronous Routing contract call for the tombstone and redirect cut-off before the response; its `UserDeleted` event deletes the other modules' rows and files ([[QR Platform - DD-005 Identity and Access#3.5 Account deletion|DD-005 §3.5]], [[QR-ADR-021 - Synchronous route and deletion writes across modules|ADR-021]]).
 
 ## 6. Data model
 
@@ -284,7 +287,7 @@ A tombstone keeps only the ID and dates. Inserting a new ID uses `INSERT … ON 
 | `rules` | `jsonb` null | Compiled rule set ([[QR Platform - DD-002 Redirect Service|DD-002]]) |
 | `page_ref` | `uuid` null | For mode 3 |
 | `state` | `smallint` | active, paused, expired, blocked, deleted |
-| `flags` | `integer` | Bit flags: opt-in GPS, opt-in pixels, password, analytics off |
+| `flags` | `integer` | Bit flags: opt-in GPS, opt-in pixels, password, analytics off, safety warning (DD-007 §4.4) |
 | `version` | `bigint` | Increments on every change; used for cache invalidation |
 
 **`codes.codes`**
@@ -322,7 +325,7 @@ A tombstone keeps only the ID and dates. Inserting a new ID uses `INSERT … ON 
 | `short_id` | `varchar(32)` | |
 | `country` | `char(2)` null | Derived from IP in the redirect host; IP discarded |
 | `device`, `os`, `browser` | `smallint` | Categories, not raw user agents |
-| `visitor_hash` | `bytea` | Daily-salted hash ([[QR Platform - DD-004 Scan Analytics and Privacy|DD-004]]); unusable after the salt is destroyed |
+| `visitor_hash` | `bytea` null | Daily-salted hash ([[QR Platform - DD-004 Scan Analytics and Privacy|DD-004]]); null when the daily salt is unavailable; unusable after the salt is destroyed |
 | `rule_id` | `uuid` null | Which redirect rule matched |
 | `latitude`, `longitude` | `numeric(8,5)` null | Only with opt-in GPS and scanner consent |
 | `referrer_host` | `varchar(255)` null | Host only, never the full URL |
@@ -366,7 +369,7 @@ One `worker` host, several `BackgroundService`s:
 | `route-invalidated` pub/sub | Clear in-process caches | — |
 | `scans` stream | Scan events awaiting ingestion | Trimmed to about 1M entries |
 | `scans:{key}` counter | Scan-number rules and owner scan limits | No TTL; rebuilt from `scan_daily` if lost |
-| `salt:{yyyyMMdd}` | Visitor hash salt | 25 hours |
+| `salt:{yyyyMMdd}` | Visitor hash salt, created with `SET NX` and cached in redirect process memory (DD-004 §3.2) | 25 hours |
 | `rl:*` | Fair-use and rate-limit counters | Window length |
 | `usage:*` | Platform tool counters | Until flushed |
 
@@ -425,3 +428,4 @@ Testing follows [[QR Platform - Test Strategy]]. The architecture is built in [[
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | Split from the Technical Architecture Specification v1.0 (archived); added alternatives and cross-cutting concerns |
+| 1.1 | 2026-12-19 | Fixed network target to 4G; aligned two domains and three hostnames; added ADR-021 synchronous exceptions, warning flag, nullable visitor hash and salt caching |

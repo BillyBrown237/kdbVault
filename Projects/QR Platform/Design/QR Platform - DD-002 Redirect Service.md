@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-002
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-002 Redirect Service
@@ -41,7 +41,7 @@ Every dynamic code and link-in-bio page resolves through one service. It is the 
 | Requirement | How this design meets it |
 | --- | --- |
 | FR-040 dynamic codes | Short IDs allocated in the registry (§4.5); route created with the code |
-| FR-041 edits apply on next scan | Synchronous route write plus cache invalidation (§4.6) |
+| FR-041 edits apply on next scan | Synchronous route write through the Routing contract plus cache invalidation (§4.6, [[QR-ADR-021 - Synchronous route and deletion writes across modules|ADR-021]]) |
 | FR-043, FR-044 pause, schedule, expiry, owner scan limit | Route `state` and rules (§4.2, §4.3); schedules applied by the worker every minute |
 | FR-045 clear pages for non-active codes | System pages (§4.2) |
 | FR-046 no reuse | Tombstones in the registry (§4.5) |
@@ -80,7 +80,7 @@ flowchart LR
 | --- | --- |
 | Active, direct | `302 Found` to the destination, `Cache-Control: private, no-store` so edits apply instantly and Cloudflare never caches it |
 | Active, page | Server-rendered link-in-bio or landing page (plain HTML and CSS, no JavaScript by default) |
-| Active, interstitial | Password, consent (opt-in GPS or pixels) or safety warning page, then redirect |
+| Active, interstitial | Password, consent (opt-in GPS or pixels) or safety warning page (mode 2 with the safety-warning flag, DD-007 §4.4), then redirect. "Continue anyway" on a warning page sets an HttpOnly cookie scoped to that short ID and route version for at most 1 hour; a new route version shows the warning again |
 | Paused / expired | Owner's custom fallback page if set, else a neutral system page |
 | Blocked | Warning page: reported as unsafe; no link to the destination |
 | Deleted (tombstone) | `410 Gone` neutral page: no content here, contact whoever printed this code |
@@ -204,15 +204,15 @@ public sealed class ShortIdGenerator : IShortIdGenerator
 }
 ```
 
-The registry insert (`ON CONFLICT DO NOTHING`, then retry up to a configured `MaxAttempts`) is the uniqueness guarantee, not the generator. Custom slugs share the same table, are lowercase, 3 to 32 characters, and checked against a reserved-words list (`api`, `admin`, `login`, …) and the URL safety rules.
+The registry insert (`ON CONFLICT DO NOTHING`, then retry up to a configured `MaxAttempts`) is the uniqueness guarantee, not the generator. Custom slugs share the same table, are lowercase, 6 to 32 characters, and checked against a reserved-words list (`api`, `admin`, `login`, …) and the URL safety rules. A slug is a public identifier chosen by the owner, not a secret: it can be guessed and may include the owner's name, and the UI says so. Content that must not be guessed uses a random short ID.
 
 The registry table `routing.short_ids` and the projection `routing.routes` are defined in [[QR Platform - DD-001 System Architecture#6.2 Tables (initial)|DD-001 §6.2]].
 
 ### 4.6 Route propagation
 
-*Changed from the archived TAS, which projected routes only through the outbox; that made every edit depend on the worker being up.*
+*Changed from the archived TAS, which projected routes only through the outbox; that made every edit depend on the worker being up. This is a deliberate exception to the default cross-module write rule in DD-001 §4.4, recorded in [[QR-ADR-021 - Synchronous route and deletion writes across modules|ADR-021]].*
 
-1. When the Codes or Pages module changes anything that affects resolution, it calls the Routing contract `IRouteWriter` **inside the same database transaction** (shared connection and transaction across the two `DbContext`s). `routing.routes` is therefore never behind the source of truth.
+1. When the Codes or Pages module changes anything that affects resolution, it calls the Routing contract `IRouteWriter` **inside the same database transaction** (shared connection and transaction across the two `DbContext`s). Routing writes `routing.routes`; the calling module never writes Routing's schema directly. `routing.routes` is therefore never behind the source of truth.
 2. After commit, the API writes the new route to Redis and publishes `route-invalidated` with the short ID and version. Redirect instances drop that key from their in-process cache.
 3. If step 2 fails (Redis down), the outbox event `RouteChanged` makes the worker's `RouteProjector` retry until Redis is updated.
 4. Worst case without Redis and without pub/sub: in-process entries expire after 60 seconds and are re-read from PostgreSQL. Propagation is therefore bounded at about 60 seconds even with the cache and worker down.
@@ -243,8 +243,8 @@ sequenceDiagram
 | Failure | Effect on scanners | Detection | Mitigation |
 | --- | --- | --- | --- |
 | API or website down | None | Uptime probes | Redirect host doesn't depend on either |
-| Worker down | None for redirects; schedules and expiries delayed; analytics delayed | Health check, stream lag alert | Synchronous route writes (§4.6); scan events buffered in Redis stream |
-| Redis down | Slightly slower (PostgreSQL reads); scan events buffered in memory then dropped when the channel is full; scan-number rules use last known counter | Health check | Fallback to PostgreSQL; counters rebuilt from `scan_daily` |
+| Worker down | None for redirects; schedules and expiries delayed; analytics delayed | Health check, stream lag alert ([[QR Platform - RB-008 Analytics Stream Lag|RB-008]]) | Synchronous route writes (§4.6); scan events buffered in Redis stream |
+| Redis down | Slightly slower (PostgreSQL reads); scan events buffered in memory then dropped when the channel is full; scan-number rules use last known counter; visitor hash uses the cached salt, or null when none is cached | Health check | Fallback to PostgreSQL; counters rebuilt from `scan_daily`; salt fallback in DD-004 §3.2 |
 | PostgreSQL down | Codes in Redis or in-process cache keep working; uncached codes get a 503 page | Health check | Redis TTL 7 days covers active codes; stale in-process copy up to 24 h |
 | Redis and PostgreSQL down | Recently scanned codes keep working from the in-process copy | Health check | Stale-on-error window 24 h |
 | Redirect process crash | Requests fail until restart (seconds) | Probe, container restart count | `restart: always`; two replicas once memory allows |
@@ -278,7 +278,7 @@ A cache hit is a dictionary lookup plus a 302; the budget is dominated by TLS (t
 
 - A redirect service is an open redirect by design; abuse is handled by [[QR Platform - DD-007 Trust and Safety|DD-007]] (checks on save, periodic re-checks, reports, warning pages).
 - Redirect host database role: `SELECT` on `routing.routes` only.
-- No cookies are set on `SHORT_DOMAIN` except on consent interstitials, which store the scanner's choice for that code only.
+- No cookies are set on `SHORT_DOMAIN` except on consent and warning interstitials, which store the scanner's choice for that code only (a warning cookie lasts at most 1 hour and is tied to the route version).
 - Scan recording rules: [[QR Platform - DD-004 Scan Analytics and Privacy|DD-004]].
 
 ## 10. Testing and rollout
@@ -299,3 +299,4 @@ A cache hit is a dictionary lookup plus a 302; the budget is dominated by TLS (t
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | From TAS §5.3 and §6 (archived); added synchronous propagation, destination rules, failure modes, alternatives |
+| 1.1 | 2026-12-19 | Added ADR-021 reference; clarified warning interstitial and continue cookie; custom slugs 6–32 and public; Redis-down salt path; RB-008 link |

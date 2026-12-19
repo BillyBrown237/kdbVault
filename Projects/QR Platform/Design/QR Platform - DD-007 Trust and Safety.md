@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-007
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-007 Trust and Safety
@@ -76,7 +76,7 @@ Implements [[QR-ADR-006 - Limits on creation never on scans|ADR-006]] and [[QR-A
 | Browser bulk batch | 5,000 rows |
 | Redirect traffic | Never limited per code; Nginx and the redirect host limit per IP only for abusive rates (e.g. above 50 requests per second from one IP) |
 
-**URL safety:** destinations are checked when saved (2-second timeout; if the checker is unavailable, the save succeeds and the check is queued), re-checked every 7 days and on sudden scan spikes. Google Safe Browsing's free Lookup API is limited to non-commercial use; a donation-funded free platform should qualify, but confirm, and keep Google Web Risk as the fallback behind the same `IUrlReputationService` interface.
+**URL safety:** destinations are checked when saved (2-second timeout; if the checker is unavailable, the save succeeds and the check is queued), re-checked every 7 days and on sudden scan spikes. The worker keeps Google Safe Browsing's local hash-prefix lists, refreshed through the free Update API, and checks URLs against them locally. When it asks Google to confirm a prefix match, it sends only the hashed prefix, never the full destination URL ([[QR Platform - Data Protection Impact Assessment|DPIA]] §4). The free API is limited to non-commercial use; a donation-funded free platform should qualify, but confirm, and keep Google Web Risk as the fallback behind the same `IUrlReputationService` interface.
 
 **Auto-flags:** several unsafe destinations from one account, the same destination across many new accounts, bursts of creation at the limit, many reports on one code. Effects: creation paused for the account, flagged destinations moved to the warning page, admin queue entry. Clean existing codes keep working.
 
@@ -100,7 +100,7 @@ Signals combine into a risk score per code and per account; thresholds in config
 | Step | Trigger | Effect on scanners | Effect on owner |
 | --- | --- | --- | --- |
 | 1 Flag | Score above review threshold | None | None (queued for operator) |
-| 2 Warn | Medium-high score, or several reports | Warning interstitial with "continue anyway" | Notified, can appeal |
+| 2 Warn | Medium-high score, or several reports | Warning interstitial with "Continue anyway" (route mode 2 with the safety-warning flag; the choice sets a cookie scoped to the code and route version, DD-002 §4.2) | Notified, can appeal |
 | 3 Block code | Decisive signal or high score | Warning page, no link to the destination | Notified with reason, can appeal |
 | 4 Restrict account | Several blocked codes, or coordinated abuse | Account's clean codes keep working | Creation and edits paused |
 | 5 Suspend account | Confirmed malicious account | All its codes show the warning page | Notified; data deleted after the appeal window |
@@ -108,7 +108,7 @@ Signals combine into a risk score per code and per account; thresholds in config
 ### 4.5 Reporting and appeals
 
 - Every system page, interstitial and link-in-bio page has a **Report** link: reason, optional details, CAPTCHA. No account needed.
-- The operator queue groups reports by code, shows signals, and offers block, warn, clear. Blocking takes effect within one minute (route state change).
+- The operator queue groups reports by code, shows signals, and offers block (state `blocked`), warn (mode 2 with the safety-warning flag) or clear (back to the normal mode). Blocking takes effect within one minute (route state change).
 - Owners appeal from the dashboard; the operator answers within 7 days. Automated blocks from reputation lists are lifted automatically when a re-check comes back clean twice in 24 hours.
 - Legal requests (court orders, law enforcement) are logged and handled manually; a public transparency count is published yearly.
 
@@ -128,7 +128,7 @@ Daily job checks `SHORT_DOMAIN` against Google Safe Browsing status, major DNS b
 | Review model | Manual review of new accounts; fully automated rules with an appeal queue | **Automated + queue** ([[QR-ADR-011 - Automatic abuse thresholds\|ADR-011]]); manual review doesn't scale for one operator |
 | Gate on dynamic codes | None; email confirmation; phone verification | **Email confirmation.** Phone verification adds cost and excludes users; email stops most automated abuse |
 | Interstitial for every new account's codes | Yes; only when risky | **Only when risky.** A blanket interstitial hurts legitimate small businesses most |
-| Reputation provider | Safe Browsing Lookup (free, non-commercial terms); Web Risk (paid beyond free quota); open feeds (PhishTank, URLhaus) | **Safe Browsing, with open feeds as extra signals**, behind `IUrlReputationService` so Web Risk can replace it |
+| Reputation provider | Safe Browsing Lookup API (full URL sent; free, non-commercial terms); Safe Browsing Update API (hash-prefix lookups, local list); Web Risk (paid beyond free quota); open feeds (PhishTank, URLhaus) | **Safe Browsing Update API with hash-prefix lookups**, with open feeds as extra signals, behind `IUrlReputationService` so Web Risk can replace it: full destination URLs can contain personal data in query strings (DPIA §4) |
 | Separate short domain | Same domain as the app; separate domain | **Separate** ([[QR-ADR-015 - Separate short domain for redirects and user content\|ADR-015]]): if it is ever blocklisted, the website, dashboard and email keep working |
 
 ## 6. Cross-cutting concerns
@@ -148,7 +148,7 @@ Rule engine unit tests with recorded signal fixtures; integration tests for bloc
 
 | # | Question | Status |
 | --- | --- | --- |
-| 1 | Safe Browsing terms for this use | Open (PRD Q3) |
+| 1 | Safe Browsing terms for this use | Open (PRD Q3); the API method is decided: hash-prefix Update API (§4.2) |
 | 2 | Brand keyword lists per market: who maintains them? | Operator, quarterly |
 | 3 | Cloudflare CSAM tool availability on our plan | Confirm in M2 |
 
@@ -157,3 +157,4 @@ Rule engine unit tests with recorded signal fixtures; integration tests for bloc
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | New design doc; absorbs TAS §13 (archived) |
+| 1.1 | 2026-12-19 | Mapped Warn to route mode 2 with the safety-warning flag; chose hash-prefix Safe Browsing Update API; clarified operator warn and clear |

@@ -2,10 +2,10 @@
 type: process
 project: "[[QR Platform]]"
 status: approved
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, operations, incident]
 ---
 # QR Platform - Incident Response
@@ -74,3 +74,12 @@ Hosted **off the VPS** (a static page on a free external host, or a hosted statu
 | [[QR Platform - RB-004 Failed Deploy\|RB-004]] | Smoke test failed, errors after deploy |
 | [[QR Platform - RB-005 Disk Full\|RB-005]] | Disk > 85% |
 | [[QR Platform - RB-006 Leaked Secret\|RB-006]] | Secret exposed |
+| [[QR Platform - RB-007 Backup Failure\|RB-007]] | Backup timer failed, backup missing or late, backup older than 24 hours |
+| [[QR Platform - RB-008 Analytics Stream Lag\|RB-008]] | SLO-6 alert, oldest unprocessed scan event older than 5 minutes, dropped scan events |
+
+## 7. Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0 | 2026-11-04 | First version |
+| 1.1 | 2026-12-19 | Added RB-007 (backup failure) and RB-008 (analytics stream lag) to the runbook table |

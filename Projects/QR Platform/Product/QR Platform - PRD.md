@@ -2,10 +2,10 @@
 type: prd
 project: "[[QR Platform]]"
 status: in-review
-version: 3.0
+version: 3.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 supersedes: "Specification v2.3 (archived)"
 tags: [qr-platform, product, prd]
 ---
@@ -183,7 +183,7 @@ Priority uses MoSCoW within the milestone: **Must** (milestone doesn't ship with
 | NFR-006 | Privacy | No raw IP address stored; raw scan events kept ≤ 30 days; no third-party trackers on platform pages | [[QR Platform - Data Protection Impact Assessment]] |
 | NFR-007 | Accessibility | WCAG 2.2 AA for public tools, pages' default themes and dashboard | axe in CI, manual screen-reader pass |
 | NFR-008 | Localization | 100% of user-facing text in English and French | Build fails on missing keys |
-| NFR-009 | Security | Authentication and session management meet OWASP ASVS 4 Level 2; user-generated content served from a separate site | [[QR Platform - Threat Model]] |
+| NFR-009 | Security | Authentication and session management meet OWASP ASVS 5.0 Level 2; user-generated content served from a separate site | [[QR Platform - Threat Model]] |
 | NFR-010 | Durability | Data loss ≤ 24 hours (RPO); service restored within 4 hours (RTO) after total server loss | Monthly restore drill |
 | NFR-011 | Cost | Infrastructure cost per million scans measured monthly and published | Costs page |
 | NFR-012 | Compatibility | Latest two versions of Chrome, Safari (iOS), Firefox, Samsung Internet; Chrome on Android 9+ | Playwright, device checks |
@@ -225,7 +225,7 @@ Every metric is computed from aggregate counts the platform already needs; none 
 
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
-| Q1 | Brand name and the three domains | Aniki | Before M1 launch |
+| Q1 | Brand name and the two domains (three hostnames: `APP_DOMAIN`, `API_DOMAIN`, `SHORT_DOMAIN`) | Aniki | Before M1 launch |
 | Q2 | Do Buy Me a Coffee and Selar pay out to Cameroon? | Aniki | Before M1 launch |
 | Q3 | Google Safe Browsing terms for a donation-funded service, or budget for Web Risk | Aniki | Before M2 beta |
 | Q4 | Legal structure for receiving donations; obligations under Cameroon's personal data law and the GDPR | Aniki | Before M2 launch |
@@ -236,3 +236,4 @@ Every metric is computed from aggregate counts the platform already needs; none 
 | Version | Date | Change |
 | --- | --- | --- |
 | 3.0 | 2026-11-04 | Rewritten as a PRD with personas, journeys, traceable requirements and metrics; replaces Specification v2.3 |
+| 3.1 | 2026-12-19 | NFR-009 uses OWASP ASVS 5.0; Q1 states two domains and three hostnames |

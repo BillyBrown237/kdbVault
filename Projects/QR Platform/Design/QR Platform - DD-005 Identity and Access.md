@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-005
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-005 Identity and Access
@@ -26,7 +26,7 @@ Accounts exist for persistence, not access ([[QR-ADR-005 - Accounts for persiste
 ## 2. Goals and non-goals
 
 **Goals**
-- Meet OWASP ASVS 4 Level 2 for authentication and session management.
+- Meet OWASP ASVS 5.0 Level 2 for authentication and session management.
 - No token readable by JavaScript; a stolen XSS on the app can't exfiltrate a session.
 - Workspace isolation proven by automated tests.
 - Deleting an account leaves no personal data behind and never frees short IDs.
@@ -75,28 +75,28 @@ Accounts exist for persistence, not access ([[QR-ADR-005 - Accounts for persiste
 
 ### 3.5 Account deletion
 
-Implements [[QR-ADR-008 - Account deletion clears everything|ADR-008]]:
-1. User confirms; the dialog shows active dynamic codes and pages, and offers an export.
-2. Accounts deletes the Identity user and API keys, and publishes `UserDeleted`.
-3. Codes, Pages, Analytics and Files delete everything they own for that user.
-4. Routing tombstones every short ID of that user (`target_id = null`, `status = tombstone`) and projects state `deleted`.
-5. Redirect host serves the neutral page for those IDs. Nothing about the former owner remains.
+Implements [[QR-ADR-008 - Account deletion clears everything|ADR-008]] and the synchronous exception in [[QR-ADR-021 - Synchronous route and deletion writes across modules|ADR-021]].
 
-Handlers are idempotent; a nightly job verifies that no rows remain for deleted users.
+1. User confirms (re-authenticated); the dialog shows active dynamic codes and pages, and offers an export.
+2. In one database transaction, Accounts deletes the Identity user, sessions and API keys, records `UserDeleted` in its outbox, and calls Routing's contract to tombstone every short ID of that user (`target_id = null`, `status = tombstone`) and set the route state to `deleted` with a new route version; Routing records `RouteChanged` in its outbox too. Routing writes its own `routing.*` tables (ADR-021).
+3. After commit, the API writes the deleted routes to Redis and publishes `route-invalidated`. If Redis is down, Routing's `RouteChanged` outbox event lets the worker retry, and the redirect host's 60-second in-process expiry bounds propagation (DD-002 §4.6). The API returns `202 Accepted` and signs the user out. The redirect cut-off never depends on the worker: after invalidation the next scan gets the neutral 410 page, and if Redis is down the cut-off is bounded at 60 seconds.
+4. The worker delivers `UserDeleted` to Codes, Pages, Analytics and Files, which hard-delete everything they own for that user (rows, files, aggregates). Handlers are idempotent. If the worker is down, this bulk delete waits in the outbox and runs when the worker recovers, while the codes already show the neutral page.
+5. A nightly job verifies that no rows remain for deleted users and reports any leftover to the operator.
 
 ```mermaid
 sequenceDiagram
   participant U as User
   participant A as API (Accounts)
+  participant P as PostgreSQL
+  participant C as Redis / redirect caches
   participant O as Outbox / worker
   participant M as Codes, Pages, Analytics, Files
-  participant R as Routing
   U->>A: DELETE /v1/account (after warning + re-authentication)
-  A->>A: delete Identity user, sessions, API keys; record UserDeleted
+  A->>P: BEGIN; delete Identity user, sessions, API keys; record UserDeleted; call Routing contract → tombstone short IDs, state = deleted; COMMIT
+  A->>C: write deleted routes; publish route-invalidated
   A-->>U: 202 Accepted, signed out
-  O->>M: UserDeleted → delete owned rows and files
-  O->>R: UserDeleted → tombstone short IDs, state = deleted
-  R-->>R: invalidate caches → neutral 410 page
+  Note over C: next scan gets the neutral 410 page (or within 60 s if Redis is down)
+  O->>M: UserDeleted → hard-delete owned rows, files and aggregates
 ```
 
 Deletion requires re-entering the password (or a fresh Google sign-in) within the last 5 minutes.
@@ -108,7 +108,7 @@ Deletion requires re-entering the password (or a fresh Google sign-in) within th
 | Identity provider | Hosted (Auth0, Clerk); self-hosted Keycloak; Auth.js in Next.js; ASP.NET Core Identity | **ASP.NET Core Identity** ([[QR-ADR-016 - Cookie authentication with ASP.NET Core Identity\|ADR-016]]). Hosted providers cost money per user at scale and hold user data elsewhere; Keycloak needs about 1 GB of RAM; Auth.js would put identity in the frontend, against [[QR-ADR-019 - Separate repositories and Docker stacks for frontend and backend\|ADR-019]] |
 | Session transport | JWT in localStorage; JWT in memory + refresh cookie; HttpOnly session cookie | **HttpOnly cookie.** Simplest secure option when app and API share a registrable domain; revocation is immediate |
 | Ownership | Resources owned by users; by workspaces | **Workspaces from day one**, so teams in M3 need no data migration |
-| Deletion | Soft delete with grace period; immediate hard delete | **Immediate hard delete** after re-authentication, matching the promise in the terms; export offered first |
+| Deletion | Soft delete with grace period; immediate hard delete | **Immediate cut-off, then hard delete** after re-authentication, matching the promise in the terms; export offered first. The tombstone and redirect cut-off are synchronous in the request; bulk row and file deletion runs from the outbox (ADR-021) |
 | Login | Passwords; magic links only | **Passwords + Google**, magic links considered later: email delivery in some markets is slow or lands in spam |
 
 ## 5. Cross-cutting concerns
@@ -136,3 +136,4 @@ Integration tests for every auth flow, lockout, session revocation, CSRF rejecti
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | From TAS §5.4 and §11 (archived); added credentials policy, authorization model, export, alternatives |
+| 1.1 | 2026-12-19 | Made the tombstone and redirect cut-off synchronous in the delete request (ADR-021); bulk delete stays on the outbox; ASVS 5.0 |

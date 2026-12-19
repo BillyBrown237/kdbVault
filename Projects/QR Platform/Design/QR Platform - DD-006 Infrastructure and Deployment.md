@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-006
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-006 Infrastructure and Deployment
@@ -129,11 +129,12 @@ PostgreSQL and Redis sit only on `internal`, which has no route to the internet 
 | worker | 512 MB |
 | redirect | 384 MB |
 | nginx, uptime-kuma | about 400 MB |
-| OS, Docker, page cache headroom | about 2.7 GB |
+| OS, Docker, page cache headroom | about 2.5 GB |
+| **Total** | **about 8 GB** |
 
 ### 3.3 Network and host hardening
 
-- Cloudflare proxies all three domains; origin firewall (ufw) accepts 80/443 only from Cloudflare's IP ranges, and SSH with keys only. Docker bypasses ufw for published ports, which is why only Nginx publishes any. *Alternative:* a Cloudflare Tunnel (`cloudflared`) removes public 80/443 entirely.
+- Cloudflare proxies all three hostnames (two registrable domains); origin firewall (ufw) accepts 80/443 only from Cloudflare's IP ranges, and SSH with keys only. Docker bypasses ufw for published ports, which is why only Nginx publishes any. *Alternative:* a Cloudflare Tunnel (`cloudflared`) removes public 80/443 entirely.
 - Nginx trusts `CF-Connecting-IP` only from Cloudflare ranges, sets security headers, limits request body sizes, and routes by host.
 - Unattended security upgrades, fail2ban on SSH, a non-root deploy user, Docker log rotation (`max-size 20m`, 5 files).
 
@@ -151,6 +152,7 @@ PostgreSQL and Redis sit only on `internal`, which has no route to the internet 
 - **Not backed up:** Redis (rebuildable by design, and the visitor salt must not be kept).
 - **Restore drill:** monthly, restore the latest dump into a scratch container and run a smoke query; result noted in the vault.
 - **Targets:** RPO 24 hours, RTO 4 hours at first. Point-in-time recovery (pgBackRest with WAL archiving) once real users depend on it.
+- **Failure handling:** a failed, missing or late backup raises an alert and is handled with [[QR Platform - RB-007 Backup Failure|RB-007]].
 
 ### 3.6 Observability
 
@@ -241,3 +243,4 @@ The whole M0 milestone is this design: empty stacks deployed end to end, a rollb
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | From TAS §14, §16–§18 (archived); added secrets, roles, migration path, alternatives |
+| 1.1 | 2026-12-19 | Fixed memory headroom to 2.5 GB with a total row; clarified two domains and three hostnames; linked RB-007 for backup failure |

@@ -2,7 +2,7 @@
 type: decision-log
 project: "[[QR Platform]]"
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, adr]
 ---
 # QR Platform - Decision Log
@@ -31,3 +31,4 @@ Architecture decision records in the options-considered format (context, drivers
 | [[QR-ADR-018 - Single monorepo\|ADR-018]] | Single monorepo | superseded |
 | [[QR-ADR-019 - Separate repositories and Docker stacks for frontend and backend\|ADR-019]] | Separate repositories and Docker stacks for frontend and backend | accepted |
 | [[QR-ADR-020 - Documentation system\|ADR-020]] | Documentation system | accepted |
+| [[QR-ADR-021 - Synchronous route and deletion writes across modules\|ADR-021]] | Synchronous route and deletion writes across modules | accepted |

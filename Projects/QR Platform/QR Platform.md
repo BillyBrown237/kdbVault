@@ -12,7 +12,7 @@ uptime_promise: true
 public_api: true
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [project, qr, dotnet, nextjs, postgresql, free-tools]
 ---
 # QR Platform
@@ -55,13 +55,13 @@ flowchart LR
 | | [[QR Platform - DD-005 Identity and Access\|DD-005 Identity and access]] | In review |
 | | [[QR Platform - DD-006 Infrastructure and Deployment\|DD-006 Infrastructure and deployment]] | In review |
 | | [[QR Platform - DD-007 Trust and Safety\|DD-007 Trust and safety]] | In review |
-| Decisions | [[QR Platform - Decision Log\|Decision log]] (20 ADRs) | 15 accepted, 4 proposed, 1 superseded |
+| Decisions | [[QR Platform - Decision Log\|Decision log]] (21 ADRs) | 16 accepted, 4 proposed, 1 superseded |
 | Reliability | [[QR Platform - SLOs and Error Budgets\|SLOs and error budgets]] | In review |
 | | [[QR Platform - Capacity Plan\|Capacity plan]] | Draft |
 | Security | [[QR Platform - Threat Model\|Threat model]] | In review |
 | | [[QR Platform - Data Protection Impact Assessment\|Data protection impact assessment]] | Draft |
 | Operations | [[QR Platform - Incident Response\|Incident response]] · [[QR Platform - Postmortem Template\|Postmortem template]] | Approved |
-| | Runbooks [[QR Platform - RB-001 Redirect Errors or Latency\|RB-001]] · [[QR Platform - RB-002 Restore From Backup\|RB-002]] · [[QR Platform - RB-003 Abuse Surge or Domain Blocklisted\|RB-003]] · [[QR Platform - RB-004 Failed Deploy\|RB-004]] · [[QR Platform - RB-005 Disk Full\|RB-005]] · [[QR Platform - RB-006 Leaked Secret\|RB-006]] | Draft (untested) |
+| | Runbooks [[QR Platform - RB-001 Redirect Errors or Latency\|RB-001]] · [[QR Platform - RB-002 Restore From Backup\|RB-002]] · [[QR Platform - RB-003 Abuse Surge or Domain Blocklisted\|RB-003]] · [[QR Platform - RB-004 Failed Deploy\|RB-004]] · [[QR Platform - RB-005 Disk Full\|RB-005]] · [[QR Platform - RB-006 Leaked Secret\|RB-006]] · [[QR Platform - RB-007 Backup Failure\|RB-007]] · [[QR Platform - RB-008 Analytics Stream Lag\|RB-008]] | Draft (untested) |
 | Engineering | [[QR Platform - Engineering Standards\|Engineering standards]] · [[QR Platform - API Style Guide\|API style guide]] · [[QR Platform - Test Strategy\|Test strategy]] | Approved |
 | Delivery | [[QR Platform - Roadmap\|Roadmap]] · [[QR Platform - Backlog\|Backlog]] (19 epics, 76 stories) · [[QR Platform - Risk Register\|Risk register]] | In review |
 | Launch | [[QR Platform - Production Readiness Review\|Production readiness review]] · [[QR Platform - M1 Launch Plan\|M1 launch plan]] | Approved / Draft |

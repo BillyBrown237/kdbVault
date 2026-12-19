@@ -18,7 +18,7 @@ tags:
 
 ## Goal
 
-A hardened server with the edge stack routing three domains.
+A hardened server with the edge stack routing two domains and three hostnames.
 
 ## Requirements covered
 

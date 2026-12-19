@@ -2,10 +2,10 @@
 type: capacity-plan
 project: "[[QR Platform]]"
 status: draft
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, reliability, capacity]
 ---
 # QR Platform - Capacity Plan
@@ -66,7 +66,7 @@ Tool traffic (generator and scanner) is static pages from Cloudflare's cache plu
 | Item | Now | At Success (estimate) |
 | --- | --- | --- |
 | VPS | Existing Contabo plan (record the invoice amount here) | Larger VPS or separate database server |
-| Domains (2) | Yearly registration, amount once the brand is chosen | Same |
+| Domains (2 registrable, 3 hostnames) | Yearly registration, amount once the brand is chosen | Same |
 | Off-site backups | Cents per month at launch volumes | A few dollars per month |
 | Object storage (from Success) | — | Low single-digit dollars per month per 100 GB on R2 |
 | Email (SMTP) | Free tier | Paid tier likely |
@@ -77,3 +77,10 @@ The costs page publishes actual amounts monthly and the derived **cost per milli
 ## 7. Validation
 
 The M2 load test (k6, [[QR Platform - Test Strategy]]) replaces the redirect estimates; one month of production replaces the storage estimates. This document is then updated and the thresholds re-derived.
+
+## 8. Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0 | 2026-11-04 | First version |
+| 1.1 | 2026-12-19 | Cost table states two registrable domains and three hostnames |

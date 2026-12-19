@@ -2,10 +2,10 @@
 type: launch-plan
 project: "[[QR Platform]]"
 status: draft
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, launch]
 ---
 # QR Platform - M1 Launch Plan
@@ -21,7 +21,7 @@ tags: [qr-platform, launch]
 
 1. Real people complete J1 and J2 on their own phones, in both languages.
 2. Establish metric baselines (tool completion rate, page weight, scans of downloaded codes reported informally) to set M2 targets.
-3. Build an early list of small businesses and creators to invite to the M2 beta.
+3. Identify small businesses and creators for the M2 beta from soft-launch contacts.
 4. Test whether people donate when nothing is withheld.
 
 ## 2. Phases
@@ -36,7 +36,6 @@ tags: [qr-platform, launch]
 
 - **Message:** "Free QR codes with your logo, no account, no trial. Works on your phone." Origin story on the about page.
 - **Channels:** WhatsApp groups and status, LinkedIn, Facebook pages of local business associations, developer communities in Cameroon; French and English versions.
-- **M2 waitlist:** a simple "tell me when dynamic codes arrive" email field (stored with consent, deletable, used only for that announcement).
 
 ## 4. Risks during launch
 
@@ -49,3 +48,10 @@ tags: [qr-platform, launch]
 ## 5. Post-launch review (4 weeks after public)
 
 Metrics baselines recorded in the roadmap; feedback themes; M2 scope adjustments as ADRs or PRD changes; retrospective notes in the vault.
+
+## 6. Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0 | 2026-11-04 | First version |
+| 1.1 | 2026-12-19 | Removed the M2 email waitlist; it had no PRD requirement or story |

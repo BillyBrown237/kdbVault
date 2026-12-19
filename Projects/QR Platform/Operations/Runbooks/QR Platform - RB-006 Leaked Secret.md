@@ -5,7 +5,7 @@ id: RB-006
 status: draft
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, operations, runbook]
 ---
 # QR Platform - RB-006 Leaked Secret
@@ -27,7 +27,7 @@ Identify which secret, where it was exposed, since when, and what it grants (see
 2. Update `/opt/qrp/<stack>/.env` and GitHub secrets; redeploy the affected stack.
 3. Revoke the old value at the provider.
 4. Search logs and audit log for use of the old secret during the exposure window.
-5. If user data may have been accessed, follow the DPIA's breach steps (notify affected users and the authority where required).
+5. If user data may have been accessed, follow the breach steps in the [[QR Platform - Data Protection Impact Assessment#7. Breach notification|DPIA §7]] (assess, notify the authority where required, notify affected people if risk is high, and record the breach).
 
 ## Verify and close
 Old secret confirmed revoked; no unexplained access; postmortem with how it leaked.

@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-004
 status: in-review
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-004 Scan Analytics and Privacy
@@ -67,7 +67,7 @@ sequenceDiagram
 ### 3.2 Privacy mechanics
 
 - **No raw IP is stored anywhere.** Country comes from Cloudflare's header; Nginx restores the real client IP only from Cloudflare ranges, for rate limiting in memory.
-- **Visitor hash:** `SHA-256(daily_salt ‖ ip ‖ user_agent ‖ short_id)`, truncated to 8 bytes. The salt is random, created each UTC day, held only in Redis with a 25-hour expiry, and Redis is excluded from backups. Once the salt expires, the hashes can no longer be linked to anyone. Consequence: unique visitors are exact per day only; for longer periods the dashboard shows the sum of daily uniques, labeled as an estimate.
+- **Visitor hash:** `SHA-256(daily_salt ‖ ip ‖ user_agent ‖ short_id)`, truncated to 8 bytes. The salt is random, created each UTC day in Redis with `SET salt:{yyyyMMdd} <random> NX EX 90000` (25-hour expiry), and Redis is excluded from backups. Each redirect host caches the current day's salt in process memory and refreshes it in the background, so recording a scan never waits on Redis. All instances share the same salt: if two create it at once, `SET NX` lets one win and the other reads it back. If Redis is down or the salt cannot be read, the host uses its cached salt if it has one; if it has none (for example, Redis is down at startup or at UTC rollover), the scan is still recorded with `visitor_hash = null`. Scans then count, but distinct visitors are undercounted and shown as an estimate. If Redis is wiped mid-day, a new salt is created and uniqueness restarts for that day; the dashboard also labels that value as an estimate. Once the salt expires, the hashes can no longer be linked to anyone. Consequence: unique visitors are exact per day only when the salt is available; for longer periods the dashboard shows the sum of daily uniques, labeled as an estimate.
 - **Opt-in GPS:** coordinates come only from the consent page's browser geolocation call, rounded to 5 decimals (about 1 m) or coarser if the owner prefers.
 - **Opt-in pixels:** the consent page loads the owner's tags only after the scanner accepts; the platform never receives pixel data.
 - **Retention:** `scan_events` partitions older than the window (default 30 days) are dropped nightly; `scan_daily` remains while the code exists; everything goes when the code or account is deleted.
@@ -87,7 +87,7 @@ Kept apart from owner analytics. The website sends cookie-less beacons (`POST /v
 
 Columns of `scan_events` are listed in [[QR Platform - DD-001 System Architecture#6.2 Tables (initial)|DD-001 §6.2]].
 
-**Distinct visitors per day** are computed once per day per code from `scan_events` (`COUNT(DISTINCT visitor_hash)`) and written to `scan_daily`; the intraday value in the dashboard is computed on the fly. Breakdowns (country × device…) store distinct counts per combination, so they don't sum to the daily total; the dashboard shows totals from a separate total row.
+**Distinct visitors per day** are computed once per day per code from `scan_events` (`COUNT(DISTINCT visitor_hash)`) and written to `scan_daily`; the intraday value in the dashboard is computed on the fly. Scans with a null `visitor_hash` count as scans but not as visitors. Breakdowns (country × device…) store distinct counts per combination, so they don't sum to the daily total; the dashboard shows totals from a separate total row.
 
 ### 3.5 Opt-in tracking (M3)
 
@@ -131,7 +131,7 @@ At 1 million scans per day, raw events (about 120 bytes per row with indexes) ta
 | Privacy | No raw IP stored; salt destroyed daily; per-code hashes; raw events ≤ 30 days; deletion cascades from codes and accounts |
 | Security | Owners can read only their workspace's aggregates; no individual event is ever exposed through the API |
 | Reliability | Losing a few seconds of events is acceptable (documented in the SLO); redirects never wait on analytics |
-| Observability | Stream lag (oldest unacknowledged event age) alerts above 5 minutes; dropped-event counter from redirect instances |
+| Observability | Stream lag (oldest unacknowledged event age) alerts above 5 minutes ([[QR Platform - RB-008 Analytics Stream Lag|RB-008]]); dropped-event and scans-without-visitor-hash counters from redirect instances |
 | Honesty in the UI | "Scans" never called "people"; distinct visitors labeled "per day" or "estimate" |
 
 ## 6. Testing and rollout
@@ -150,3 +150,4 @@ Integration tests: event round trip from redirect to `scan_daily`; retention job
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | From TAS §7 (archived); added data model grain, opt-in flow, volumes, alternatives |
+| 1.1 | 2026-12-19 | Defined the visitor-salt path when Redis is down or wiped, including null hash behavior and counters |

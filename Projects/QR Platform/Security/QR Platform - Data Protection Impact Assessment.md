@@ -2,10 +2,10 @@
 type: dpia
 project: "[[QR Platform]]"
 status: draft
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, privacy, dpia]
 ---
 # QR Platform - Data Protection Impact Assessment
@@ -44,7 +44,6 @@ The platform offers free QR tools (no personal data), accounts that save codes a
 | Daily aggregates | Scanner (aggregate) | Owner analytics, platform metrics | Not personal once aggregated (verify) | Life of the code | `analytics.scan_daily` | Owner |
 | Precise location, third-party pixels (opt-in, M3) | Scanner | Owner's analytics or marketing | Consent of the scanner; owner is controller for pixel data | 30 days (location) | `scan_events`; pixel data never reaches us | Owner |
 | Report text, daily reporter hash | Reporter | Abuse handling | Legitimate interest | 1 year after resolution | `safety.reports` | Operator |
-| M2 waitlist email (M1 launch) | Visitor who opts in | One announcement when dynamic codes launch | Consent | Deleted after the announcement or on request | `platform` schema | Operator |
 | Tool usage counts | None (no identifiers) | Product metrics | Not personal | Indefinite | `platform.tool_usage_daily` | Operator |
 | IP address (transient) | All | Rate limiting, abuse, country | Legitimate interest | Memory only (rate-limit zones, visitor hash input); never written to disk | — | — |
 
@@ -57,7 +56,7 @@ The platform offers free QR tools (no personal data), accounts that save codes a
 | Cloudflare | All HTTP traffic in transit | DNS, TLS, protection | Global network; check its data processing addendum |
 | Email provider (TBD) | User email addresses, message content | Transactional email | Choose one with a DPA |
 | Google (Sign-In) | Sign-in exchange | Authentication | User-initiated |
-| Reputation provider (Google Safe Browsing) | Destination URLs (hashed prefixes in the Update API, full URL in Lookup API) | Safety | URLs may contain personal data in query strings; prefer the hash-prefix method (open question) |
+| Reputation provider (Google Safe Browsing Update API) | Hashed URL prefixes only | Safety | Hash-prefix lookups (DD-007 §4.2); full destination URLs are never sent |
 | Backup storage (R2 or B2) | Encrypted dumps | Recovery | Encrypted before upload; provider can't read |
 | GitHub | Source code only | Development | No production data |
 
@@ -70,7 +69,7 @@ The platform offers free QR tools (no personal data), accounts that save codes a
 | Location tracking without awareness | L (opt-in only) | H | Consent page naming the owner; browser permission; declining still redirects | L |
 | Breach of account data | L | M | Hashing, encryption at rest for backups, least privilege, threat model | L |
 | Data kept after deletion | M | M | Cascading deletion, nightly verification job, backups expire within 6 months | L |
-| Destination URLs containing personal data sent to a third party | M | L | Hash-prefix lookups where possible | L |
+| Personal data in destination URLs exposed to a third party | L | L | Hash-prefix lookups with the Safe Browsing Update API; full URLs are not sent (DD-007 §4.2) | L |
 
 ## 6. Data subject rights
 
@@ -82,12 +81,25 @@ The platform offers free QR tools (no personal data), accounts that save codes a
 | Objection (scanners) | No personal profile exists to object to; opt-in features require consent |
 | Contact | Privacy contact address on the privacy policy; answer within 30 days |
 
-## 7. Conclusion
+## 7. Breach notification
+
+A personal data breach is any suspected or confirmed loss, theft, unauthorized access or disclosure of personal data (account data, scan events, reports, uploads or backups). One operator runs this; the steps are short on purpose.
+
+1. **Detect and open an incident.** Treat a suspected breach as an incident: record severity and start time in an incident note ([[QR Platform - Incident Response]]). A leaked production secret follows [[QR Platform - RB-006 Leaked Secret|RB-006]].
+2. **Contain.** Rotate exposed secrets, revoke sessions and API keys, block the access path, and restore from backups if data was lost or changed ([[QR Platform - RB-002 Restore From Backup|RB-002]]). Keep the evidence and timeline; do not delete logs.
+3. **Assess.** Record the data involved, the number of people affected, the cause, the exposure window, whether the data is still accessible, and the likely harm (identity theft, phishing, loss of confidentiality).
+4. **Notify the authority.** Where the applicable law requires it (for example GDPR Article 33, and check Cameroon's 2024 law and its decrees during legal review), notify the data protection authority without undue delay and within 72 hours of becoming aware. If notification is not required, record why.
+5. **Notify affected people.** Without undue delay if the breach is likely to result in a high risk to their rights and freedoms (for example GDPR Article 34). Use plain language: what happened, what data, what they should do, and the privacy contact from §6.
+6. **Record.** Log every breach in a breach register, including those not notified: date, facts, effects, actions taken, notification decision and reason.
+7. **Close.** Confirm containment and recovery, write a postmortem for SEV-1/2 incidents, and turn follow-ups into backlog stories.
+
+## 8. Conclusion
 
 Residual risks are low with the designed controls. Before M2 launch: legal review of the Cameroon law's obligations (registration or declaration with the data protection authority, if required), the privacy policy text, and the choice of email provider.
 
-## 8. Review log
+## 9. Review log
 
 | Date | Change |
 | --- | --- |
 | 2026-11-04 | First draft |
+| 2026-12-19 | Removed the M2 waitlist row; aligned the reputation provider to hash-prefix lookups; added breach notification steps (§7) |

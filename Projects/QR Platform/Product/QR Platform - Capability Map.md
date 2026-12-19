@@ -2,10 +2,10 @@
 type: capability-map
 project: "[[QR Platform]]"
 status: approved
-version: 2.0
+version: 2.1
 owner: Aniki
 created: 2026-11-03
-updated: 2026-11-04
+updated: 2026-12-19
 tags: [qr-platform, product, research]
 ---
 # QR Platform - Capability Map
@@ -215,7 +215,7 @@ Rivals advertise SOC 2, GDPR, HIPAA, ISO 27001 ([Dupple](https://dupple.com/revi
 ## Scanner and utilities — M1 / M4
 
 - Camera scanner and image decode — M1
-- Safety preview: shows destination and risk check before opening — M2
+- Safety preview: shows destination and risk check before opening — M2 (Could; PRD FR-074)
 - Barcode generator (EAN, UPC, Code 128, Data Matrix) — M4
 - Validator for codes made elsewhere — M1
 - PWA, then React Native app — M1 / M8
@@ -249,3 +249,9 @@ What paid platforms cannot promise without breaking their model.
 - [QRCodeChimp vs Bitly](https://www.qrcodechimp.com/qrcodechimp-bitly-alternative/)
 - [10 free QR code generators — QRCodeChimp](https://www.qrcodechimp.com/10-free-qr-code-generators/)
 - [Flowcode on GetApp](https://www.getapp.co.nz/software/2066682/flowcode)
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 2.1 | 2026-12-19 | Marked the scanner safety preview as Could to match PRD FR-074 |

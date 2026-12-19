@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "9a7b646d94d01333",
+        "id": "f441ffa9fd848009",
         "type": "tabs",
         "children": [
           {
-            "id": "6353d07bb408be13",
+            "id": "78b332335e6ee82a",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/Orbit/Delivery/Stories/ORB-121.md",
+                "file": "Projects/QR Platform/Design/QR Platform - DD-001 System Architecture.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ORB-121"
+              "title": "QR Platform - DD-001 System Architecture"
             }
           }
         ]
@@ -161,7 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Projects/Orbit/Delivery/Stories/ORB-121.md",
+                "file": "Projects/QR Platform/Design/QR Platform - DD-001 System Architecture.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -179,6 +179,9 @@
   },
   "left-ribbon": {
     "hiddenItems": {
+      "obsidian-git:Open Git source control": false,
+      "obsidian-kanban:Create new board": false,
+      "templater-obsidian:Templater": false,
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
@@ -188,8 +191,23 @@
       "bases:Create new base": false
     }
   },
-  "active": "9fe93890ab19ff60",
+  "active": "78b332335e6ee82a",
   "lastOpenFiles": [
+    "Projects/QR Platform/Operations/Runbooks/QR Platform - RB-008 Analytics Stream Lag.md",
+    "Projects/QR Platform/Operations/Runbooks/QR Platform - RB-007 Backup Failure.md",
+    "Projects/QR Platform/Decisions/QR-ADR-021 - Synchronous route and deletion writes across modules.md",
+    "Projects/QR Platform/Engineering/QR Platform - Test Strategy.md",
+    "Projects/QR Platform/Engineering/QR Platform - Engineering Standards.md",
+    "Projects/QR Platform/Engineering/QR Platform - API Style Guide.md",
+    "Projects/QR Platform/Strategy/QR Platform - PRFAQ.md",
+    "Projects/QR Platform/QR Platform.md",
+    "Projects/QR Platform/Decisions/QR-ADR-005 - Accounts for persistence, not access.md",
+    "Projects/QR Platform/Decisions/QR-ADR-004 - Contabo VPS first, migrate when funded.md",
+    "Projects/QR Platform/Decisions/QR-ADR-003 - Next.js frontend.md",
+    "Projects/QR Platform/Decisions/QR-ADR-002 - Modular monolith on ASP.NET Core.md",
+    "Projects/QR Platform/Decisions/QR-ADR-001 - Proprietary, free-to-use platform.md",
+    "Projects/QR Platform/Decisions/QR Platform - Decision Log.md",
+    "Projects/Orbit/Delivery/Stories/ORB-121.md",
     "Projects/Orbit/Delivery/Stories/ORB-134.md",
     "Projects/Orbit/Delivery/Stories/ORB-133.md",
     "Projects/Orbit/Delivery/Stories/ORB-132.md",
@@ -201,26 +219,11 @@
     "Projects/Orbit/Delivery/Stories/ORB-126.md",
     "Projects/Orbit/Delivery/Stories/ORB-125.md",
     "Projects/Orbit/Delivery/Epics/ORB-E07.md",
-    "Projects/Orbit/Delivery/Stories/ORB-120.md",
-    "Projects/Orbit/Delivery/Stories/ORB-118.md",
-    "Projects/Orbit/Delivery/Stories/ORB-117.md",
-    "Business Ideas/Ideas/AI-Built Site Fixes/Leads/AI-Built Site Fixes - Leads 2026-11-16.md",
-    "Projects/Orbit/Delivery/Stories/ORB-119.md",
-    "Daily/2026-11-16.md",
-    "Projects/Orbit/Delivery/Stories/ORB-114.md",
-    "Projects/Orbit/Delivery/Stories/ORB-113.md",
-    "Projects/Orbit/Delivery/Stories/ORB-112.md",
-    "Projects/Orbit/Delivery/Stories/ORB-109.md",
     "Projects/Orbit/Delivery/Stories/sedJ7z3x0",
     "Projects/Orbit/Delivery/Stories/sed7Rh5St",
     "Projects/Orbit/Delivery/Stories/sedu4RHIf",
-    "Projects/Orbit/Delivery/Stories/ORB-124.md",
     "Projects/Orbit/Delivery/Stories/sedBhkfDm",
-    "Projects/Orbit/Delivery/Stories/ORB-111.md",
-    "Projects/Orbit/Product/Orbit - Capability Map.md",
     "Projects/Orbit/Delivery/Stories/sedWLz16x",
-    "Projects/Orbit/Delivery/Stories/ORB-110.md",
-    "Projects/Orbit/Delivery/Stories/ORB-122.md",
     "Projects/Orbit/Delivery/Stories/sedATKoab",
     "Projects/Orbit/Delivery/Stories/sedsY9RYd",
     "Projects/Orbit/Delivery/Stories/sedWCjYNk",
