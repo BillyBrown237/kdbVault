@@ -1,0 +1,111 @@
+---
+type: brief
+project: "[[URL Shortener]]"
+status: draft
+version: 0.3
+owner: Aniki
+created: 2026-12-21
+updated: 2026-12-21
+tags: [url-shortener, brief, aspire, dotnet, nextjs]
+---
+# URL Shortener - Brief
+
+| | |
+| --- | --- |
+| **Status** | Draft |
+| **Owner** | Aniki |
+| **Client / sponsor** | Aniki (personal project); [[QR Platform]] will use its API |
+| **Downstream** | [[URL Shortener - Backlog]] · [[URL Shortener - Decision Log\|Decisions]] · [[URL Shortener - Glossary\|Glossary]] · [[URL Shortener - Data Protection Impact Assessment\|DPIA]] |
+
+## 1. Problem and goal
+
+Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a real, small system rather than a tutorial. A URL shortener is small enough to finish and still needs what Aspire orchestrates: an API, a web front end, a database, a cache, telemetry and tests.
+
+**Goal (version 1, target 2027-01-01):** a public URL shortener, built and run locally with Aspire and hosted for free. Anyone can shorten a link with a web form. Anyone who wants statistics needs an API key.
+
+**Later:** [[QR Platform]] uses its API for dynamic codes instead of building its own redirects ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]). If money allows, it moves to a paid server (VPS) and a domain of its own ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy|ADR-003]] is the migration path). Otherwise it stays on free hosting. If it becomes a real product, the tier is raised and the Brief becomes a PRD.
+
+## 2. Scope
+
+**In scope (version 1 = milestones M1 and M2)**
+- M1 Learn Aspire locally: the Aspire solution runs the Next.js web app, the API, PostgreSQL and Redis. Link creation from the form and the API, redirects, click records, API keys and statistics, integration tests ([[URL-E01]], [[URL-E02]]).
+- M2 First deployment on free hosting: web app on Vercel, API on Render, PostgreSQL on Neon, Redis on Upstash ([[URL-E03]], [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]]).
+- A public API for key holders, following the [[URL Shortener - API Style Guide|API style guide]].
+
+**Out of scope for version 1**
+- User accounts and self-service API keys: Aniki issues keys by hand (FR-007)
+- Custom aliases, link expiry, bulk creation, QR code images
+- A custom domain: short links use the free host's domain until one is bought (open question 7)
+- Unique-visitor counts (need an identifier per visitor, see [[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]])
+- Billing or paid plans
+
+## 3. Requirements
+
+| ID | Requirement | Priority | Verified by |
+| --- | --- | --- | --- |
+| FR-001 | A visitor shortens a URL with the web form, with no account or key; the page shows the short link with a copy button | Must | Integration test; manual test on mobile and desktop |
+| FR-002 | Opening a short link `https://<domain>/<shortcode>` redirects to its destination URL; an unknown or disabled short code returns a not-found page | Must | Integration test |
+| FR-003 | Reject a destination URL that is not an absolute `http` or `https` URL, or that points back to the shortener's own domain | Must | Unit tests |
+| FR-004 | An API client with a key reads, for links created with that key: details (destination, creation time, state) and statistics (total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain) | Should | Integration test |
+| FR-005 | Disable a link so it stops redirecting; its short code stays taken. Aniki can disable any link; a key holder can disable its own | Should | Integration test |
+| FR-007 | Every API call needs an API key. In version 1 Aniki issues keys by hand; keys are shown once and stored only as hashes | Must | Integration test; database review |
+| FR-008 | An API client with a key creates links through the API, with an idempotency key so a retried request never creates a second link | Must | Integration test |
+| FR-009 | An API client with a key changes the destination of its own links; the next redirect uses the new destination | Should | Integration test |
+| FR-010 | Anyone can report a short link as abusive from the site; Aniki lists reports and disables links ([[URL Shortener - Threat Model\|threat model]], T1) | Should | Integration test |
+| NFR-001 | On a fresh clone, one command (`aspire run`) starts the web app, the API, PostgreSQL, Redis and the Aspire dashboard. The only prerequisites are the .NET 11 SDK, Node.js, the Aspire CLI and a container runtime | Must | Fresh-clone test on Aniki's PC |
+| NFR-002 | Every .NET project uses the shared service defaults (OpenTelemetry logs, traces and metrics, health checks, service discovery, resilience), and the web app exports OpenTelemetry too. Locally, one redirect appears as one trace in the dashboard | Must | Manual check in the dashboard |
+| NFR-003 | Integration tests start the whole AppHost and run in CI on every push | Should | CI run |
+| NFR-004 | A short code is never reused, even after its link is disabled | Must | Unit test and a unique constraint in the database |
+| NFR-005 | Redirects read Redis first and fall back to the API and PostgreSQL on a miss or when Redis is down. A sleeping API never delays a cached redirect | Must | Integration test with Redis stopped; timed redirect while the API is asleep |
+| NFR-006 | Version 1 runs on free tiers at zero hosting cost. Secrets live in each host's secret settings and never in the repository | Must | Hosting invoices at zero; repository secret scan |
+| NFR-007 | A click record holds only the fields in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]. No IP address, full user agent or full referrer URL is stored, logged or traced | Must | Code review; log and trace review |
+| NFR-008 | Link creation from the form is rate limited per visitor. The visitor's IP address is used only for the limit: held as a salted hash that expires with the limit window, and never written to the database or logs | Must | Integration test; database and log review |
+| NFR-009 | The same AppHost and API container image can move to a VPS with `aspire deploy` to Docker Compose ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]]) without code changes | Should | `aspire publish` for Docker Compose succeeds in CI |
+| NFR-010 | Every new destination is checked against Google Safe Browsing (v5 hash-prefix lookup) before its link is created; listed destinations and destinations on other URL shorteners are refused; if the check can't run, creation is refused | Must | Integration test with Google's Safe Browsing test URLs |
+| NFR-011 | The form requires a Cloudflare Turnstile challenge, verified on the server before the API is called | Must | Integration test |
+| NFR-012 | Every hosting and source account uses two-factor authentication; the web app key and the admin key are separate and rotatable; API calls are rate limited per key | Must | Account settings review; integration test |
+
+FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is retired.
+
+## 4. Constraints and assumptions
+
+- **Deadline / budget:** target date 2027-01-01, 11 days after this draft. Weekly hours are not known yet (open question 1). The Must stories total 43 points (estimate). Budget is zero: free tiers only until money allows a VPS and a domain.
+- **Technology:**
+  - Aspire 17.0 (released 2026-11-17) on .NET 11, chosen by Aniki on 2026-12-21. Aspire 17 needs .NET 10 or later ([aspire.dev, What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/), read 2026-12-21).
+  - Web app in Next.js on Vercel ([[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], accepted).
+  - Hosting per [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]] (proposed).
+  - Code follows the [[Engineering Standards]]. Aspire is MIT-licensed ([github.com/microsoft/aspire](https://github.com/microsoft/aspire), read 2026-12-21), an allowed licence.
+- **Hosting cannot use `aspire deploy`:** Aspire's built-in deploy targets are Docker Compose, Kubernetes and Azure ([aspire.dev, Deploy with Aspire](https://aspire.dev/deployment/deploy-with-aspire/), read 2026-12-21). On the free hosts, Aspire is used for local development, telemetry and tests, and the API ships as a container image.
+- **Assumptions:** built alone by Aniki; learning comes first, so a slower but clearer solution beats a clever one.
+- **Related work:** [[QR Platform]] designed short-link redirects in [[QR Platform - DD-002 Redirect Service|DD-002]]. Its rules (never reissue a short ID, keep redirects working when other parts fail) informed NFR-004 and NFR-005.
+
+## 5. Success criteria
+
+- Aniki can explain and use, without a tutorial: the AppHost, resources and references, hosting versus client integrations, service defaults, JavaScript resources, the dashboard, parameters, `aspire run`, testing against the AppHost, and `aspire publish`.
+- By 2027-01-01, the Must stories are Done, and a link shortened on the public web form redirects.
+- No known phishing or malware destination gets a short link (NFR-010).
+- Hosting costs nothing.
+
+## Open questions
+
+| # | Question | Owner | Needed by |
+| --- | --- | --- | --- |
+| 1 | Target date? **Answered 2026-12-21:** 2027-01-01. Still open: how many hours a day or week until then? | Aniki | Now |
+| 2 | Which .NET version? **Answered 2026-12-21:** .NET 11 | Aniki | Done |
+| 3 | Public or private? **Answered 2026-12-21:** public, on free hosting platforms; no server | Aniki | Done |
+| 4 | Who may create links? **Answered 2026-12-21:** anyone, through the form; statistics and other API features need an API key. Still open: should form-created links ever get statistics (for example via a private link shown once)? Version 1 says no | Aniki | [[URL-107]] |
+| 5 | What does a click record hold? **Answered 2026-12-21:** Aniki asked for what such platforms usually store; researched and proposed in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Aniki | Accept ADR-006 |
+| 6 | Short code format? **Answered 2026-12-21:** `domainname.com/shortcode`. Still open: characters and length. Proposal: 7 random characters from `a–z A–Z 0–9`, which gives 62⁷ ≈ 3.5 trillion codes | Aniki | [[URL-105]] |
+| 7 | Hosting and domain? **Answered 2026-12-21:** free hosting; a VPS and a domain later if money allows. Until then, short links use the web host's free domain (`<project>.vercel.app/<shortcode>`) | Aniki | Done |
+| 8 | Relation to QR Platform? **Answered 2026-12-21:** QR Platform will use this API rather than reimplement redirects, and keep a table on its side. Recommendation in [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] | Aniki | Accept ADR-007 |
+| 9 | Front end? **Answered 2026-12-21:** Next.js, hosted on Vercel | Aniki | Done |
+| 10 | Do Vercel's terms allow this use on the free Hobby plan, including any commercial use later? Not checked yet; the Hobby plan page doesn't say | Aniki | [[URL-114]] |
+| 11 | Short links printed on QR codes can never change domain. Will QR Platform wait for a domain it owns before printing codes that use this service? | Aniki | Before QR Platform prints codes |
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.1 | 2026-12-21 | First draft, written with Claude from Aniki's request (URL shortener, Aspire, version 1 as a learning project) |
+| 0.3 | 2026-12-21 | From the [[URL Shortener - Threat Model\|threat model]]: FR-010 (report a link), NFR-010 (Safe Browsing check), NFR-011 (Turnstile), NFR-012 (account and key security) |
+| 0.2 | 2026-12-21 | Aniki's answers: target 2027-01-01, .NET 11, free hosting, form for anyone and API keys for statistics, `domain/shortcode`, Next.js on Vercel, QR Platform uses the API. FR-001, FR-002, FR-004, FR-005, NFR-001, NFR-002, NFR-005, NFR-006 and NFR-007 changed; FR-007 to FR-009, NFR-008 and NFR-009 added; FR-006 merged into FR-001 |

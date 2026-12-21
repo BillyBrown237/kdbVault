@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "f441ffa9fd848009",
+        "id": "95c81f3eac403fba",
         "type": "tabs",
         "children": [
           {
-            "id": "78b332335e6ee82a",
+            "id": "b582594aa12706ed",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/QR Platform/Design/QR Platform - DD-001 System Architecture.md",
+                "file": "Projects/URL Shortener/Decisions/URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "QR Platform - DD-001 System Architecture"
+              "title": "URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy"
             }
           }
         ]
@@ -161,7 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Projects/QR Platform/Design/QR Platform - DD-001 System Architecture.md",
+                "file": "Projects/URL Shortener/Decisions/URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -175,7 +175,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -191,44 +192,44 @@
       "bases:Create new base": false
     }
   },
-  "active": "78b332335e6ee82a",
+  "active": "b582594aa12706ed",
   "lastOpenFiles": [
-    "Projects/QR Platform/Operations/Runbooks/QR Platform - RB-008 Analytics Stream Lag.md",
-    "Projects/QR Platform/Operations/Runbooks/QR Platform - RB-007 Backup Failure.md",
-    "Projects/QR Platform/Decisions/QR-ADR-021 - Synchronous route and deletion writes across modules.md",
-    "Projects/QR Platform/Engineering/QR Platform - Test Strategy.md",
-    "Projects/QR Platform/Engineering/QR Platform - Engineering Standards.md",
-    "Projects/QR Platform/Engineering/QR Platform - API Style Guide.md",
-    "Projects/QR Platform/Strategy/QR Platform - PRFAQ.md",
-    "Projects/QR Platform/QR Platform.md",
-    "Projects/QR Platform/Decisions/QR-ADR-005 - Accounts for persistence, not access.md",
-    "Projects/QR Platform/Decisions/QR-ADR-004 - Contabo VPS first, migrate when funded.md",
-    "Projects/QR Platform/Decisions/QR-ADR-003 - Next.js frontend.md",
-    "Projects/QR Platform/Decisions/QR-ADR-002 - Modular monolith on ASP.NET Core.md",
-    "Projects/QR Platform/Decisions/QR-ADR-001 - Proprietary, free-to-use platform.md",
-    "Projects/QR Platform/Decisions/QR Platform - Decision Log.md",
-    "Projects/Orbit/Delivery/Stories/ORB-121.md",
-    "Projects/Orbit/Delivery/Stories/ORB-134.md",
-    "Projects/Orbit/Delivery/Stories/ORB-133.md",
-    "Projects/Orbit/Delivery/Stories/ORB-132.md",
-    "Projects/Orbit/Delivery/Stories/ORB-131.md",
-    "Projects/Orbit/Delivery/Stories/ORB-130.md",
-    "Projects/Orbit/Delivery/Stories/ORB-129.md",
-    "Projects/Orbit/Delivery/Stories/ORB-128.md",
-    "Projects/Orbit/Delivery/Stories/ORB-127.md",
-    "Projects/Orbit/Delivery/Stories/ORB-126.md",
-    "Projects/Orbit/Delivery/Stories/ORB-125.md",
-    "Projects/Orbit/Delivery/Epics/ORB-E07.md",
-    "Projects/Orbit/Delivery/Stories/sedJ7z3x0",
-    "Projects/Orbit/Delivery/Stories/sed7Rh5St",
-    "Projects/Orbit/Delivery/Stories/sedu4RHIf",
-    "Projects/Orbit/Delivery/Stories/sedBhkfDm",
-    "Projects/Orbit/Delivery/Stories/sedWLz16x",
-    "Projects/Orbit/Delivery/Stories/sedATKoab",
-    "Projects/Orbit/Delivery/Stories/sedsY9RYd",
-    "Projects/Orbit/Delivery/Stories/sedWCjYNk",
-    "Projects/Orbit/Delivery/Stories/sedoEzVMX",
-    "Projects/Orbit/Delivery/Stories/sedTx7m5G",
+    "Projects/URL Shortener/Delivery/Stories/URL-117.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-116.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-115.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-114.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-113.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-112.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-111.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-006 - Click records store coarse, non-identifying fields only.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-005 - Next.js web app on Vercel.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-001 - Orchestrate the solution with Aspire.md",
+    "Projects/URL Shortener/Decisions/URL Shortener - Decision Log.md",
+    "Projects/URL Shortener/Engineering/URL Shortener - API Style Guide.md",
+    "Projects/URL Shortener/URL Shortener.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-110.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-109.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-108.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-107.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-106.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-105.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-104.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-103.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-102.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-101.md",
+    "Projects/URL Shortener/Operations/Runbooks",
+    "Projects/URL Shortener/Operations/Incidents",
+    "Projects/URL Shortener/Delivery/Stories",
+    "Projects/URL Shortener/Delivery/Epics",
+    "Projects/URL Shortener/Security",
+    "Projects/URL Shortener/Reliability",
+    "Projects/URL Shortener/Product",
+    "Projects/URL Shortener/Operations",
+    "Projects/URL Shortener/Launch",
+    "Projects/URL Shortener/Engineering",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - gloss v2 smile.png",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - gloss v1.png",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - office.png",

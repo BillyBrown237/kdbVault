@@ -1,0 +1,166 @@
+---
+type: threat-model
+project: "[[URL Shortener]]"
+status: draft
+version: 0.2
+owner: Aniki
+created: 2026-12-21
+updated: 2026-12-21
+tags: [url-shortener, threat-model, security]
+---
+# URL Shortener - Threat Model
+
+| | |
+| --- | --- |
+| **Status** | Draft; reviewed again before version 1 goes public and after any security incident |
+| **Owner** | Aniki |
+| **Method** | Data-flow diagram, trust boundaries, STRIDE per element, likelihood × impact |
+| **Scope** | Version 1 (M1 and M2) as designed in [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] and [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]]: a public form open to anyone, a public API for key holders, free hosting. Privacy of click records is in the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] |
+| **Upstream** | [[URL Shortener - Brief]] · [[URL Shortener - Decision Log\|Decisions]] · prior work: [[QR Platform - Threat Model]], [[QR Platform - DD-007 Trust and Safety\|QR Platform DD-007]] |
+
+## 1. Assets
+
+| Asset | Why it matters |
+| --- | --- |
+| A1 Link integrity (where each short code goes) | Tampering sends every visitor of a shared or printed link to an attacker's page |
+| A2 Domain reputation | If the short domain is blocklisted by browsers, email filters or social networks, every link breaks. The domain is a `vercel.app` subdomain until one is bought |
+| A3 Hosting accounts (GitHub, Vercel, Render, Neon, Upstash, Cloudflare, Google Cloud) | Whoever controls them controls the code, the data and the deployments |
+| A4 API keys (web app key, admin key, key holders' keys) | The web app key bypasses the form's protections; the admin key disables any link |
+| A5 Click records and destination URLs | Personal-data duties (DPIA); destinations can contain personal data |
+| A6 Free-tier quotas (Upstash 500K commands a month, Vercel 1,000,000 invocations, Neon 100 CU-hours) | When a quota runs out, the service stops until the next period ([[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]]) |
+| A7 Availability of redirects | The core promise of a short link |
+
+## 2. Actors
+
+| Actor | Capability | Motivation |
+| --- | --- | --- |
+| Phisher or spammer | Scripts and bots, rotating IP addresses, many fresh destination URLs | A trusted-looking free short link that hides a phishing or malware page |
+| Opportunistic attacker | Automated scanners, known exploits, leaked-credential lists | Any foothold, free compute, data |
+| Quota attacker | Floods of requests to random codes or the form | Take the free service down, or just cause trouble |
+| Curious key holder | A valid API key | Read or change other key holders' links |
+| Compromised dependency | Code in the npm or NuGet supply chain, or a CI action | Run code in the build or at runtime |
+| Operator mistake | Full access to every account | Accidental exposure or deletion |
+
+## 3. Data flow and trust boundaries
+
+```mermaid
+flowchart LR
+  subgraph TB0[Internet - untrusted]
+    V[Visitor browser]
+    C[API client with a key]
+    X[Attacker or bot]
+  end
+  subgraph TB1[Vercel]
+    FW["Vercel firewall<br/>DDoS mitigation, 1 rate-limit rule"]
+    WEB["Next.js web app<br/>form, redirect route"]
+  end
+  subgraph TB2[Render]
+    API[ASP.NET Core API]
+  end
+  subgraph TB3[Data providers]
+    PG[(Neon PostgreSQL)]
+    RD[(Upstash Redis)]
+  end
+  subgraph TB4[Third parties]
+    TS[Cloudflare Turnstile]
+    GSB[Google Safe Browsing]
+    GH["GitHub<br/>source, CI, deploy triggers"]
+  end
+  V --> FW --> WEB
+  X --> FW
+  X -.->|"direct, bypasses Vercel"| API
+  C --> API
+  V -->|challenge| TS
+  WEB -->|verify token| TS
+  WEB --> RD
+  WEB -->|"web app key"| API
+  API --> PG
+  API --> RD
+  API -->|"hash prefixes only"| GSB
+  GH -->|deploy| WEB
+  GH -->|deploy| API
+```
+
+Boundaries crossed by untrusted input:
+- TB0→TB1: every visitor request.
+- TB0→TB2: the API has a public address on Render, so anyone can call it without passing Vercel's firewall.
+- TB1/TB2→TB3: database and cache connections cross the public internet, over TLS.
+- TB4→TB1/TB2: deployments from GitHub.
+
+## 4. STRIDE analysis
+
+Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after the mitigations. Mitigations name the requirement or story that delivers them.
+
+| # | Element | Threat (STRIDE) | L | I | Mitigations | Residual |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | Form, API | Abuse: phishing or malware links created through the free form | H | H | Destination checked against Google Safe Browsing before a link is created; listed destinations refused (NFR-010, [[URL-116]]). Turnstile challenge on the form (NFR-011, [[URL-117]]). Rate limit per visitor (NFR-008, [[URL-113]]). Report link and abuse contact (FR-010, [[URL-115]]). Aniki disables links ([[URL-108]]) | M |
+| T2 | Short domain | Abuse leading to blocklisting of the domain (A2) | M | H | T1's mitigations. Weekly manual check of the domain's Safe Browsing status (Google Transparency Report) until it is automated. Destinations on other URL shorteners refused, so a chain can't hide the real destination (NFR-010) | M |
+| T3 | Redirect route, Redis, Vercel | **D**enial of service: floods of random codes or form posts exhaust free quotas (A6) or get the Vercel team paused | M | H | Vercel's automatic DDoS mitigation (all plans) and one firewall rate-limit rule on the redirect and form paths. An in-memory cache in the web app for hot and unknown codes cuts Redis commands. Upstash and Vercel usage alerts checked weekly ([[URL-114]]) | M |
+| T4 | API | **S**poofing: calls without a valid key, or key guessing | M | H | Every call needs a key (FR-007). Keys are long random secrets, stored hashed, shown once. Unknown keys get `401` before any database work ([[URL-111]]) | L |
+| T5 | API | **D**enial of service: direct floods to the public Render address, bypassing Vercel | M | M | Unauthenticated requests rejected cheaply. Per-key rate limits in the API ([[URL-111]]). Render's free tier sleeps rather than bills | M |
+| T6 | Web app key | **E**levation: a leaked web app key creates links without the form's Turnstile and rate limit | L | H | Key only in Vercel's secret settings, never sent to browsers ([[URL-109]]). Per-key rate limit ([[URL-111]]). Destination checks still run in the API (NFR-010). Rotation documented (NFR-012) | L |
+| T7 | Admin key | **E**levation: the admin key disables or repoints any link | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012) | L |
+| T8 | API | **E**levation (IDOR): a key holder reads, changes or disables another holder's links | M | M | Every query filtered by the calling key; other holders' links answer `404` ([[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]) | L |
+| T9 | Links, Redis | **T**ampering: leaked database or Upstash credentials let an attacker repoint links (A1) | L | H | Credentials only in Render's and Vercel's secret settings. The web app gets the fewest Redis rights Upstash allows (open question 4). Secret scanning on the repository (NFR-006). Rotate on any suspicion | L |
+| T10 | Hosting accounts | **E**levation: takeover of GitHub, Vercel, Render, Neon, Upstash, Cloudflare or Google Cloud (A3) | L | H | Two-factor authentication on every account; branch protection on the deployed branch; unique passwords from a password manager (NFR-012) | L |
+| T11 | Supply chain | **T**ampering: a compromised npm or NuGet package, or CI action | M | H | Lockfiles committed, weekly dependency updates, critical vulnerabilities fixed within 72 hours ([[Engineering Standards]] §6). CI actions pinned to commit SHAs | M |
+| T12 | Redirect route | **I**nformation disclosure: enumerating short codes to find links | M | L | Short links are public identifiers, not secrets; the web page says so. 7 random characters (proposed) make guessing slow. No listing endpoint | L |
+| T13 | Destination input | Open redirect and script URLs: `javascript:`, `data:`, or loops through the shortener itself | M | M | Only absolute `http` and `https` destinations; the shortener's own domain refused (FR-003, [[URL-105]]) | L |
+| T14 | API | SSRF: the server fetching attacker-chosen URLs | L | H | Version 1 never fetches destination URLs: no previews, titles or screenshots. Any future feature that fetches gets its own review | L |
+| T15 | Web app | Cross-site scripting through error messages or echoed URLs | L | M | React escapes output; strict Content-Security-Policy and security headers on the web app ([[URL-109]]) | L |
+| T16 | Click records | **I**nformation disclosure: re-identifying visitors | L | M | Coarse fields only, no IP address or user agent stored, logged or traced (NFR-007, [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]) | L |
+| T17 | Clicks | **T**ampering: inflated click counts by bots | M | L | Bot flag; bots left out of statistics by default ([[URL-107]]); the click endpoint only accepts the web app's key | L |
+| T18 | Form-created links | **R**epudiation: nobody can tell who created an abusive anonymous link | H | M | Accepted (see §6): no IP addresses are kept, by design. Each link records how it was created (form or key) and when | M |
+| T19 | Operator | Accidental deletion or exposure | M | M | No deletion of links (disable only, NFR-004). Neon's restore options checked before launch (open question 3) | M |
+
+## 5. Security requirements
+
+Delivered through the [[URL Shortener - Brief|Brief]]'s requirements:
+
+- **NFR-010:** every new destination is checked before a link is created. Version 1 uses Safe Browsing v5 hash-prefix lookups, so only 4-byte hash prefixes leave the server. Listed destinations and destinations on other URL shorteners are refused. If the check can't run, creation is refused with "try again later".
+- **NFR-011:** the form requires a Cloudflare Turnstile challenge, verified on the server before the API is called.
+- **NFR-012:** two-factor authentication on every hosting and source account; separate, rotatable web app and admin keys; no secret in the repository.
+- **FR-010:** anyone can report a short link from the site; Aniki reviews reports and disables links.
+- **Existing requirements:** FR-003 (destination rules), FR-007 (keys), NFR-006 (secrets), NFR-007 (no personal data in logs) and NFR-008 (form rate limit).
+- **Design rules without their own ID:**
+  - The API never fetches destination URLs (T14).
+  - Unauthenticated API calls are rejected before any database work (T4, T5).
+  - Production health endpoints report status only, with no details.
+  - Security headers on the web app: HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`.
+
+Facts behind these choices (read 2026-12-21):
+
+| Service | What the official page says |
+| --- | --- |
+| Google Safe Browsing | v4 is deprecated and v5 is current ([developers.google.com/safe-browsing/reference](https://developers.google.com/safe-browsing/reference)). Use is non-commercial unless there is a separate agreement with Google ([terms](https://developers.google.com/safe-browsing/terms)). The URL lookup sends raw URLs, which Google may share; the hash lookup sends only a 4-byte prefix |
+| Google Web Risk (the commercial alternative) | Lookup API free up to 100,000 calls a month, then $0.50 per 1,000; Update API free without limit ([cloud.google.com/web-risk/pricing](https://cloud.google.com/web-risk/pricing)) |
+| Cloudflare Turnstile | Free plan: unlimited challenges, up to 20 widgets; works without Cloudflare DNS; "does not access, store, or transmit … form entries" ([developers.cloudflare.com/turnstile/plans](https://developers.cloudflare.com/turnstile/plans/), [overview](https://developers.cloudflare.com/turnstile/)) |
+| Vercel firewall | Automatic DDoS mitigation free on all plans; Hobby gets 1 rate-limit rule per project, counted by IP or JA4 digest, with windows of 10 seconds to 10 minutes ([vercel.com/docs/vercel-firewall](https://vercel.com/docs/vercel-firewall), [rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)) |
+| URLhaus (abuse.ch) | Free for not-for-profit use with an API key, under fair-use volume limits; commercial use may need a paid subscription ([urlhaus.abuse.ch/api](https://urlhaus.abuse.ch/api/), [abuse.ch terms](https://abuse.ch/terms-of-use/)). Not used in version 1 |
+
+## 6. Accepted risks
+
+| Risk | Why accepted | Revisit |
+| --- | --- | --- |
+| No IP addresses kept, so abusive anonymous links can't be traced to a person | Privacy over forensics; matches the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] | After any abuse incident |
+| Destinations are checked only at creation, not again later | Version 1 scope; a daily re-check needs a scheduled job | Before QR Platform depends on the service, or after a phishing report |
+| An attacker can exhaust a free quota and stop the service until the next period | Zero budget; Vercel's DDoS mitigation is the main defence | When money allows a paid tier or a VPS |
+| The domain is a `vercel.app` subdomain, so its reputation is partly outside Aniki's control | No budget for a domain yet | When a domain is bought |
+| One person holds every account and key | Solo project | When a second maintainer joins |
+
+## Open questions
+
+| # | Question | Owner | Needed by |
+| --- | --- | --- | --- |
+| 1 | Is version 1 non-commercial, so Safe Browsing's terms allow it? Any commercial use (ads, paid plans, use by a paid QR Platform) means switching to Web Risk; whether Web Risk needs a billing account was not checked | Aniki | [[URL-116]] |
+| 2 | Does Turnstile set cookies that need a consent notice where visitors live? | Aniki | [[URL-117]] |
+| 3 | What backups or restore window does Neon's free plan give? | Aniki | [[URL-110]] |
+| 4 | Can Upstash give the web app a credential with fewer rights (read links, write only rate-limit counters)? | Aniki | [[URL-114]] |
+| 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API | Aniki | [[URL-111]], [[URL-113]] |
+
+## 7. Review log
+
+| Date | Scope | Outcome |
+| --- | --- | --- |
+| 2026-12-21 | Initial model | Draft |
+| 2026-12-21 | Version 1 on free hosting: 19 threats, 4 new requirements (FR-010, NFR-010 to NFR-012), 3 new stories | Draft; review again before going public |

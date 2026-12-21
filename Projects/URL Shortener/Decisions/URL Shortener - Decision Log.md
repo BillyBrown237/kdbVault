@@ -1,0 +1,20 @@
+---
+type: decision-log
+project: "[[URL Shortener]]"
+created: 2026-12-21
+updated: 2026-12-21
+tags: [url-shortener, adr]
+---
+# URL Shortener - Decision Log
+
+Architecture decision records in the options-considered format. An accepted ADR is never edited except its status; a changed decision gets a new ADR that supersedes the old one. Back to [[URL Shortener]].
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] | Orchestrate the solution with Aspire | accepted |
+| [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] | ASP.NET Core minimal API with PostgreSQL and Redis | proposed |
+| [[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]] | Deploy version 1 to Docker Compose with aspire deploy | rejected |
+| [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] | Host version 1 for free on Vercel, Render, Neon and Upstash | proposed |
+| [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] | Next.js web app on Vercel | accepted |
+| [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Click records store coarse, non-identifying fields only | proposed |
+| [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] | QR Platform uses the URL Shortener API and keeps a link mapping table | proposed |
