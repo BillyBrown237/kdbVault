@@ -31,6 +31,19 @@ tags:
 - **When** 
 - **Then** 
 
+## Tasks
+
+%% What to do and where, in order; never how: no code. An open question that blocks the story goes in the first group as a "decide" task. Drop a group that is empty. %%
+
+**Decide first**
+- [ ] 
+
+**Build**
+- [ ] 
+
+**Prove it**
+- [ ] 
+
 ## Traceability
 
 - **Requirements:** 

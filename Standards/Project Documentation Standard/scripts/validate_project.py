@@ -28,6 +28,8 @@ REQUIREMENT_ID = re.compile(r"^(?:FR|NFR)-\d{3}$")
 GWT_MARKERS = ("**Given**", "**When**", "**Then**")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REQUIREMENT_SOURCES = ("PRD", "Brief")
+TASKS_SECTION = re.compile(rf"^## {re.escape(std.TASKS_HEADING)}[ \t]*\n(.*?)(?=^## |\Z)", re.S | re.M)
+TASK_LINE = re.compile(r"^\s*- \[[ xX]\] \S", re.M)
 
 # endregion
 
@@ -184,6 +186,7 @@ def _check_stories(notes: dict, root: str, meta: dict, report: Report) -> dict:
     key = meta.get("project_key", "")
     epics_dir = os.path.join(root, "Delivery", "Epics")
     stories = {}
+    without_tasks = []
     for path, (text, fm) in notes.items():
         if not fm or fm.get("type") != "story":
             continue
@@ -208,6 +211,8 @@ def _check_stories(notes: dict, root: str, meta: dict, report: Report) -> dict:
             report.error(where, "acceptance criteria need Given/When/Then")
         if "INPUT[inlineSelect(" not in text:
             report.warn(where, "Meta Bind status line missing")
+        if not _has_tasks(text):
+            without_tasks.append(where)
         epic_file = os.path.join(epics_dir, f"{key}-{fm.get('epic_key', '')}.md")
         if not os.path.exists(epic_file):
             report.error(where, f"epic {key}-{fm.get('epic_key')} not found")
@@ -216,7 +221,27 @@ def _check_stories(notes: dict, root: str, meta: dict, report: Report) -> dict:
                 report.error(where, f"requirement '{req}' is not an FR-/NFR- id")
         if fm.get("status") == "Ready" and "<persona>" in text:
             report.error(where, "story is Ready but still has template placeholders")
+    _report_missing_tasks(without_tasks, len(stories), meta, report)
     return stories
+
+
+def _has_tasks(text: str) -> bool:
+    """True when the story has a Tasks section holding at least one written task."""
+    section = TASKS_SECTION.search(text)
+    return bool(section and TASK_LINE.search(section.group(1)))
+
+
+def _report_missing_tasks(without_tasks: list, total: int, meta: dict, report: Report) -> None:
+    """An error from the standard version that requires tasks; a single warning before it."""
+    if not without_tasks:
+        return
+    required = std.version_tuple(meta.get("standard_version", "")) >= std.version_tuple(std.TASKS_SINCE_VERSION)
+    if required:
+        for where in sorted(without_tasks):
+            report.error(where, "Tasks section missing or without a task")
+    else:
+        report.warn("stories", f"{len(without_tasks)} of {total} stories have no Tasks section "
+                               f"(required from standard version {std.TASKS_SINCE_VERSION})")
 
 
 def _check_traceability(notes: dict, name: str, stories: dict, report: Report) -> None:

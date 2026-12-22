@@ -1,17 +1,17 @@
 ---
 type: standard
 status: approved
-version: 1.2
+version: 1.3
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-13
+updated: 2026-12-22
 tags: [standard, documentation]
 ---
 # Project Documentation Standard
 
 | | |
 | --- | --- |
-| **Status** | Approved · version 1.2 |
+| **Status** | Approved · version 1.3 |
 | **Owner** | Aniki |
 | **Applies to** | Every project in `Projects/` created from 2026-11-04. Older projects adopt it when next reworked |
 | **Reference project** | [[QR Platform]] (tier L, the first project built this way) |
@@ -94,7 +94,7 @@ Every note starts with YAML frontmatter:
 | `created` | all | `YYYY-MM-DD` |
 | `owner`, `version`, `updated` | documents | — |
 
-The **home note** also holds: `project_key`, `adr_prefix`, `tier` (S/M/L), `language` (`en` or `fr`), `standard_version`, and the flags of §3.
+The **home note** also holds: `project_key`, `adr_prefix`, `tier` (S/M/L), `language` (`en` or `fr`), `standard_version`, and the flags of §3. `standard_version` is the version of this standard the project follows: a rule added in a later version binds the project once its `standard_version` is raised to that version.
 
 Every document then opens with a **header table** (status, owner, upstream and downstream links) and ends with a **change log**.
 
@@ -104,7 +104,7 @@ Every document then opens with a **header table** (status, owner, upstream and d
 2. **Requirements have IDs** (`FR-001`, `NFR-001`), a priority (Must/Should/Could) and a verification method.
 3. **Design docs** always contain: context and scope, goals and non-goals, design, **alternatives considered** (at least two real options with reasons), failure modes where relevant, cross-cutting concerns (security, privacy, reliability, observability, cost), testing and rollout, open questions, change log.
 4. **ADRs** use the options-considered format: context, decision drivers, options with pros and cons, decision, consequences (good and bad), confirmation. An accepted ADR is never edited except its status; a new ADR supersedes it.
-5. **Stories** are user stories ("As … I want … so that …") with **Given/When/Then** scenarios, `requirements` (FR/NFR IDs), `depends_on`, Fibonacci `points` (1, 2, 3, 5, 8, 13; split above 8), `priority`, `status`, and the Meta Bind line under the title. Every FR and NFR in the PRD maps to at least one story.
+5. **Stories** are user stories ("As … I want … so that …") with **Given/When/Then** scenarios, `requirements` (FR/NFR IDs), `depends_on`, Fibonacci `points` (1, 2, 3, 5, 8, 13; split above 8), `priority`, `status`, and the Meta Bind line under the title. Every FR and NFR in the PRD maps to at least one story. Every story also has a **Tasks** section right after its acceptance criteria: a checklist (`- [ ]`) that breaks the work down in order, in up to three groups: *Decide first* (or *Before you start*), *Build*, *Prove it*. A task says what to do and where, never how: no code. An open question that blocks the story is a "decide" task that names where the question lives. The acceptance criteria stay the definition of done; the tasks are a plan and may change as the work goes.
 6. **Facts vs. unknowns:** never invent facts, numbers, prices, laws or dates. Unknowns go to the document's *Open questions* table with an owner. Figures from research name their source and date; estimates are labeled as estimates.
 7. **Terms** are defined once in the project glossary and used exactly.
 8. **Language:** documents are written in the project's `language`. Field names, IDs and file names stay in English.
@@ -128,7 +128,7 @@ A project's documentation is valid when `scripts/validate_project.py` passes:
 - required documents for the tier and flags exist;
 - frontmatter fields and status values are valid;
 - every wikilink and heading anchor resolves; no duplicate note names;
-- stories have all fields, valid enumerations, Given/When/Then, and existing dependencies;
+- stories have all fields, valid enumerations, Given/When/Then, a Tasks section with at least one task (an error for projects on `standard_version` 1.3 or later, a warning for older ones), and existing dependencies;
 - every PRD requirement is covered by at least one story, and no story cites an unknown requirement;
 - every ADR is listed in the decision log.
 
@@ -157,3 +157,4 @@ python3 "Standards/Project Documentation Standard/scripts/validate_project.py" -
 | 1.0 | 2026-11-04 | First version, generalized from the QR Platform documentation |
 | 1.1 | 2026-11-04 | Added the optional `research` type and `Strategy/<Project> - Competitor Research.md` for competitor and market research (first used by Social Proof Platform) |
 | 1.2 | 2026-11-13 | Added the optional `prompt` type and `Delivery/<Project> - <Name> Prompt.md` for reusable AI-session prompts (first used by Mboa Safe) |
+| 1.3 | 2026-12-22 | Every story has a **Tasks** section: a checklist that breaks the work down (decide, build, prove it), with no code. Story template and validator updated; the validator enforces it for projects whose `standard_version` is 1.3 or later and warns for older ones (first used by URL Shortener) |

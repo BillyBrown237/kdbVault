@@ -1,4 +1,4 @@
-"""Shared rules of the Project Documentation Standard (version 1.0).
+"""Shared rules of the Project Documentation Standard (version 1.3).
 
 Single source of truth for the scripts: which documents each tier needs, valid
 types and statuses, and small helpers (frontmatter parsing, placeholders).
@@ -13,7 +13,9 @@ from dataclasses import dataclass, field
 
 # region Constants
 
-STANDARD_VERSION = "1.0"
+STANDARD_VERSION = "1.3"
+TASKS_SINCE_VERSION = "1.3"  # stories need a Tasks section from this version
+TASKS_HEADING = "Tasks"
 STANDARD_DIR = os.path.join("Standards", "Project Documentation Standard")
 TEMPLATES_DIR = os.path.join(STANDARD_DIR, "Templates")
 PROJECTS_DIR = "Projects"
@@ -106,6 +108,14 @@ def required_rules(tier: str, flags: set[str]) -> list[DocRule]:
 
 def today() -> str:
     return _dt.date.today().isoformat()
+
+
+def version_tuple(text: object) -> tuple:
+    """'1.3' -> (1, 3); anything unreadable counts as the oldest version."""
+    try:
+        return tuple(int(part) for part in str(text).strip().split("."))
+    except ValueError:
+        return (0,)
 
 
 def slug(text: str) -> str:

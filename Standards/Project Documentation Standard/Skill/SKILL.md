@@ -43,7 +43,7 @@ Read `CLAUDE.md`, the standard, and `Standards/Engineering Standards.md`. For an
    ```bash
    python3 "Standards/Project Documentation Standard/scripts/scaffold_project.py" --name "<Name>" --key <KEY> --tier <S|M|L> --language <en|fr> --flags <flags...> --description "<sentence>"
    ```
-3. Fill the documents in chain order, from what is known: Brief or PR/FAQ → PRD (requirement IDs, priorities, metrics) → DD-001 → first ADRs (via `new_item.py adr`, then write the content) → epics and stories for the first milestone (via `new_item.py epic|story`, then write user story, Given/When/Then, `requirements`, `depends_on`, `points`) → roadmap and risk register. Write in the project's language; keep IDs, field names and file names in English.
+3. Fill the documents in chain order, from what is known: Brief or PR/FAQ → PRD (requirement IDs, priorities, metrics) → DD-001 → first ADRs (via `new_item.py adr`, then write the content) → epics and stories for the first milestone (via `new_item.py epic|story`, then write user story, Given/When/Then, `requirements`, `depends_on`, `points`, and the *Tasks* breakdown: what to do and where, never code) → roadmap and risk register. Write in the project's language; keep IDs, field names and file names in English.
 4. Edit files with read-modify-write (Python) so frontmatter, Meta Bind lines and `%% guidance %%` comments stay intact; remove guidance comments once a section is written.
 5. Add every new document to the home note's *Document index*.
 6. Validate, fix, and report.
@@ -54,7 +54,7 @@ Read `CLAUDE.md`, the standard, and `Standards/Engineering Standards.md`. For an
 | --- | --- |
 | Record a decision | `new_item.py --project "<P>" adr --title "<title>"`, then write context, drivers, options (≥ 2), decision, consequences, confirmation |
 | Design a subsystem | `new_item.py ... dd --title "<title>"`, then fill every section, including alternatives considered and failure modes |
-| Plan work | `new_item.py ... epic --title ... --milestone Mn`; `new_item.py ... story --epic Enn --title ...`; link each story to FR/NFR IDs and update *Depends on* / *Unlocks* on both notes |
+| Plan work | `new_item.py ... epic --title ... --milestone Mn`; `new_item.py ... story --epic Enn --title ...`; link each story to FR/NFR IDs and update *Depends on* / *Unlocks* on both notes; write each story's *Tasks* section (what to do and where, no code) |
 | New requirement | Add a row with the next FR/NFR ID to the PRD (or Brief), then a story that covers it |
 | Operations | `new_item.py ... runbook` or `incident`; postmortems follow the project's postmortem template |
 | Change an approved document | Edit, add a change-log row, bump `version` and `updated` |
