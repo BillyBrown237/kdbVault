@@ -1,0 +1,91 @@
+---
+type: standard
+project: "[[URL Shortener]]"
+status: draft
+version: 0.1
+owner: Aniki
+created: 2026-12-22
+updated: 2026-12-22
+tags: [url-shortener, standard]
+---
+# URL Shortener - Test Strategy
+
+| | |
+| --- | --- |
+| **Status** | Draft. Rows marked *proposed* are proposals for Aniki to accept or change |
+| **Owner** | Aniki |
+| **Related** | [[Engineering Standards]] · [[URL Shortener - Engineering Notes\|Engineering Notes]] · [[URL Shortener - API Style Guide\|API Style Guide]] · [[URL Shortener - Brief\|Brief]] · [[URL Shortener - Production Readiness Review\|Production Readiness Review]] |
+
+The standard asks for this note from tier M. It was added to this tier S project on 2026-12-22 with the [[URL Shortener - Engineering Notes|Engineering Notes]].
+
+**State on 2026-12-22:** the two test projects exist and hold only the templates' samples: one empty unit test, and one integration test that is commented out. There is no CI.
+
+## 1. What we optimize for
+
+Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
+
+1. **A short link keeps redirecting to its destination, and its short code is never given to another link** (FR-002, NFR-004, NFR-005).
+2. **A key never reads or changes another key's links** (FR-004, FR-005, FR-009; threat T8).
+3. **No IP address, full user agent or full referrer URL is stored, logged or traced** (NFR-007, NFR-008).
+4. **A refused destination never gets a link** (FR-003, NFR-010).
+
+Two more goals shape the suite: one person must be able to keep it fast, and testing against the AppHost is one of the things Aniki set out to learn ([[URL Shortener - Brief|Brief]] §5).
+
+## 2. Test levels
+
+| Level | Tools | Covers |
+| --- | --- | --- |
+| Unit | xUnit 2.9.3 with its own `Assert`, in `tests/UrlShortener.Api.Tests`. No containers, so they run in seconds | Destination rules (FR-003), short code generation and the retry after a collision (NFR-004), key hashing (FR-007), grouping of statistics (FR-004) |
+| Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
+| Web app | Not chosen (open question 1) | Form states ([[URL-109]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the form's rate limit ([[URL-113]]) |
+| End to end | The integration tests, once the web app runs as a resource of the AppHost; a manual test of the form on a phone and a desktop (FR-001). Browser automation is not chosen (open question 2) | Shorten a URL on the form, open the short link, land on the destination |
+| Load | None in version 1: no requirement sets a throughput or speed target. One timed check: a cached redirect while the API sleeps is as fast as when it is awake (NFR-005, [[URL-114]] scenario 2) | — |
+| Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
+| Accessibility | The ESLint accessibility rules of [[Engineering Standards]] §3.2; a manual keyboard pass | The form, the not-found page and the report page |
+
+## 3. Critical-property suites
+
+| Property | Suite | Runs |
+| --- | --- | --- |
+| A short link keeps redirecting, and its code is never reused | Integration: redirect from Redis, redirect after a miss, redirect with Redis stopped, unknown and disabled codes return not-found ([[URL-106]] scenarios 1 to 4, [[URL-108]] scenario 1). A collision gets a new code, the database refuses a duplicate, and a disabled link's code is never issued again ([[URL-105]] scenario 4, [[URL-102]] scenario 2, [[URL-108]] scenario 2) | Every push once CI exists; locally before any change on the critical path |
+| A key never reads or changes another key's links | Integration: for every endpoint that takes a link, a second key gets `404` ([[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3). No key, an unknown key and a revoked key get `401` ([[URL-111]] scenario 2) | Every push |
+| No IP address, full user agent or full referrer URL is kept | Integration: after clicks and form submissions sent with a known IP address and user agent, search the click rows, the Redis keys and the logs for them ([[URL-107]] scenario 4, [[URL-113]] scenario 3). Manual: look at one redirect's trace in the dashboard ([[URL-106]] scenario 5) | Every push; the trace review before launch |
+| A refused destination never gets a link | Unit: one case per bad destination of [[URL-105]] scenario 2. Integration: a Safe Browsing test URL, a destination on another shortener, and the check being unreachable are all refused, and nothing is stored ([[URL-116]] scenarios 1, 3 and 4; open question 4) | Every push |
+
+## 4. Quality gates
+
+| Gate | Checks |
+| --- | --- |
+| Pull request (every push, once [[URL-104]] sets up CI) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests |
+| After deploy | The API's health endpoint answers and the migrations ran ([[URL-110]] scenario 1); a link created with a key can be read back ([[URL-110]] scenario 2); a URL shortened on the public form redirects ([[URL-114]] scenario 1) |
+| Before launch | The [[URL Shortener - Production Readiness Review\|Production Readiness Review]]; the fresh-clone test of `aspire run` (NFR-001); the timed cached redirect while the API sleeps ([[URL-114]] scenario 2); the Vercel firewall rule answers `429` ([[URL-114]] scenario 3); two-factor authentication on every account (NFR-012) |
+
+## 5. Test data and environments
+
+- Locally and in CI, tests run against the AppHost with PostgreSQL and Redis as containers. A test creates the keys and links it needs and does not rely on data left by an earlier run.
+- No production data and no real key is ever used in a test.
+- The form uses Turnstile's test keys locally and in tests ([[URL-117]] scenario 3).
+- Safe Browsing refusals are tested with Google's published test URLs ([[URL-116]] scenario 1).
+- CI needs a container runtime. The CI service is chosen in [[URL-104]].
+- No document describes a staging environment for version 1, so the after-deploy checks run against production.
+
+## 6. Coverage and flakiness
+
+- No coverage target in version 1. Both test projects already reference `coverlet.collector` (from the templates), so `dotnet test --collect:"XPlat Code Coverage"` produces a report when one is wanted.
+- Put a rule in a unit test when it can be tested without a container; the integration tests are slower because every run starts containers.
+- *Proposed*, as in [[QR Platform - Test Strategy|QR Platform's test strategy]]: a flaky test is fixed or removed within 2 days.
+
+## Open questions
+
+| # | Question | Owner | Needed by |
+| --- | --- | --- | --- |
+| 1 | Which test tool for the web app's TypeScript? ADR-005 already counts "two test setups" as a cost. QR Platform uses Vitest | Aniki | [[URL-109]] |
+| 2 | Browser end-to-end tests: none, with the manual test FR-001 names, or a tool such as Playwright, which QR Platform uses? | Aniki | [[URL-109]] |
+| 3 | Which tool scans the repository for secrets (NFR-006, [[URL-110]] scenario 3)? | Aniki | [[URL-110]] |
+| 4 | Safe Browsing in automated tests: call Google's real service with its test URLs, which needs a key and network access in CI, or use a fake behind the interface [[URL-116]] asks for? | Aniki | [[URL-116]] |
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.1 | 2026-12-22 | First version, from the standard's template: four critical properties, test levels with the tools already in the repository, suites mapped to story scenarios, quality gates, 4 open questions |

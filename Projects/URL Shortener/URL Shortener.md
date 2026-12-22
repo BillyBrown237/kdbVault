@@ -21,13 +21,13 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 **Tier:** S · **Key:** URL · **Language:** en · Documented per the [[Project Documentation Standard]].
 
-**Code:** `~/RiderProjects/UrlShortner` (git, branch `develop`). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands. No story is started.
+**Code:** `~/RiderProjects/UrlShortner` (git, branch `develop`). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands. [[URL-101]] is in progress.
 
-**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (not started) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
+**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress, [[URL-101]]) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
 
 ## How to read this project
 
-Start with the [[URL Shortener - Brief|Brief]] (why, scope, requirements FR/NFR, open questions), then the [[URL Shortener - Decision Log|decisions]], then the [[URL Shortener - Backlog|backlog]]. Terms are defined once in the [[URL Shortener - Glossary|Glossary]].
+Start with the [[URL Shortener - Brief|Brief]] (why, scope, requirements FR/NFR, open questions), then the [[URL Shortener - Decision Log|decisions]], then the [[URL Shortener - Backlog|backlog]]. Terms are defined once in the [[URL Shortener - Glossary|Glossary]]. Before writing code, read the [[URL Shortener - Engineering Notes|Engineering Notes]] (critical path, stack, rules of the code), the [[URL Shortener - API Style Guide|API style guide]] (conventions, errors, endpoints) and the [[URL Shortener - Test Strategy|test strategy]].
 
 ```mermaid
 flowchart LR
@@ -66,7 +66,9 @@ Locally, one Aspire AppHost runs all of these (PostgreSQL and Redis as container
 | Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.4 |
 | Operations | [[URL Shortener - Incident Response\|Incident Response]] | Draft (template) |
 | Operations | [[URL Shortener - Postmortem Template\|Postmortem Template]] | Draft (template) |
-| Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] | Draft (template, before URL-105) |
+| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repository; 6 open questions) | Draft v0.1 |
+| Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] (conventions, error catalog, endpoints; proposals marked, 7 open questions) | Draft v0.2 |
+| Engineering | [[URL Shortener - Test Strategy\|Test Strategy]] (4 critical properties, levels, gates; 4 open questions) | Draft v0.1 |
 | Delivery | [[URL Shortener - Backlog\|Backlog]] (3 epics, 17 stories, 59 points; Must 43) | Draft |
 | Launch | [[URL Shortener - Production Readiness Review\|Production Readiness Review]] | Draft (template) |
 
@@ -81,10 +83,12 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 - [x] Choose the database host: Aiven, chosen on 2026-12-22 ([[URL Shortener - Free Database Hosting Research|research]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]])
 - [ ] Buy the domain: pick the name and the registrar, and decide whether it must be live before launch (Brief open question 7)
 - [ ] Pick the short code format (Brief open question 6)
-- [ ] Fill the API style guide before [[URL-105]]
+- [x] Fill the API style guide: draft v0.2 written on 2026-12-22
+- [ ] Accept or change the proposals in the [[URL Shortener - API Style Guide|API style guide]] and answer its open questions 2 and 3 before [[URL-105]]
+- [ ] Answer open questions 1 and 2 of the [[URL Shortener - Engineering Notes|Engineering Notes]] (branches, remote, CI) before [[URL-104]]
 - [ ] Answer the threat model's open questions (Safe Browsing non-commercial use, Turnstile cookies, Aiven's backup, Upstash rights, rate-limit values)
 - [ ] Turn on two-factor authentication on GitHub, Vercel, Render, Aiven, Upstash, Cloudflare and Google Cloud before deploying
 - [ ] Before launch: privacy notice and abuse contact, click retention, processors' regions and terms ([[URL Shortener - Data Protection Impact Assessment|DPIA]])
 - [ ] Check Vercel's Hobby terms (Brief open question 10)
-- [ ] Start M1 with [[URL-101]]
+- [x] Start M1 with [[URL-101]] (in progress since 2026-12-22)
 - [ ] Run the validator after changes: `python3 "Standards/Project Documentation Standard/scripts/validate_project.py" --project "URL Shortener"`

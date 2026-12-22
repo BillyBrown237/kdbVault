@@ -1,0 +1,115 @@
+---
+type: standard
+project: "[[URL Shortener]]"
+status: draft
+version: 0.1
+owner: Aniki
+created: 2026-12-22
+updated: 2026-12-22
+tags: [url-shortener, standard]
+---
+# URL Shortener - Engineering Notes
+
+| | |
+| --- | --- |
+| **Status** | Draft. Rows marked *proposed* are proposals for Aniki to accept or change |
+| **Owner** | Aniki |
+| **Inherits** | [[Engineering Standards]] (vault-wide); this note lists only additions and exceptions |
+| **Related** | [[URL Shortener - Brief\|Brief]] · [[URL Shortener - Decision Log\|Decisions]] · [[URL Shortener - API Style Guide\|API Style Guide]] · [[URL Shortener - Test Strategy\|Test Strategy]] |
+
+The standard asks for this note from tier M. It was added to this tier S project on 2026-12-22, when the code was set up, so the rules of the code have one place. The tier stays S.
+
+## 1. Critical path
+
+**The redirect.** A visitor opens `https://<domain>/<shortcode>` and lands on the destination (FR-002). A link that stops working is the failure users notice most ([[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis|ADR-002]]; threat model asset A7).
+
+```mermaid
+flowchart LR
+  V[Visitor] --> RR["Redirect route<br/>web app"]
+  RR -->|"1. read"| R[("Redis")]
+  RR -.->|"2. on a miss, or Redis down"| L["Lookup<br/>API"]
+  L --> PG[("PostgreSQL")]
+  L -.->|fill| R
+```
+
+Code on the critical path:
+- the web app's redirect route ([[URL-106]]);
+- the API's lookup for a short code that is not in Redis ([[URL-106]]);
+- every write that changes what a short code resolves to: create, change destination, disable, and their Redis updates ([[URL-105]], [[URL-108]], [[URL-112]]);
+- short code generation, because a code is never reused (NFR-004).
+
+A change there needs:
+- the redirect suite of the [[URL Shortener - Test Strategy|test strategy]] passing, including the run with Redis stopped (NFR-005);
+- a day between writing and merging when the change is risky, as the [[Engineering Standards#5. Definition of Done|Definition of Done]] asks of solo work;
+- a rollback that is a redeploy of the previous version. How that is done on Render and Vercel is written down in [[URL-110]] and [[URL-114]].
+
+## 2. Stack and versions
+
+Versions are what the repository holds on 2026-12-22.
+
+| Layer | Choice | ADR |
+| --- | --- | --- |
+| Runtime and SDK | .NET 11. `global.json` pins the SDK to `11.0.100` with `rollForward: latestFeature` | Aniki's choice, 2026-12-21 ([[URL Shortener - Brief\|Brief]] §4) |
+| Orchestration: local runs, tests, publish | Aspire 17.0.2 (`Aspire.Hosting.AppHost`, `Aspire.Hosting.Dotnet`, `Aspire.Hosting.Testing`) | [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] |
+| Service defaults | The Aspire template project: OpenTelemetry 1.18.0 packages, `Microsoft.Extensions.Http.Resilience` and `Microsoft.Extensions.ServiceDiscovery` 10.10.0 | [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] |
+| API | ASP.NET Core minimal API, with `Microsoft.AspNetCore.OpenApi` 11.0.1 | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] (proposed) |
+| Database | PostgreSQL through EF Core: `Aspire.Hosting.PostgreSQL` in the AppHost, `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` in the API. Not added yet ([[URL-102]]) | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] (proposed) |
+| Cache | Redis: `Aspire.Hosting.Redis` in the AppHost, `Aspire.StackExchange.Redis` in the API. Not added yet ([[URL-103]]) | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] (proposed) |
+| Web app | Next.js with TypeScript. Not created yet; its version is chosen in [[URL-109]] | [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] |
+| Tests | xUnit 2.9.3 on VSTest; see the [[URL Shortener - Test Strategy\|test strategy]] | — |
+| Hosting | Vercel (web app), Render (API as a container image), Aiven (PostgreSQL), Upstash (Redis) | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] (proposed) |
+
+## 3. Additions and exceptions to the vault standards
+
+**Additions**
+
+| Topic | Rule | Reason |
+| --- | --- | --- |
+| Solution layout | One API project with one folder per feature (`Features/Links`, `Clicks`, `ApiKeys`, `AbuseReports`), plus `Data` for EF Core and `Common` for shared pieces. No layered projects. A feature may use `Data` and `Common`, never another feature's folder; what two features share moves to `Common` | Learning comes first, so a clearer solution beats a clever one ([[URL Shortener - Brief\|Brief]] §4); few moving parts |
+| References | The AppHost points at the other projects, and only its test project references it. The API references the service defaults. The service defaults reference none of our projects. The web app talks to the API over HTTP and to Redis, never to PostgreSQL | Keeps the API deployable alone, as ADR-008 needs |
+| No AppHost in production | The API and the web app read every connection and key from configuration. No code assumes that Aspire is running | On the free hosts nothing runs under Aspire (ADR-008) |
+| Aspire version | Every Aspire package is pinned to the same version. Read a release's breaking changes before upgrading | ADR-001, consequences |
+| Aspire 17 shapes | Follow the Aspire 17 templates, not older tutorials. The differences found so far are in [[URL-101]]'s notes | The AppHost project format and the way projects are added changed |
+| Build rules | The build enforces nullable reference types, warnings as errors, the analyzers, file-scoped namespaces and explicit access modifiers (`Directory.Build.props`, `.editorconfig`). No tool checks the rest of [[Engineering Standards]] §3.1, so review checks it: `#region` order, `sealed`, `Result<T>`, `CancellationToken`, named constants | A rule nothing checks is forgotten first |
+| Secrets | No connection string, password or key in code or in committed configuration. Locally they come from the AppHost; in production from each host's secret settings | NFR-006; [[URL-102]] scenario 1 |
+| Logs and traces | Beyond the standard's rule: no IP address, no full user agent, no full referrer URL and no API key in a log or a trace | NFR-007, NFR-008 |
+| Commits | Conventional Commits with the story key, such as `feat(links): create a short link (URL-105)` | [[Engineering Standards]] §2 |
+| Web app | [[Engineering Standards]] §3.2 applies from the first commit of the web app: `strict` and `noUncheckedIndexedAccess`, ESLint with accessibility rules, Prettier, external input validated at the boundary | Cheaper to set when the app is created ([[URL-109]]) than later |
+
+**Exceptions**
+
+| Topic | Rule | Reason |
+| --- | --- | --- |
+| Package advisories | NuGet's advisory warnings (`NU1900` to `NU1904`) stay warnings and do not break the build | Aspire 17.0.2 brings YamlDotNet 18.1.0 into the AppHost and its test project, and that package has a known high-severity advisory (GHSA-r5w3-c3gf-w53h). With warnings as errors the solution would not build. The API project is not affected. Check again at each Aspire release |
+| Template code (*proposed*) | `ServiceDefaults/Extensions.cs` stays as the Aspire template generated it: namespace `Microsoft.Extensions.Hosting`, no `#region` blocks | It can then be compared with the template when Aspire is upgraded |
+| Branches | Not settled: the repository has `main` and `develop`, and the work so far is on `develop`. The standard is trunk-based on `main` | Open question 1 |
+
+## 4. Repositories
+
+| Repository | Contains | Publishes |
+| --- | --- | --- |
+| `UrlShortener`: local folder `~/RiderProjects/UrlShortner`, branches `main` and `develop`, no remote on 2026-12-22 | `UrlShortener.slnx` with `src/UrlShortener.AppHost`, `src/UrlShortener.ServiceDefaults`, `src/UrlShortener.Api`, `tests/UrlShortener.Api.Tests` and `tests/UrlShortener.AppHost.Tests`. Later `src/web`, the Next.js app ([[URL-109]]). Its README shows the layout and where each story lands | The API's container image for Render ([[URL-110]]); the web app for Vercel ([[URL-114]]) |
+
+## 5. Working locally
+
+- **Prerequisites** (NFR-001): the .NET 11 SDK, Node.js, the Aspire CLI and a container runtime. What is still missing on Aniki's Mac is in [[URL-101]]'s notes.
+- **Commands,** from the repository root: `dotnet build`, `dotnet test tests/UrlShortener.Api.Tests`, `aspire run`.
+- **First build:** an Aspire 17 AppHost downloads Aspire's own tools into `~/.aspire` the first time it builds (373 MB on 2026-12-22). That step has a 120-second limit. On 2026-12-22 the first build failed with `ASPIRE009` because of it, and building again worked.
+- **First run:** starting the AppHost asks macOS to trust the local HTTPS development certificate.
+
+## Open questions
+
+| # | Question | Owner | Needed by |
+| --- | --- | --- | --- |
+| 1 | Branches: is `develop` the working branch with `main` deployed (an exception to trunk-based), or does work move to `main`? Which branch do Render and Vercel deploy, and which one is protected ([[URL-110]] scenario 4)? | Aniki | [[URL-104]] |
+| 2 | The repository has no remote. The threat model assumes GitHub for source, CI and deploy triggers. Public or private? Which CI service ([[URL-104]] decides)? | Aniki | [[URL-104]] |
+| 3 | Health endpoint in production. The service defaults map `/health` and `/alive` only in Development (`Extensions.cs`), and Aspire's documentation says: "In non-development environments, the `/health` and `/alive` endpoints are disabled by default." [[URL-110]] scenario 1 needs one on Render, and the threat model wants it to report status only. Aspire recommends "host filtering and/or authorization" before enabling them ([aspire.dev, Health checks](https://aspire.dev/fundamentals/health-checks/), read 2026-12-22). How is it enabled and protected? | Aniki | [[URL-110]] |
+| 4 | Connection settings without the AppHost. Aspire's page for the PostgreSQL EF Core integration says the client loads its settings from the `Aspire:Npgsql:EntityFrameworkCore:PostgreSQL` configuration key, and that "The `connectionName` must match the PostgreSQL database resource name from the AppHost". It does not describe a service running without the AppHost ([aspire.dev, Connect to PostgreSQL with EF Core](https://aspire.dev/integrations/databases/efcore/postgres/postgresql-connect/), read 2026-12-22). Which settings does Render need for PostgreSQL and Redis? Find out in [[URL-102]] and [[URL-103]], and record the names in [[URL-110]] | Aniki | [[URL-110]] |
+| 5 | Cache rules on the critical path are not written down: when a link is put in Redis (at creation, or on its first miss), whether entries expire, how unknown codes are remembered, and how long the web app's in-memory cache (threat T3, [[URL-106]]'s notes) may serve a link after it was disabled or changed. [[URL-108]] says a disabled link stops "at once", and FR-009 says "the next redirect" | Aniki | [[URL-106]] |
+| 6 | Accept the proposed exception for template code (§3)? | Aniki | [[URL-101]] |
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.1 | 2026-12-22 | First version, from the standard's template, written after the solution skeleton was set up: critical path, stack and versions from the repository, additions and exceptions, repository, local work, 6 open questions |
