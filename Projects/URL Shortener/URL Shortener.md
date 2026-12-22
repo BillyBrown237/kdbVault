@@ -5,7 +5,7 @@ project_key: URL
 adr_prefix: URL-ADR
 tier: S
 language: en
-standard_version: 1.0
+standard_version: 1.3
 personal_data: true
 public_service: true
 uptime_promise: true
@@ -27,7 +27,7 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 ## How to read this project
 
-Start with the [[URL Shortener - Brief|Brief]] (why, scope, requirements FR/NFR, open questions), then the [[URL Shortener - Decision Log|decisions]], then the [[URL Shortener - Backlog|backlog]]. Terms are defined once in the [[URL Shortener - Glossary|Glossary]]. Before writing code, read the [[URL Shortener - Engineering Notes|Engineering Notes]] (critical path, stack, rules of the code), the [[URL Shortener - API Style Guide|API style guide]] (conventions, errors, endpoints) and the [[URL Shortener - Test Strategy|test strategy]].
+Start with the [[URL Shortener - Brief|Brief]] (why, scope, requirements FR/NFR, open questions), then the [[URL Shortener - Decision Log|decisions]], then the [[URL Shortener - Backlog|backlog]]. Each story has a *Tasks* section that breaks its work into steps. Terms are defined once in the [[URL Shortener - Glossary|Glossary]]. Before writing code, read the [[URL Shortener - Engineering Notes|Engineering Notes]] (critical path, stack, rules of the code), the [[URL Shortener - API Style Guide|API style guide]] (conventions, errors, endpoints) and the [[URL Shortener - Test Strategy|test strategy]].
 
 ```mermaid
 flowchart LR

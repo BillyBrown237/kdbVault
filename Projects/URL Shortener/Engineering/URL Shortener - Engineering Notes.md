@@ -78,11 +78,11 @@ Versions are what the repository holds on 2026-12-22.
 
 **Exceptions**
 
-| Topic | Rule | Reason |
-| --- | --- | --- |
-| Package advisories | NuGet's advisory warnings (`NU1900` to `NU1904`) stay warnings and do not break the build | Aspire 17.0.2 brings YamlDotNet 18.1.0 into the AppHost and its test project, and that package has a known high-severity advisory (GHSA-r5w3-c3gf-w53h). With warnings as errors the solution would not build. The API project is not affected. Check again at each Aspire release |
-| Template code (*proposed*) | `ServiceDefaults/Extensions.cs` stays as the Aspire template generated it: namespace `Microsoft.Extensions.Hosting`, no `#region` blocks | It can then be compared with the template when Aspire is upgraded |
-| Branches | Not settled: the repository has `main` and `develop`, and the work so far is on `develop`. The standard is trunk-based on `main` | Open question 1 |
+| Topic              | Rule                                                                                                                                     | Reason                                                                                                                                                                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package advisories | NuGet's advisory warnings (`NU1900` to `NU1904`) stay warnings and do not break the build                                                | Aspire 17.0.2 brings YamlDotNet 18.1.0 into the AppHost and its test project, and that package has a known high-severity advisory (GHSA-r5w3-c3gf-w53h). With warnings as errors the solution would not build. The API project is not affected. Check again at each Aspire release |
+| Template code      | `ServiceDefaults/Extensions.cs` stays as the Aspire template generated it: namespace `Microsoft.Extensions.Hosting`, no `#region` blocks | It can then be compared with the template when Aspire is upgraded                                                                                                                                                                                                                  |
+| Branches           | Not settled: the repository has `main` and `develop`, and the work so far is on `develop`. The standard is trunk-based on `main`         | Open question 1                                                                                                                                                                                                                                                                    |
 
 ## 4. Repositories
 
