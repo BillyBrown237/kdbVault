@@ -2,14 +2,16 @@
 type: adr
 project: "[[URL Shortener]]"
 adr: "004"
-status: proposed
+status: superseded
 date: 2026-12-21
 deciders: [Aniki]
 tags: [url-shortener, adr, hosting]
 ---
 # ADR-004 · Host version 1 for free on Vercel, Render, Neon and Upstash
 
-**Status:** proposed · **Date:** 2026-12-21 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
+**Status:** superseded · **Date:** 2026-12-21 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
+
+> **Superseded on 2026-12-22 by [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]].** Aniki chose Aiven instead of Neon for PostgreSQL. This ADR was never accepted; the rest of its design is carried over to ADR-008.
 
 ## Context and problem
 
@@ -78,4 +80,5 @@ flowchart LR
 
 ## Links
 
+- [[URL Shortener - Free Database Hosting Research|Free database hosting research]] (2026-12-22): 19 hosts checked; it recommended Aiven instead of Neon, and Aniki chose Aiven
 - [[URL Shortener - Brief]] · [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis|ADR-002]] (what runs) · [[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]] (click records)

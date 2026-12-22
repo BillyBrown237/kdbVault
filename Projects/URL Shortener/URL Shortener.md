@@ -12,7 +12,7 @@ uptime_promise: true
 public_api: true
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [project, url-shortener, aspire, dotnet, nextjs, postgresql, redis]
 ---
 # URL Shortener
@@ -21,7 +21,9 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 **Tier:** S · **Key:** URL · **Language:** en · Documented per the [[Project Documentation Standard]].
 
-**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (not started) · **Next decisions:** accept or change ADR-002, ADR-004, ADR-006 and ADR-007; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
+**Code:** `~/RiderProjects/UrlShortner` (git, branch `develop`). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands. No story is started.
+
+**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (not started) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
 
 ## How to read this project
 
@@ -33,7 +35,7 @@ flowchart LR
   WEB -->|lookup| R[("Redis<br/>Upstash")]
   WEB -.->|"miss, create, clicks"| API["ASP.NET Core API<br/>Render"]
   K["API clients with a key<br/>e.g. QR Platform"] --> API
-  API --> PG[("PostgreSQL<br/>Neon")]
+  API --> PG[("PostgreSQL<br/>Aiven")]
   API --> R
 ```
 
@@ -44,22 +46,24 @@ Locally, one Aspire AppHost runs all of these (PostgreSQL and Redis as container
 | Milestone | Outcome | Epics |
 | --- | --- | --- |
 | M1 Learn Aspire locally | `aspire run` starts the web app, API, PostgreSQL and Redis; links are created from the form and the API, redirected, counted, changed and disabled; tests run against the AppHost | [[URL-E01\|E01 Aspire foundation]] · [[URL-E02\|E02 Short links]] |
-| M2 First deployment | Version 1 public on Vercel, Render, Neon and Upstash at zero cost | [[URL-E03\|E03 First deployment]] |
-| Later | A VPS and a domain if money allows ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]]); QR Platform uses the API ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]]); raise the tier if it becomes a real product | — |
+| M2 First deployment | Version 1 public on Vercel, Render, Aiven and Upstash at zero cost | [[URL-E03\|E03 First deployment]] |
+| Later | A domain, which Aniki will buy (decided 2026-12-22); a VPS if money allows ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]]); QR Platform uses the API ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]]); raise the tier if it becomes a real product | — |
 
 ## Document index
 
 | Area | Document | Status |
 | --- | --- | --- |
-| Product | [[URL Shortener - Brief\|Brief]] (FR-001 to FR-010, NFR-001 to NFR-012; FR-006 retired) | Draft v0.3 |
+| Strategy | [[URL Shortener - Free Database Hosting Research\|Free Database Hosting Research]] (19 hosts checked; Aiven chosen instead of Neon) | Draft v0.2 |
+| Product | [[URL Shortener - Brief\|Brief]] (FR-001 to FR-010, NFR-001 to NFR-012; FR-006 retired) | Draft v0.5 |
 | Product | [[URL Shortener - Glossary\|Glossary]] | Draft |
-| Decisions | [[URL Shortener - Decision Log\|Decision log]] (7 ADRs) | 2 accepted, 4 proposed, 1 rejected |
+| Decisions | [[URL Shortener - Decision Log\|Decision log]] (8 ADRs) | 2 accepted, 4 proposed, 1 rejected, 1 superseded |
 | | [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] Aspire · [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] Next.js on Vercel | Accepted |
-| | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] API, PostgreSQL, Redis · [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] free hosting · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] click records · [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] QR Platform integration | Proposed |
+| | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] API, PostgreSQL, Redis · [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] free hosting · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] click records · [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] QR Platform integration | Proposed |
 | | [[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]] Docker Compose on a VPS | Rejected for version 1; migration path |
+| | [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] free hosting with Neon | Superseded by ADR-008 |
 | Reliability | [[URL Shortener - SLOs and Error Budgets\|SLOs and Error Budgets]] | Draft (template) |
-| Security | [[URL Shortener - Threat Model\|Threat Model]] (19 threats, 5 accepted risks) | Draft v0.2 |
-| Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.3 |
+| Security | [[URL Shortener - Threat Model\|Threat Model]] (19 threats, 5 accepted risks) | Draft v0.4 |
+| Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.4 |
 | Operations | [[URL Shortener - Incident Response\|Incident Response]] | Draft (template) |
 | Operations | [[URL Shortener - Postmortem Template\|Postmortem Template]] | Draft (template) |
 | Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] | Draft (template, before URL-105) |
@@ -68,16 +72,18 @@ Locally, one Aspire AppHost runs all of these (PostgreSQL and Redis as container
 
 ## Stack
 
-Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web app · PostgreSQL (EF Core) · Redis. Hosted for free: Vercel (web app and redirects), Render (API), Neon (PostgreSQL), Upstash (Redis). See [[URL Shortener - Decision Log|the decision log]].
+Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web app · PostgreSQL (EF Core) · Redis. Hosted for free: Vercel (web app and redirects), Render (API), Aiven (PostgreSQL), Upstash (Redis). See [[URL Shortener - Decision Log|the decision log]].
 
 ## Tasks
 
 - [ ] Decide the hours per day until 2027-01-01 and check that the Must stories (43 points) fit 📅 2026-12-22
-- [ ] Accept or change ADR-002, ADR-004, ADR-006 and ADR-007
+- [ ] Accept or change ADR-002, ADR-006, ADR-007 and ADR-008
+- [x] Choose the database host: Aiven, chosen on 2026-12-22 ([[URL Shortener - Free Database Hosting Research|research]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]])
+- [ ] Buy the domain: pick the name and the registrar, and decide whether it must be live before launch (Brief open question 7)
 - [ ] Pick the short code format (Brief open question 6)
 - [ ] Fill the API style guide before [[URL-105]]
-- [ ] Answer the threat model's open questions (Safe Browsing non-commercial use, Turnstile cookies, Neon backups, Upstash rights, rate-limit values)
-- [ ] Turn on two-factor authentication on GitHub, Vercel, Render, Neon, Upstash, Cloudflare and Google Cloud before deploying
+- [ ] Answer the threat model's open questions (Safe Browsing non-commercial use, Turnstile cookies, Aiven's backup, Upstash rights, rate-limit values)
+- [ ] Turn on two-factor authentication on GitHub, Vercel, Render, Aiven, Upstash, Cloudflare and Google Cloud before deploying
 - [ ] Before launch: privacy notice and abuse contact, click retention, processors' regions and terms ([[URL Shortener - Data Protection Impact Assessment|DPIA]])
 - [ ] Check Vercel's Hobby terms (Brief open question 10)
 - [ ] Start M1 with [[URL-101]]

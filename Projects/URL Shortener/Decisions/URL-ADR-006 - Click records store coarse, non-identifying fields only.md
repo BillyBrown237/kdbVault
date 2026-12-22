@@ -24,7 +24,7 @@ Key holders get click statistics (FR-004). On 2026-12-21 Aniki asked what a clic
 
 - Give key holders the statistics such platforms usually offer (FR-004)
 - Store as little personal data as possible: the service is public and anonymous (`personal_data` flag, [[URL Shortener - Data Protection Impact Assessment|DPIA]])
-- Fit the free storage (Neon, 1 GB per project)
+- Fit the free storage (Aiven, 1 GB)
 - No extra licensed data or libraries outside the [[Engineering Standards]]' allowed licences
 
 ## Considered options

@@ -17,7 +17,7 @@ tags:
 
 ## Goal
 
-Version 1 is public on free hosting (Vercel, Render, Neon, Upstash) at zero cost, with no secret in the repository.
+Version 1 is public on free hosting (Vercel, Render, Aiven, Upstash) at zero cost, with no secret in the repository.
 
 ## Requirements covered
 

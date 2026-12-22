@@ -13,7 +13,7 @@ tags: [url-shortener, adr, aspire]
 
 ## Context and problem
 
-[[URL-ADR-001 - Orchestrate the solution with Aspire|ADR-001]] decided that Aspire runs the solution. This ADR decides what it runs in version 1: the API technology, where links are stored, and whether redirects are cached. Redirects are read far more often than links are created, and a link that stops working is the failure users notice most. Where these run in production is [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]] (Neon and Upstash); with free hosting, redirects are served by the web app reading Redis first, and the API answers cache misses.
+[[URL-ADR-001 - Orchestrate the solution with Aspire|ADR-001]] decided that Aspire runs the solution. This ADR decides what it runs in version 1: the API technology, where links are stored, and whether redirects are cached. Redirects are read far more often than links are created, and a link that stops working is the failure users notice most. Where these run in production is [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]] (Aiven and Upstash); with free hosting, redirects are served by the web app reading Redis first, and the API answers cache misses.
 
 ## Decision drivers
 

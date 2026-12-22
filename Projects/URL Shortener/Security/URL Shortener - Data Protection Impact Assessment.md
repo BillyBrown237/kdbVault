@@ -2,20 +2,20 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: 0.3
+version: 0.4
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [url-shortener, dpia]
 ---
 # URL Shortener - Data Protection Impact Assessment
 
-| | |
-| --- | --- |
-| **Status** | Draft; legal review needed before launch |
-| **Owner** | Aniki (controller) |
-| **Frameworks** | Cameroon's 2024 law on personal data protection (verify text and implementing decrees); EU GDPR as the design baseline because the service is public and reachable from the EU; other users' countries to verify |
-| **Upstream** | [[URL Shortener - Brief]] · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] (click records) · [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] (hosting) |
+|                |                                                                                                                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**     | Draft; legal review needed before launch                                                                                                                                                                                          |
+| **Owner**      | Aniki (controller)                                                                                                                                                                                                                |
+| **Frameworks** | Cameroon's 2024 law on personal data protection (verify text and implementing decrees); EU GDPR as the design baseline because the service is public and reachable from the EU; other users' countries to verify                  |
+| **Upstream**   | [[URL Shortener - Brief]] · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] (click records) · [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] (hosting) |
 
 > Engineering assessment, not legal advice.
 
@@ -23,7 +23,7 @@ tags: [url-shortener, dpia]
 
 A public URL shortener. Anyone can create a short link with the web form, with no account. Anyone can follow a short link. Each followed link creates a click record of coarse fields only ([[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]]). People and apps that Aniki gives an API key to, such as [[QR Platform]], create links and read statistics for their own links.
 
-The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Neon, and Redis on Upstash ([[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]]).
+The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Aiven, and Redis on Upstash ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]]).
 
 ## 2. Data subjects
 
@@ -38,11 +38,11 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ne
 
 | Data | Subject | Purpose | Lawful basis | Retention | Stored where | Access |
 | --- | --- | --- | --- | --- | --- | --- |
-| Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). Whether a disabled link's destination is erased is an open question | Neon; Upstash (copy of active links) | Aniki; the key holder for their own links |
-| Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | Not decided (open question 1) | Neon | Aniki; the key holder for their own links |
+| Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). Whether a disabled link's destination is erased is an open question | Aiven; Upstash (copy of active links) | Aniki; the key holder for their own links |
+| Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | Not decided (open question 1) | Aiven | Aniki; the key holder for their own links |
 | Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request; a salted hash in Upstash until the rate-limit window ends; never in the database or our logs | Vercel (processing); Upstash (hash) | Nobody (automated) |
-| Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Neon | Aniki |
-| API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | Neon | Automated |
+| Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Aiven | Aniki |
+| API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | Aiven | Automated |
 | Hosting providers' request logs (may include IP addresses) | All | Operated by the providers | Providers' terms | Vercel Hobby runtime logs are kept 1 hour ([vercel.com/docs/plans/hobby](https://vercel.com/docs/plans/hobby)); others not checked | Each provider | Providers; Aniki through their dashboards |
 
 ## 4. Recipients and processors
@@ -51,7 +51,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ne
 | --- | --- | --- | --- |
 | Vercel | All request data, including IP address and user agent while a request is handled | Web app and redirects | Region and data processing terms not checked (open question 2) |
 | Render | Link data, click records in transit, key hashes | API | Region and terms not checked |
-| Neon | Links, click records, key holders, key hashes | Database | Region chosen at project creation; terms not checked |
+| Aiven | Links, click records, key holders, key hashes | Database | Aiven says it "is based in Finland", and its terms are under Finnish law. Its data processing addendum is part of the terms accepted at sign-up, and uses Standard Contractual Clauses when hosting is outside the EEA. The cloud and region of a free service are not stated, and Aiven may change them (open question 2). [Terms](https://aiven.io/terms) and [addendum](https://aiven.io/dpa) read 2026-12-22 |
 | Upstash | Active links, salted IP hashes | Cache and rate limiting | Region chosen at database creation; terms not checked |
 | Cloudflare (Turnstile) | Challenge signals from the visitor's browser while the form is used | Bot protection on the form (NFR-011) | Cloudflare says Turnstile doesn't access, store or transmit form entries ([developers.cloudflare.com/turnstile](https://developers.cloudflare.com/turnstile/)); cookies and terms not checked ([[URL Shortener - Threat Model\|threat model]] open question 2) |
 | Google (Safe Browsing) | 4-byte hash prefixes of destination URLs, never the full URL | Destination check (NFR-010) | Hash-prefix lookup chosen so full URLs, which may hold personal data, never leave the server |
@@ -90,7 +90,7 @@ Before version 1 goes public:
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
 | 1 | How long are raw click rows kept before they are deleted or reduced to daily totals? | Aniki | [[URL-107]] |
-| 2 | Which regions for Vercel functions, Render, Neon and Upstash; do their data processing terms fit? | Aniki | [[URL-110]] |
+| 2 | Which regions for Vercel functions, Render, Aiven and Upstash; do their data processing terms fit? Aiven's pages don't say where a free service runs, so note the cloud and region shown when it is created | Aniki | [[URL-110]] |
 | 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? | Aniki | [[URL-108]] |
 | 4 | Does Cameroon's 2024 law require a declaration for this processing? | Aniki | Before launch |
 
@@ -101,3 +101,4 @@ Before version 1 goes public:
 | 2026-12-21 | First draft (template) |
 | 2026-12-21 | Added Cloudflare Turnstile and Google Safe Browsing as recipients, from the [[URL Shortener - Threat Model\|threat model]] |
 | 2026-12-21 | Filled from [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] and [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]]; open questions added |
+| 2026-12-22 | Database processor changed from Neon to Aiven ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]); Aiven's terms and data processing addendum read |

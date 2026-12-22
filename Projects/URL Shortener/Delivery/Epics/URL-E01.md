@@ -1,14 +1,14 @@
 ---
 type: epic
-project: '[[URL Shortener]]'
+project: "[[URL Shortener]]"
 key: URL-E01
 title: Aspire foundation
 milestone: M1
-status: Backlog
+status: In progress
 created: 2026-12-21
 tags:
-- url-shortener
-- epic
+  - url-shortener
+  - epic
 ---
 
 # URL-E01 · Aspire foundation

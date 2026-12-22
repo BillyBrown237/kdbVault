@@ -2,10 +2,10 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: 0.3
+version: 0.5
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [url-shortener, brief, aspire, dotnet, nextjs]
 ---
 # URL Shortener - Brief
@@ -23,19 +23,19 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 
 **Goal (version 1, target 2027-01-01):** a public URL shortener, built and run locally with Aspire and hosted for free. Anyone can shorten a link with a web form. Anyone who wants statistics needs an API key.
 
-**Later:** [[QR Platform]] uses its API for dynamic codes instead of building its own redirects ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]). If money allows, it moves to a paid server (VPS) and a domain of its own ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy|ADR-003]] is the migration path). Otherwise it stays on free hosting. If it becomes a real product, the tier is raised and the Brief becomes a PRD.
+**Later:** [[QR Platform]] uses its API for dynamic codes instead of building its own redirects ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]). Aniki will buy a domain for the short links (decided 2026-12-22, open question 7). If money allows, the service also moves to a paid server (VPS); [[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy|ADR-003]] is the migration path. Otherwise it stays on free hosting. If it becomes a real product, the tier is raised and the Brief becomes a PRD.
 
 ## 2. Scope
 
 **In scope (version 1 = milestones M1 and M2)**
 - M1 Learn Aspire locally: the Aspire solution runs the Next.js web app, the API, PostgreSQL and Redis. Link creation from the form and the API, redirects, click records, API keys and statistics, integration tests ([[URL-E01]], [[URL-E02]]).
-- M2 First deployment on free hosting: web app on Vercel, API on Render, PostgreSQL on Neon, Redis on Upstash ([[URL-E03]], [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]]).
+- M2 First deployment on free hosting: web app on Vercel, API on Render, PostgreSQL on Aiven, Redis on Upstash ([[URL-E03]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]]).
 - A public API for key holders, following the [[URL Shortener - API Style Guide|API style guide]].
 
 **Out of scope for version 1**
 - User accounts and self-service API keys: Aniki issues keys by hand (FR-007)
 - Custom aliases, link expiry, bulk creation, QR code images
-- A custom domain: short links use the free host's domain until one is bought (open question 7)
+- A custom domain on launch day, unless it is bought in time. Aniki decided on 2026-12-22 to buy one; until it is live, short links use the free host's domain (open question 7)
 - Unique-visitor counts (need an identifier per visitor, see [[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]])
 - Billing or paid plans
 
@@ -69,11 +69,11 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 
 ## 4. Constraints and assumptions
 
-- **Deadline / budget:** target date 2027-01-01, 11 days after this draft. Weekly hours are not known yet (open question 1). The Must stories total 43 points (estimate). Budget is zero: free tiers only until money allows a VPS and a domain.
+- **Deadline / budget:** target date 2027-01-01, 11 days after the first draft. On 2026-12-22 Aniki confirmed that the date does not move. Weekly hours are not known yet (open question 1). The Must stories total 43 points (estimate). The hosting budget is zero: free tiers only until money allows a VPS. Aniki will buy a domain; its price is not known yet (open question 7).
 - **Technology:**
   - Aspire 17.0 (released 2026-11-17) on .NET 11, chosen by Aniki on 2026-12-21. Aspire 17 needs .NET 10 or later ([aspire.dev, What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/), read 2026-12-21).
   - Web app in Next.js on Vercel ([[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], accepted).
-  - Hosting per [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]] (proposed).
+  - Hosting per [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]] (proposed). Aniki chose Aiven for PostgreSQL on 2026-12-22.
   - Code follows the [[Engineering Standards]]. Aspire is MIT-licensed ([github.com/microsoft/aspire](https://github.com/microsoft/aspire), read 2026-12-21), an allowed licence.
 - **Hosting cannot use `aspire deploy`:** Aspire's built-in deploy targets are Docker Compose, Kubernetes and Azure ([aspire.dev, Deploy with Aspire](https://aspire.dev/deployment/deploy-with-aspire/), read 2026-12-21). On the free hosts, Aspire is used for local development, telemetry and tests, and the API ships as a container image.
 - **Assumptions:** built alone by Aniki; learning comes first, so a slower but clearer solution beats a clever one.
@@ -90,22 +90,25 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
-| 1 | Target date? **Answered 2026-12-21:** 2027-01-01. Still open: how many hours a day or week until then? | Aniki | Now |
+| 1 | Target date? **Answered 2026-12-21:** 2027-01-01. **Confirmed 2026-12-22:** a review pointed out that 43 Must points in 10 days is tight; Aniki kept the date ("I will do it") and no story was cut. Still open: how many hours a day or week until then? | Aniki | Now |
 | 2 | Which .NET version? **Answered 2026-12-21:** .NET 11 | Aniki | Done |
 | 3 | Public or private? **Answered 2026-12-21:** public, on free hosting platforms; no server | Aniki | Done |
 | 4 | Who may create links? **Answered 2026-12-21:** anyone, through the form; statistics and other API features need an API key. Still open: should form-created links ever get statistics (for example via a private link shown once)? Version 1 says no | Aniki | [[URL-107]] |
 | 5 | What does a click record hold? **Answered 2026-12-21:** Aniki asked for what such platforms usually store; researched and proposed in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Aniki | Accept ADR-006 |
 | 6 | Short code format? **Answered 2026-12-21:** `domainname.com/shortcode`. Still open: characters and length. Proposal: 7 random characters from `a–z A–Z 0–9`, which gives 62⁷ ≈ 3.5 trillion codes | Aniki | [[URL-105]] |
-| 7 | Hosting and domain? **Answered 2026-12-21:** free hosting; a VPS and a domain later if money allows. Until then, short links use the web host's free domain (`<project>.vercel.app/<shortcode>`) | Aniki | Done |
+| 7 | Hosting and domain? **Answered 2026-12-21:** free hosting; a VPS and a domain later if money allows. Until then, short links use the web host's free domain (`<project>.vercel.app/<shortcode>`). **Updated 2026-12-22:** Aniki will buy a domain. Still open: the name, the registrar, the price, and whether it is live before the public launch | Aniki | [[URL-114]] |
 | 8 | Relation to QR Platform? **Answered 2026-12-21:** QR Platform will use this API rather than reimplement redirects, and keep a table on its side. Recommendation in [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] | Aniki | Accept ADR-007 |
 | 9 | Front end? **Answered 2026-12-21:** Next.js, hosted on Vercel | Aniki | Done |
 | 10 | Do Vercel's terms allow this use on the free Hobby plan, including any commercial use later? Not checked yet; the Hobby plan page doesn't say | Aniki | [[URL-114]] |
-| 11 | Short links printed on QR codes can never change domain. Will QR Platform wait for a domain it owns before printing codes that use this service? | Aniki | Before QR Platform prints codes |
+| 11 | Short links printed on QR codes can never change domain. Will QR Platform wait for a domain it owns before printing codes that use this service? A domain will be bought (question 7) | Aniki | Before QR Platform prints codes |
+| 12 | Which host for PostgreSQL: Neon or Aiven? Aniki asked on 2026-12-22 for a wider look at free database hosts. **Answered 2026-12-22:** Aiven, after the [[URL Shortener - Free Database Hosting Research\|research]] compared 19 hosts. [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] replaces ADR-004 | Aniki | Done |
 
 ## Change log
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-21 | First draft, written with Claude from Aniki's request (URL shortener, Aspire, version 1 as a learning project) |
-| 0.3 | 2026-12-21 | From the [[URL Shortener - Threat Model\|threat model]]: FR-010 (report a link), NFR-010 (Safe Browsing check), NFR-011 (Turnstile), NFR-012 (account and key security) |
 | 0.2 | 2026-12-21 | Aniki's answers: target 2027-01-01, .NET 11, free hosting, form for anyone and API keys for statistics, `domain/shortcode`, Next.js on Vercel, QR Platform uses the API. FR-001, FR-002, FR-004, FR-005, NFR-001, NFR-002, NFR-005, NFR-006 and NFR-007 changed; FR-007 to FR-009, NFR-008 and NFR-009 added; FR-006 merged into FR-001 |
+| 0.3 | 2026-12-21 | From the [[URL Shortener - Threat Model\|threat model]]: FR-010 (report a link), NFR-010 (Safe Browsing check), NFR-011 (Turnstile), NFR-012 (account and key security) |
+| 0.4 | 2026-12-22 | Aniki's decisions after the project review: he will buy a domain (open question 7) and the target date stays 2027-01-01 (open question 1). Open question 12 added: database host, from the [[URL Shortener - Free Database Hosting Research\|free database hosting research]]. Change log put in order |
+| 0.5 | 2026-12-22 | Aniki chose Aiven instead of Neon for PostgreSQL (open question 12). Scope and hosting now point to [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]], which supersedes ADR-004 |

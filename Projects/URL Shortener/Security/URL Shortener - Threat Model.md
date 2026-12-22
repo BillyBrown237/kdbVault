@@ -2,10 +2,10 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: 0.2
+version: 0.4
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [url-shortener, threat-model, security]
 ---
 # URL Shortener - Threat Model
@@ -15,7 +15,7 @@ tags: [url-shortener, threat-model, security]
 | **Status** | Draft; reviewed again before version 1 goes public and after any security incident |
 | **Owner** | Aniki |
 | **Method** | Data-flow diagram, trust boundaries, STRIDE per element, likelihood × impact |
-| **Scope** | Version 1 (M1 and M2) as designed in [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] and [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]]: a public form open to anyone, a public API for key holders, free hosting. Privacy of click records is in the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] |
+| **Scope** | Version 1 (M1 and M2) as designed in [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] and [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]]: a public form open to anyone, a public API for key holders, free hosting. Privacy of click records is in the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] |
 | **Upstream** | [[URL Shortener - Brief]] · [[URL Shortener - Decision Log\|Decisions]] · prior work: [[QR Platform - Threat Model]], [[QR Platform - DD-007 Trust and Safety\|QR Platform DD-007]] |
 
 ## 1. Assets
@@ -24,10 +24,10 @@ tags: [url-shortener, threat-model, security]
 | --- | --- |
 | A1 Link integrity (where each short code goes) | Tampering sends every visitor of a shared or printed link to an attacker's page |
 | A2 Domain reputation | If the short domain is blocklisted by browsers, email filters or social networks, every link breaks. The domain is a `vercel.app` subdomain until one is bought |
-| A3 Hosting accounts (GitHub, Vercel, Render, Neon, Upstash, Cloudflare, Google Cloud) | Whoever controls them controls the code, the data and the deployments |
+| A3 Hosting accounts (GitHub, Vercel, Render, Aiven, Upstash, Cloudflare, Google Cloud) | Whoever controls them controls the code, the data and the deployments |
 | A4 API keys (web app key, admin key, key holders' keys) | The web app key bypasses the form's protections; the admin key disables any link |
 | A5 Click records and destination URLs | Personal-data duties (DPIA); destinations can contain personal data |
-| A6 Free-tier quotas (Upstash 500K commands a month, Vercel 1,000,000 invocations, Neon 100 CU-hours) | When a quota runs out, the service stops until the next period ([[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]]) |
+| A6 Free-tier limits (Upstash 500K commands a month, Vercel 1,000,000 invocations, Aiven's 1 GB of storage and its power-off rule for services that look unused) | When a quota runs out, the service stops until the next period; a powered-off database stays off until Aniki powers it on ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]) |
 | A7 Availability of redirects | The core promise of a short link |
 
 ## 2. Actors
@@ -58,7 +58,7 @@ flowchart LR
     API[ASP.NET Core API]
   end
   subgraph TB3[Data providers]
-    PG[(Neon PostgreSQL)]
+    PG[(Aiven PostgreSQL)]
     RD[(Upstash Redis)]
   end
   subgraph TB4[Third parties]
@@ -102,7 +102,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T7 | Admin key | **E**levation: the admin key disables or repoints any link | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012) | L |
 | T8 | API | **E**levation (IDOR): a key holder reads, changes or disables another holder's links | M | M | Every query filtered by the calling key; other holders' links answer `404` ([[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]) | L |
 | T9 | Links, Redis | **T**ampering: leaked database or Upstash credentials let an attacker repoint links (A1) | L | H | Credentials only in Render's and Vercel's secret settings. The web app gets the fewest Redis rights Upstash allows (open question 4). Secret scanning on the repository (NFR-006). Rotate on any suspicion | L |
-| T10 | Hosting accounts | **E**levation: takeover of GitHub, Vercel, Render, Neon, Upstash, Cloudflare or Google Cloud (A3) | L | H | Two-factor authentication on every account; branch protection on the deployed branch; unique passwords from a password manager (NFR-012) | L |
+| T10 | Hosting accounts | **E**levation: takeover of GitHub, Vercel, Render, Aiven, Upstash, Cloudflare or Google Cloud (A3) | L | H | Two-factor authentication on every account; branch protection on the deployed branch; unique passwords from a password manager (NFR-012) | L |
 | T11 | Supply chain | **T**ampering: a compromised npm or NuGet package, or CI action | M | H | Lockfiles committed, weekly dependency updates, critical vulnerabilities fixed within 72 hours ([[Engineering Standards]] §6). CI actions pinned to commit SHAs | M |
 | T12 | Redirect route | **I**nformation disclosure: enumerating short codes to find links | M | L | Short links are public identifiers, not secrets; the web page says so. 7 random characters (proposed) make guessing slow. No listing endpoint | L |
 | T13 | Destination input | Open redirect and script URLs: `javascript:`, `data:`, or loops through the shortener itself | M | M | Only absolute `http` and `https` destinations; the shortener's own domain refused (FR-003, [[URL-105]]) | L |
@@ -111,7 +111,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T16 | Click records | **I**nformation disclosure: re-identifying visitors | L | M | Coarse fields only, no IP address or user agent stored, logged or traced (NFR-007, [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]) | L |
 | T17 | Clicks | **T**ampering: inflated click counts by bots | M | L | Bot flag; bots left out of statistics by default ([[URL-107]]); the click endpoint only accepts the web app's key | L |
 | T18 | Form-created links | **R**epudiation: nobody can tell who created an abusive anonymous link | H | M | Accepted (see §6): no IP addresses are kept, by design. Each link records how it was created (form or key) and when | M |
-| T19 | Operator | Accidental deletion or exposure | M | M | No deletion of links (disable only, NFR-004). Neon's restore options checked before launch (open question 3) | M |
+| T19 | Operator | Accidental deletion or exposure | M | M | No deletion of links (disable only, NFR-004). Aiven's backup checked before launch (open question 3) | M |
 
 ## 5. Security requirements
 
@@ -145,7 +145,7 @@ Facts behind these choices (read 2026-12-21):
 | No IP addresses kept, so abusive anonymous links can't be traced to a person | Privacy over forensics; matches the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] | After any abuse incident |
 | Destinations are checked only at creation, not again later | Version 1 scope; a daily re-check needs a scheduled job | Before QR Platform depends on the service, or after a phishing report |
 | An attacker can exhaust a free quota and stop the service until the next period | Zero budget; Vercel's DDoS mitigation is the main defence | When money allows a paid tier or a VPS |
-| The domain is a `vercel.app` subdomain, so its reputation is partly outside Aniki's control | No budget for a domain yet | When a domain is bought |
+| The domain is a `vercel.app` subdomain, so its reputation is partly outside Aniki's control | Aniki decided on 2026-12-22 to buy a domain; the risk stands until it is live | When the domain is live |
 | One person holds every account and key | Solo project | When a second maintainer joins |
 
 ## Open questions
@@ -154,7 +154,7 @@ Facts behind these choices (read 2026-12-21):
 | --- | --- | --- | --- |
 | 1 | Is version 1 non-commercial, so Safe Browsing's terms allow it? Any commercial use (ads, paid plans, use by a paid QR Platform) means switching to Web Risk; whether Web Risk needs a billing account was not checked | Aniki | [[URL-116]] |
 | 2 | Does Turnstile set cookies that need a consent notice where visitors live? | Aniki | [[URL-117]] |
-| 3 | What backups or restore window does Neon's free plan give? | Aniki | [[URL-110]] |
+| 3 | Aiven's free plan includes a "Single backup only for disaster recovery". How long is it kept, and can Aniki restore it himself? Aiven's pages don't say (read 2026-12-22) | Aniki | [[URL-110]] |
 | 4 | Can Upstash give the web app a credential with fewer rights (read links, write only rate-limit counters)? | Aniki | [[URL-114]] |
 | 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API | Aniki | [[URL-111]], [[URL-113]] |
 
@@ -164,3 +164,5 @@ Facts behind these choices (read 2026-12-21):
 | --- | --- | --- |
 | 2026-12-21 | Initial model | Draft |
 | 2026-12-21 | Version 1 on free hosting: 19 threats, 4 new requirements (FR-010, NFR-010 to NFR-012), 3 new stories | Draft; review again before going public |
+| 2026-12-22 | Accepted risk on the `vercel.app` domain updated: Aniki will buy a domain | Draft; no threat changed |
+| 2026-12-22 | Database host changed from Neon to Aiven ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]): assets A3 and A6, the diagram, T10, T19 and open question 3 updated | Draft; no threat added |

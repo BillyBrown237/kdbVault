@@ -4,24 +4,39 @@
     "type": "split",
     "children": [
       {
-        "id": "95c81f3eac403fba",
+        "id": "091a60d54f46d5b2",
         "type": "tabs",
         "children": [
           {
-            "id": "b582594aa12706ed",
+            "id": "2d1427bbfd1de07a",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/URL Shortener/Decisions/URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy.md",
+                "file": "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy"
+              "title": "URL-E01"
+            }
+          },
+          {
+            "id": "d3a86eed0174fba7",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-101.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "URL-101"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -161,7 +176,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Projects/URL Shortener/Decisions/URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy.md",
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-101.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -192,34 +207,35 @@
       "bases:Create new base": false
     }
   },
-  "active": "b582594aa12706ed",
+  "active": "d3a86eed0174fba7",
   "lastOpenFiles": [
+    "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table.md",
+    "Projects/URL Shortener/Engineering/URL Shortener - API Style Guide.md",
+    "Projects/URL Shortener/Launch/URL Shortener - Production Readiness Review.md",
+    "Projects/URL Shortener/Operations/URL Shortener - Postmortem Template.md",
+    "Projects/URL Shortener/Operations/URL Shortener - Incident Response.md",
+    "Projects/URL Shortener/Product/URL Shortener - Glossary.md",
+    "Projects/URL Shortener/Product/URL Shortener - Brief.md",
+    "Projects/URL Shortener/URL Shortener.md",
+    "CLAUDE.md",
+    "Projects/Orbit/Orbit.md",
+    "Projects/Mboa Safe/Mboa Safe.md",
+    "Projects/Anti-Theft App/Features/AT-A1.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-101.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash.md",
+    "Projects/URL Shortener/Decisions/URL Shortener - Decision Log.md",
+    "Projects/URL Shortener/Security/URL Shortener - Threat Model.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash.md",
+    "Projects/URL Shortener/Strategy/URL Shortener - Free Database Hosting Research.md",
+    "Projects/URL Shortener/Strategy",
+    "Projects/URL Shortener/Reliability/URL Shortener - SLOs and Error Budgets.md",
+    "Projects/URL Shortener/Security/URL Shortener - Data Protection Impact Assessment.md",
     "Projects/URL Shortener/Delivery/Stories/URL-117.md",
     "Projects/URL Shortener/Delivery/Stories/URL-116.md",
     "Projects/URL Shortener/Delivery/Stories/URL-115.md",
     "Projects/URL Shortener/Delivery/Stories/URL-114.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-113.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-112.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-111.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-006 - Click records store coarse, non-identifying fields only.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-005 - Next.js web app on Vercel.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-001 - Orchestrate the solution with Aspire.md",
-    "Projects/URL Shortener/Decisions/URL Shortener - Decision Log.md",
-    "Projects/URL Shortener/Engineering/URL Shortener - API Style Guide.md",
-    "Projects/URL Shortener/URL Shortener.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-110.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-109.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-108.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-107.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-106.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-105.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-104.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-103.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-102.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-101.md",
     "Projects/URL Shortener/Operations/Runbooks",
     "Projects/URL Shortener/Operations/Incidents",
     "Projects/URL Shortener/Delivery/Stories",
@@ -229,7 +245,6 @@
     "Projects/URL Shortener/Product",
     "Projects/URL Shortener/Operations",
     "Projects/URL Shortener/Launch",
-    "Projects/URL Shortener/Engineering",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - gloss v2 smile.png",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - gloss v1.png",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - office.png",

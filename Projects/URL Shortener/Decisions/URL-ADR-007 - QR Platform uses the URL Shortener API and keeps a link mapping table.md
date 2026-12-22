@@ -86,4 +86,4 @@ Proposed: **QR Platform calls the public API with its own API key, through one a
 
 ## Links
 
-- [[URL Shortener - Brief]] · [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]] · [[QR Platform]]
+- [[URL Shortener - Brief]] · [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]] · [[QR Platform]]
