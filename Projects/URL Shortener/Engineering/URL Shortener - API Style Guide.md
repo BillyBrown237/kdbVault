@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.2
+version: 0.3
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [url-shortener, standard]
 ---
 # URL Shortener - API Style Guide
@@ -23,7 +23,7 @@ The API has three kinds of callers. All of them use the same endpoints and the s
 | --- | --- | --- |
 | The web app | The web app key, a server-side secret that never reaches a browser | Create links from the form, look up a short code that is not in Redis, send click records, store abuse reports |
 | Key holders, such as [[QR Platform]] later | One key each, issued by Aniki | Create links, read details and statistics, change destinations and disable links. Only for the links created with their key |
-| Aniki | The admin key | Disable any link, list abuse reports |
+| Aniki | The admin key | Disable any link, list abuse reports, issue and revoke keys |
 
 Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]] and the [[URL Shortener - Threat Model|threat model]] (asset A4).
 
@@ -32,15 +32,15 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | Topic | Convention | Basis |
 | --- | --- | --- |
 | Base URL and versioning | `/v1/…`; breaking changes only in a new major version, with `Deprecation` and `Sunset` headers | Template; [[Engineering Standards]] §2 |
-| Authentication | Every `/v1` call carries an API key. No key, an unknown key or a revoked key gets `401`. The key travels in the `X-Api-Key` header (*proposed*, open question 1) | FR-007, [[URL-111]] |
-| Key kinds | The web app key, the admin key and the key holders' keys are separate, and each can be rotated alone. §4 says what each may call. A valid key on an endpoint it may not call gets `403` (*proposed*) | NFR-012, [[URL-111]] |
+| Authentication | Every `/v1` call carries an API key. No key, an unknown key or a revoked key gets `401`. The key travels in the `X-Api-Key` header (Aniki, 2026-12-25). A key is `usk_` followed by 43 random characters. Until the API has read its keys once, a call with a key gets `503` instead | FR-007, [[URL-111]] |
+| Key kinds | The web app key, the admin key and the key holders' keys are separate, and each can be rotated alone. §4 says what each may call. A valid key on an endpoint it may not call gets `403` (*proposed*; built in [[URL-111]] for the key endpoints) | NFR-012, [[URL-111]] |
 | Ownership | A key reads and changes only the links created with it. Another key's link answers `404`, the same as a link that doesn't exist | [[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]; threat T8 |
 | Resources | Plural kebab-case nouns; nest at most one level | Template |
 | JSON | camelCase, enums as strings, ISO 8601 UTC. Field names use the [[URL Shortener - Glossary\|Glossary]]'s terms: `shortCode`, `destinationUrl` | Template |
 | Errors | RFC 9457 problem details with a stable `code` (§2) | Template; [[URL-105]], [[URL-111]] |
 | Idempotency | `Idempotency-Key` header on `POST /v1/links`. A repeat with the same key returns the same link and creates nothing (open question 2) | FR-008, [[URL-105]] |
-| Rate limits | Per key; `429` with `Retry-After`. The values are not chosen yet (threat model open question 5) | NFR-012, [[URL-111]] |
-| Pagination | Cursor based (`limit`, `cursor` → `items`, `nextCursor`). Version 1 has one list: `GET /v1/reports` | Template |
+| Rate limits | Per key; `429` with `Retry-After`. 60 calls a minute for a key holder's key and for the admin key, 600 for the web app's key (Aniki, 2026-12-25). The values are settings. The count is kept in the memory of the API instance | NFR-012, [[URL-111]] |
+| Pagination | Cursor based (`limit`, `cursor` → `items`, `nextCursor`). Version 1 has one paged list: `GET /v1/reports`. `GET /v1/api-keys` returns every key in `items` with no cursor, because there are only a handful | Template; [[URL-111]] |
 | Updates | `PATCH` with JSON Merge Patch (*proposed*, as in [[QR Platform - API Style Guide\|QR Platform's guide]]) | [[URL-112]] |
 | Concurrency | `ETag` / `If-Match`. *Proposed for version 1:* not required, and the last change wins, because only one key can change a link | Template |
 | Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006. Logs never hold an API key or the query string of a destination URL | NFR-007; [[Engineering Standards]] §3.1 |
@@ -55,6 +55,13 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 - **Nothing is deleted:** there is no `DELETE` on links, and a short code stays taken (NFR-004, threat T19).
 - **No list of links** in version 1: no requirement asks for one, and the threat model counts on its absence (T12).
 - **Responses hold only what the caller can use:** never a key, a key hash or another key's data.
+
+### 1.2 Keys as a resource
+
+- **Fields:** `id`, `name`, `kind` (`keyHolder`, `webApp` or `admin`), `createdAt`, `revokedAt`. The answer to issuing a key also holds `key`, this once. No other response ever holds a key or its hash.
+- **Address:** `/v1/api-keys/{id}`. The id is not a secret.
+- **Actions:** `POST /v1/api-keys/{id}/revoke`. Repeating it succeeds and changes nothing. A revoked key is never made valid again: a new one is issued.
+- **Names are labels:** two keys may have the same name, which is how a key is rotated: issue the new one, then revoke the old one.
 
 ## 2. Error catalog
 
@@ -74,7 +81,7 @@ Every error is `application/problem+json` (RFC 9457):
 
 - Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published.
 - A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination (*proposed*): `destination.not_absolute_url`, `destination.scheme_not_allowed`, `destination.own_domain`. They cover the cases of FR-003.
-- The `type` URL format is *proposed*. `<domain>` is the service's domain, which is not bought yet (Brief open question 7).
+- The `type` URL format is *proposed*. `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
 - Code names are the same as in [[QR Platform - API Style Guide|QR Platform's guide]] where the meaning is the same, because QR Platform will be a client of this API (ADR-007).
 
 | Code | Status | Meaning | Basis |
@@ -87,13 +94,14 @@ Every error is `application/problem+json` (RFC 9457):
 | `safety.destination_is_shortener` | 422 | The destination is on another URL shortener. Nothing is stored | NFR-010; [[URL-116]] scenario 3. Status *proposed* |
 | `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4. Status *proposed* |
 | `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again | NFR-012; [[URL-111]] scenario 4 |
+| `service.unavailable` | 503 | The API cannot check keys yet: it has just started, or it cannot read them from its database. `Retry-After` says when to try again | *Proposed*; built in [[URL-111]] |
 
 ## 3. OpenAPI requirements
 Every endpoint has an `operationId`, examples and its error codes; breaking changes fail CI.
 
 - The API project already references `Microsoft.AspNetCore.OpenApi` 11.0.1. It serves the document at `/openapi/v1.json`, in Development only (`Program.cs`, read 2026-12-22).
-- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`.
-- The breaking-change check is not automated yet: the repository has no CI before [[URL-104]].
+- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`.
+- The breaking-change check is not automated yet: CI exists since [[URL-104]] but has no such step.
 
 ## 4. Endpoints
 
@@ -110,7 +118,10 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 | `POST /v1/clicks` | Web app key only (threat T17) | Stores one click record with exactly the fields of ADR-006 | [[URL-107]] |
 | `POST /v1/reports` | Web app key, after the Turnstile check on the server | Stores an abuse report: the short link and a reason. No reporter identity | [[URL-115]] |
 | `GET /v1/reports` | Admin key | Lists open reports: link, destination, reason and time | [[URL-115]] |
-| Issue and revoke keys | Aniki | Not designed. [[URL-111]] decides between an admin endpoint and a command run against the database | [[URL-111]] |
+| `POST /v1/api-keys` | Admin key | Issues a key from `name` and `kind`. Returns `201` with the key, shown this once | [[URL-111]] |
+| `GET /v1/api-keys` | Admin key | Lists every key: id, name, kind and dates | [[URL-111]] |
+| `POST /v1/api-keys/{id}/revoke` | Admin key | Revokes a key. It stops working at once on the API instance that answered | [[URL-111]] |
+| Command line tool, not an endpoint | Aniki | `tools/UrlShortener.Keys` issues, lists and revokes keys straight in the database. It issues the first admin key, and a running API follows within a minute | [[URL-111]] |
 | `GET /health`, `GET /alive` | No key | Readiness and liveness, from the service defaults. They are outside `/v1` | [[URL-101]], [[URL-110]] |
 
 The health endpoints exist only in Development unless the code enables them elsewhere. How production exposes one is open question 3 of the [[URL Shortener - Engineering Notes|Engineering Notes]].
@@ -119,11 +130,11 @@ The health endpoints exist only in Development unless the code enables them else
 
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
-| 1 | Which header carries the API key: `X-Api-Key` (proposed) or `Authorization: Bearer`? | Aniki | [[URL-111]] |
+| 1 | Which header carries the API key: `X-Api-Key` (proposed) or `Authorization: Bearer`? **Answered 2026-12-25:** `X-Api-Key` | Aniki | Done |
 | 2 | Idempotency keys: how long is one remembered, is the header mandatory, and which error answers the same key sent with a different destination? QR Platform's guide keeps keys 24 hours | Aniki | [[URL-105]] |
 | 3 | Is a link addressed by its short code (proposed) or by a separate id? ADR-007's mapping table has a `link_id` column next to `short_code`; with the proposal it is not needed | Aniki | [[URL-105]] |
 | 4 | Is a changed destination (FR-009) checked against Safe Browsing like a new one? NFR-010 only says "before its link is created". Proposal: yes, otherwise a clean destination can be swapped for a listed one | Aniki | [[URL-112]] |
-| 5 | The threat model (T4) says unknown keys are rejected "before any database work", but key hashes are stored in PostgreSQL. How is a key checked without a query on every call: a key format with a checksum, a short cache of valid key hashes, or accept one query? | Aniki | [[URL-111]] |
+| 5 | The threat model (T4) says unknown keys are rejected "before any database work", but key hashes are stored in PostgreSQL. How is a key checked without a query on every call: a key format with a checksum, a short cache of valid key hashes, or accept one query? **Answered 2026-12-25:** the API holds the hashes of all active keys in memory and reads them again every minute, so no call costs a query. A key revoked from the command line can keep working for up to a minute | Aniki | Done |
 | 6 | Which statuses do the three Safe Browsing refusals use? Proposed in §2: `422`, `422` and `503` | Aniki | [[URL-116]] |
 | 7 | Which domains count as "other URL shorteners" (NFR-010)? No list is defined, so the rule can't be tested yet | Aniki | [[URL-116]] |
 
@@ -133,3 +144,4 @@ The health endpoints exist only in Development unless the code enables them else
 | --- | --- | --- |
 | 0.1 | 2026-12-21 | First draft |
 | 0.2 | 2026-12-22 | Filled for version 1 from the Brief, the ADRs and the stories: callers and key kinds, the basis of each convention, links as a resource, error catalog, OpenAPI facts from the code, endpoints. Proposals are marked; 7 open questions |
+| 0.3 | 2026-12-25 | From [[URL-111]]: `X-Api-Key`, the rate-limit values, keys as a resource (§1.2), the three key endpoints and the command line tool (§4), `service.unavailable` (§2), what `type` and `instance` hold for now. Open questions 1 and 5 answered |

@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.5
+version: 0.8
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-25
@@ -21,6 +21,10 @@ The standard asks for this note from tier M. It was added to this tier S project
 **State on 2026-12-22:** the two test projects exist and hold only the templates' samples: one empty unit test, and one integration test that is commented out. There is no CI.
 
 **State on 2026-12-25:** the integration project has its first four tests, which start the AppHost with real PostgreSQL and Redis containers. A CI workflow runs them on every push; its first run, on `develop`, was green ([[URL-104]]). The unit project still holds the template's empty test.
+
+**State on 2026-12-25, after [[URL-111]] (in review; pushed, and Aniki reads the CI result):** 22 unit tests replace the template's empty one: the shape and the hash of a key, the rules for issuing one. 13 integration tests, 9 of them for API keys. The fixture issues one admin key per run, straight in the database, and tests issue the others through the API.
+
+**State on 2026-12-25, the web app's shell (committed and pushed; Aniki reads the CI result):** its repository has lint, a format check and a type check as commands, and a CI workflow that runs them with the build on every push. It has no test tool and no test yet (open questions 1 and 2).
 
 ## 1. What we optimize for
 
@@ -96,3 +100,6 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.3 | 2026-12-25 | §5: the `staging` pre-production branch Aniki named; what it deploys to is open |
 | 0.4 | 2026-12-25 | Aniki's answers: pre-production comes with the VPS (§5); the web app gets its own repository, which leaves the end-to-end level and the web app's checks to settle (§2, §4) |
 | 0.5 | 2026-12-25 | CI exists: GitHub Actions on every push, first run green on `develop` (state, §4, §5) |
+| 0.6 | 2026-12-25 | State after [[URL-111]]: first real unit tests, the API key integration tests, the fixture's admin key |
+| 0.7 | 2026-12-25 | State of the web app's shell: lint, format check, type check and build in its own CI workflow; no test tool yet |
+| 0.8 | 2026-12-25 | [[URL-111]] and the web app's shell are pushed: CI runs them for the first time |

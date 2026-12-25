@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.5
+version: 0.9
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-25
@@ -55,7 +55,7 @@ Versions are what the repository holds on 2026-12-22.
 | API | ASP.NET Core minimal API, with `Microsoft.AspNetCore.OpenApi` 11.0.1 | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] (proposed) |
 | Database | PostgreSQL through EF Core: `Aspire.Hosting.PostgreSQL` in the AppHost, `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` in the API. Not added yet ([[URL-102]]) | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] (proposed) |
 | Cache | Redis: `Aspire.Hosting.Redis` in the AppHost, `Aspire.StackExchange.Redis` in the API. Not added yet ([[URL-103]]) | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] (proposed) |
-| Web app | Next.js with TypeScript. Not created yet; its version is chosen in [[URL-109]] | [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] |
+| Web app | Next.js 16.5.3 with TypeScript 5, React 19 and Tailwind CSS 4, with npm on Node.js 22. Created on 2026-12-25 as an empty shell (commit `0c0d7d8`). The version was the latest stable of that day, and Aniki accepted it at his review | [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] |
 | Tests | xUnit 2.9.3 on VSTest; see the [[URL Shortener - Test Strategy\|test strategy]] | — |
 | Hosting | Vercel (web app), Render (API as a container image), Aiven (PostgreSQL), Upstash (Redis) | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] (proposed) |
 
@@ -75,6 +75,7 @@ Versions are what the repository holds on 2026-12-22.
 | Logs and traces | Beyond the standard's rule: no IP address, no full user agent, no full referrer URL and no API key in a log or a trace | NFR-007, NFR-008 |
 | Commits | Conventional Commits with the story key, such as `feat(links): create a short link (URL-105)` | [[Engineering Standards]] §2 |
 | Migrations | Written and applied from the command line with `dotnet ef`. Neither the AppHost nor the API applies them. The integration tests apply them to their own empty database | Aniki's decision of 2026-12-25 ([[URL-102]]'s notes); the tests' case is in [[URL-104]]'s notes |
+| Command line tool | `tools/UrlShortener.Keys` issues, lists and revokes API keys straight in the database, with the same connection setting as `dotnet ef`. It references the API project; nothing references it | The first admin key cannot come from an endpoint that needs an admin key, and a lost one must be revocable ([[URL-111]]) |
 | Integration tests | They start the AppHost with `KeepData=false`: no persistent container, no data volume, their own database password. The fixture refuses to start when a resource would outlive the run | A persistent container keeps the name it has under `aspire run`, so a test that starts one replaces it. It happened once on 2026-12-25, with no data lost ([[URL-104]]'s notes) |
 | Web app | [[Engineering Standards]] §3.2 applies from the first commit of the web app: `strict` and `noUncheckedIndexedAccess`, ESLint with accessibility rules, Prettier, external input validated at the boundary | Cheaper to set when the app is created ([[URL-109]]) than later |
 
@@ -90,13 +91,13 @@ Versions are what the repository holds on 2026-12-22.
 
 | Repository | Contains | Publishes |
 | --- | --- | --- |
-| `UrlShortener`: local folder `~/RiderProjects/UrlShortner`. Remote: `BillyBrown237/UrlShortener-api` on GitHub, private, added on 2026-12-25. Branches: `develop` (working), `staging` (pre-production, not created yet) and `main` (production) | `UrlShortener.slnx` with `UrlShortener.AppHost` at the root, `src/UrlShortener.ServiceDefaults`, `src/UrlShortener.Api`, `tests/UrlShortener.Api.Tests` and `tests/UrlShortener.AppHost.Tests`. Its README shows the layout and where each story lands | The API's container image for Render ([[URL-110]]) |
-| The web app's own repository, decided by Aniki on 2026-12-25. Not created yet, and it has no name yet | The Next.js app ([[URL-109]]) | The web app for Vercel ([[URL-114]]) |
+| `UrlShortener`: local folder `~/RiderProjects/UrlShortner`. Remote: `BillyBrown237/UrlShortener-api` on GitHub, private, added on 2026-12-25. Branches: `develop` (working), `staging` (pre-production, not created yet) and `main` (production) | `UrlShortener.slnx` with `UrlShortener.AppHost` at the root, `src/UrlShortener.ServiceDefaults`, `src/UrlShortener.Api`, `tools/UrlShortener.Keys`, `tests/UrlShortener.Api.Tests` and `tests/UrlShortener.AppHost.Tests`. Its README shows the layout and where each story lands | The API's container image for Render ([[URL-110]]) |
+| `UrlShortener-web`, the web app's own repository (Aniki, 2026-12-25): local folder `~/WebstormProjects/UrlShortener-web`, remote `BillyBrown237/UrlShortener-web` on GitHub. Since 2026-12-25 it holds the Next.js shell, committed as `0c0d7d8` and pushed. Branches as in the API repository (Aniki, 2026-12-25): `develop` (working), `staging` (pre-production, not created yet) and `main` (production, the default branch on GitHub) | The Next.js app ([[URL-109]]): `src/app` for routes, `src/features` for features, `src/messages` for texts. Its README shows the commands and the rules | The web app for Vercel ([[URL-114]]) |
 
 ## 5. Working locally
 
 - **Prerequisites** (NFR-001): the .NET 11 SDK, Node.js, the Aspire CLI and a container runtime. What is still missing on Aniki's Mac is in [[URL-101]]'s notes.
-- **Commands,** from the repository root: `dotnet build`, `dotnet test tests/UrlShortener.Api.Tests`, `dotnet test tests/UrlShortener.AppHost.Tests` (needs the container runtime), `aspire run`.
+- **Commands,** from the repository root: `dotnet build`, `dotnet test tests/UrlShortener.Api.Tests`, `dotnet test tests/UrlShortener.AppHost.Tests` (needs the container runtime), `aspire run`, and `dotnet run --project tools/UrlShortener.Keys -- issue|list|revoke` for API keys. In the web repository: `npm run dev`, `npm run check` (lint, format check, type check) and `npm run build`.
 - **First build:** an Aspire 17 AppHost downloads Aspire's own tools into `~/.aspire` the first time it builds (373 MB on 2026-12-22). That step has a 120-second limit. On 2026-12-22 the first build failed with `ASPIRE009` because of it, and building again worked.
 - **First run:** starting the AppHost asks macOS to trust the local HTTPS development certificate.
 
@@ -112,6 +113,7 @@ Versions are what the repository holds on 2026-12-22.
 | 6 | Accept the proposed exception for template code (§3)? | Aniki | [[URL-101]] |
 | 7 | The GitHub repository is named `UrlShortener-api`. The plan so far keeps the web app in the same repository, in `src/web`, because the AppHost starts it and the integration tests run against it ([[URL-109]]). One repository, or a second one for the web app? **Answered 2026-12-25:** the web app gets its own repository. What follows from it is question 8 | Aniki | Done |
 | 8 | The web app now lives in another repository. NFR-001, ADR-005 and [[URL-109]] scenario 5 say the AppHost starts it, and the [[URL Shortener - Test Strategy\|test strategy]] tests the redirect path through the AppHost. How does the AppHost reach it? Options seen so far: the AppHost points at the web repository cloned next to this one; the web repository is a git submodule of this one; the AppHost no longer starts the web app, which then runs on its own against the API. Each changes what a fresh clone needs and what this repository's CI can test | Aniki | [[URL-109]] |
+| 9 | Which branches does the web repository use? The API repository has `develop`, `staging` and `main` (question 1). `UrlShortener-web` is on `main` with no commit yet, and Vercel deploys from a branch ([[URL-114]]). **Answered 2026-12-25:** the same as the API repository: `develop` is the working branch, `staging` the pre-production branch and `main` the production branch | Aniki | Done |
 
 ## Change log
 
@@ -122,3 +124,7 @@ Versions are what the repository holds on 2026-12-22.
 | 0.3 | 2026-12-25 | §3: rules for migrations and for the integration tests' database. §5: the command for the AppHost tests. Open question 2: the CI workflow is written for GitHub Actions, to confirm ([[URL-104]]) |
 | 0.4 | 2026-12-25 | Aniki's answers: the repository is `BillyBrown237/UrlShortener-api` on GitHub, with `develop`, `staging` and `main` (§3 exception, §4, open questions 1 and 2). Open question 7 added: one repository or two |
 | 0.5 | 2026-12-25 | Aniki's answers: the web app gets its own repository (§4, open question 7), and `staging` gets its environment with the VPS (open question 1). Open question 8 added: how the AppHost reaches a web app in another repository |
+| 0.6 | 2026-12-25 | [[URL-111]]: the command line tool for API keys (§3, §4, §5). §4: the web app's repository exists, `UrlShortener-web`, still empty |
+| 0.7 | 2026-12-25 | The web app's shell exists, not committed: versions (§2), layout and commands (§4, §5). Open question 9 added: the web repository's branches |
+| 0.8 | 2026-12-25 | Aniki's answer to open question 9: the web repository uses the same branches as the API repository (§4) |
+| 0.9 | 2026-12-25 | After Aniki's review: the web app's shell is committed and pushed (§2, §4) |

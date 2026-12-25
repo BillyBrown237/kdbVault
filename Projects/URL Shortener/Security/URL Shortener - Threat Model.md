@@ -2,10 +2,10 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: 0.4
+version: 0.5
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [url-shortener, threat-model, security]
 ---
 # URL Shortener - Threat Model
@@ -25,7 +25,7 @@ tags: [url-shortener, threat-model, security]
 | A1 Link integrity (where each short code goes) | Tampering sends every visitor of a shared or printed link to an attacker's page |
 | A2 Domain reputation | If the short domain is blocklisted by browsers, email filters or social networks, every link breaks. The domain is a `vercel.app` subdomain until one is bought |
 | A3 Hosting accounts (GitHub, Vercel, Render, Aiven, Upstash, Cloudflare, Google Cloud) | Whoever controls them controls the code, the data and the deployments |
-| A4 API keys (web app key, admin key, key holders' keys) | The web app key bypasses the form's protections; the admin key disables any link |
+| A4 API keys (web app key, admin key, key holders' keys) | The web app key bypasses the form's protections; the admin key disables any link and, since [[URL-111]], issues and revokes keys |
 | A5 Click records and destination URLs | Personal-data duties (DPIA); destinations can contain personal data |
 | A6 Free-tier limits (Upstash 500K commands a month, Vercel 1,000,000 invocations, Aiven's 1 GB of storage and its power-off rule for services that look unused) | When a quota runs out, the service stops until the next period; a powered-off database stays off until Aniki powers it on ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]) |
 | A7 Availability of redirects | The core promise of a short link |
@@ -99,7 +99,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T4 | API | **S**poofing: calls without a valid key, or key guessing | M | H | Every call needs a key (FR-007). Keys are long random secrets, stored hashed, shown once. Unknown keys get `401` before any database work ([[URL-111]]) | L |
 | T5 | API | **D**enial of service: direct floods to the public Render address, bypassing Vercel | M | M | Unauthenticated requests rejected cheaply. Per-key rate limits in the API ([[URL-111]]). Render's free tier sleeps rather than bills | M |
 | T6 | Web app key | **E**levation: a leaked web app key creates links without the form's Turnstile and rate limit | L | H | Key only in Vercel's secret settings, never sent to browsers ([[URL-109]]). Per-key rate limit ([[URL-111]]). Destination checks still run in the API (NFR-010). Rotation documented (NFR-012) | L |
-| T7 | Admin key | **E**levation: the admin key disables or repoints any link | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012) | L |
+| T7 | Admin key | **E**levation: the admin key disables or repoints any link. Since [[URL-111]] it also issues and revokes keys through the API | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012). A lost admin key is revoked from the command line, which needs the database credentials and not the key | L |
 | T8 | API | **E**levation (IDOR): a key holder reads, changes or disables another holder's links | M | M | Every query filtered by the calling key; other holders' links answer `404` ([[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]) | L |
 | T9 | Links, Redis | **T**ampering: leaked database or Upstash credentials let an attacker repoint links (A1) | L | H | Credentials only in Render's and Vercel's secret settings. The web app gets the fewest Redis rights Upstash allows (open question 4). Secret scanning on the repository (NFR-006). Rotate on any suspicion | L |
 | T10 | Hosting accounts | **E**levation: takeover of GitHub, Vercel, Render, Aiven, Upstash, Cloudflare or Google Cloud (A3) | L | H | Two-factor authentication on every account; branch protection on the deployed branch; unique passwords from a password manager (NFR-012) | L |
@@ -156,7 +156,7 @@ Facts behind these choices (read 2026-12-21):
 | 2 | Does Turnstile set cookies that need a consent notice where visitors live? | Aniki | [[URL-117]] |
 | 3 | Aiven's free plan includes a "Single backup only for disaster recovery". How long is it kept, and can Aniki restore it himself? Aiven's pages don't say (read 2026-12-22) | Aniki | [[URL-110]] |
 | 4 | Can Upstash give the web app a credential with fewer rights (read links, write only rate-limit counters)? | Aniki | [[URL-114]] |
-| 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API | Aniki | [[URL-111]], [[URL-113]] |
+| 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API. **Answered 2026-12-25, for the API:** 60 a minute for a key holder's key and the admin key, 600 for the web app's key. The form's limit is still open | Aniki | [[URL-113]] |
 
 ## 7. Review log
 
@@ -166,3 +166,4 @@ Facts behind these choices (read 2026-12-21):
 | 2026-12-21 | Version 1 on free hosting: 19 threats, 4 new requirements (FR-010, NFR-010 to NFR-012), 3 new stories | Draft; review again before going public |
 | 2026-12-22 | Accepted risk on the `vercel.app` domain updated: Aniki will buy a domain | Draft; no threat changed |
 | 2026-12-22 | Database host changed from Neon to Aiven ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]): assets A3 and A6, the diagram, T10, T19 and open question 3 updated | Draft; no threat added |
+| 2026-12-25 | [[URL-111]]: Aniki chose admin endpoints to issue and revoke keys, next to the command line. Asset A4 and T7 say so. T4's mitigation is built: unknown keys are refused from memory. Open question 5 answered for the API | Draft; T7 is wider, its ratings were not reassessed |
