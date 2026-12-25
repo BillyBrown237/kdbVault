@@ -12,7 +12,7 @@ uptime_promise: true
 public_api: true
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [project, url-shortener, aspire, dotnet, nextjs, postgresql, redis]
 ---
 # URL Shortener
@@ -23,7 +23,7 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 **Code:** `~/RiderProjects/UrlShortner` (git, working branch `develop`; remote `BillyBrown237/UrlShortener-api` on GitHub, private). The web app has its own repository, `~/WebstormProjects/UrlShortener-web` (remote `BillyBrown237/UrlShortener-web`): it holds the Next.js shell since 2026-12-25, with the same branches as the API repository (working branch `develop`). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands.
 
-**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
+**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it; [[URL-105]] in review since 2026-12-25: pushed, waiting for the CI result) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
 
 ## How to read this project
 
@@ -82,9 +82,9 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 - [ ] Accept or change ADR-002, ADR-006, ADR-007 and ADR-008
 - [x] Choose the database host: Aiven, chosen on 2026-12-22 ([[URL Shortener - Free Database Hosting Research|research]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]])
 - [ ] Buy the domain: pick the name and the registrar, and decide whether it must be live before launch (Brief open question 7)
-- [ ] Pick the short code format (Brief open question 6)
+- [x] Pick the short code format (Brief open question 6): 7 random characters from `a–z A–Z 0–9` ✅ 2026-12-25
 - [x] Fill the API style guide: draft v0.2 written on 2026-12-22
-- [ ] Accept or change the proposals in the [[URL Shortener - API Style Guide|API style guide]] and answer its open questions 2 and 3 before [[URL-105]]
+- [ ] Accept or change the proposals in the [[URL Shortener - API Style Guide|API style guide]] and answer its open questions 2 and 3 before [[URL-105]] (questions 2 and 3 answered on 2026-12-25; the other proposals still wait)
 - [ ] Answer open questions 1 and 2 of the [[URL Shortener - Engineering Notes|Engineering Notes]] (branches, remote, CI) before [[URL-104]]
 - [ ] Answer the threat model's open questions (Safe Browsing non-commercial use, Turnstile cookies, Aiven's backup, Upstash rights, rate-limit values)
 - [ ] Turn on two-factor authentication on GitHub, Vercel, Render, Aiven, Upstash, Cloudflare and Google Cloud before deploying

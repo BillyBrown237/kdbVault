@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.8
+version: "0.10"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-25
@@ -23,6 +23,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 **State on 2026-12-25:** the integration project has its first four tests, which start the AppHost with real PostgreSQL and Redis containers. A CI workflow runs them on every push; its first run, on `develop`, was green ([[URL-104]]). The unit project still holds the template's empty test.
 
 **State on 2026-12-25, after [[URL-111]] (in review; pushed, and Aniki reads the CI result):** 22 unit tests replace the template's empty one: the shape and the hash of a key, the rules for issuing one. 13 integration tests, 9 of them for API keys. The fixture issues one admin key per run, straight in the database, and tests issue the others through the API.
+
+**State on 2026-12-25, after [[URL-105]] (in review; pushed, and Aniki reads the CI result):** 73 unit tests, 51 of them new: one case per refused destination, the accepted ones, the shape of a short code, the idempotency key's rules, `Result<T>`, and the creation rules with a store kept in memory (a taken code gets another, creation gives up after 5 codes, a repeated request, a reused key, two requests at the same moment). 31 integration tests, 18 of them new: one per scenario of the story, plus the kinds of key that may create a link, a body that is not JSON, the same request sent six times at once. Scenario 4 runs the creation code on the real table with a generator that first gives a code already taken. The fixture now gives the API its address for short links and issues a key of any kind straight in the database. Breaking three rules on purpose (the own-domain rule, the retry on a taken code, the refusal of a reused key) made tests fail each time.
 
 **State on 2026-12-25, the web app's shell (committed and pushed; Aniki reads the CI result):** its repository has lint, a format check and a type check as commands, and a CI workflow that runs them with the build on every push. It has no test tool and no test yet (open questions 1 and 2).
 
@@ -103,3 +105,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.6 | 2026-12-25 | State after [[URL-111]]: first real unit tests, the API key integration tests, the fixture's admin key |
 | 0.7 | 2026-12-25 | State of the web app's shell: lint, format check, type check and build in its own CI workflow; no test tool yet |
 | 0.8 | 2026-12-25 | [[URL-111]] and the web app's shell are pushed: CI runs them for the first time |
+| 0.9 | 2026-12-25 | State after [[URL-105]]: the unit and integration tests for creating links, what the fixture gained |
+| 0.10 | 2026-12-25 | [[URL-105]] is pushed: CI runs its tests for the first time |

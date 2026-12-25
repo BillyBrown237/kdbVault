@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: 0.6
+version: 0.7
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-25
@@ -95,7 +95,7 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 3 | Public or private? **Answered 2026-12-21:** public, on free hosting platforms; no server | Aniki | Done |
 | 4 | Who may create links? **Answered 2026-12-21:** anyone, through the form; statistics and other API features need an API key. Still open: should form-created links ever get statistics (for example via a private link shown once)? Version 1 says no | Aniki | [[URL-107]] |
 | 5 | What does a click record hold? **Answered 2026-12-21:** Aniki asked for what such platforms usually store; researched and proposed in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Aniki | Accept ADR-006 |
-| 6 | Short code format? **Answered 2026-12-21:** `domainname.com/shortcode`. Still open: characters and length. Proposal: 7 random characters from `a–z A–Z 0–9`, which gives 62⁷ ≈ 3.5 trillion codes | Aniki | [[URL-105]] |
+| 6 | Short code format? **Answered 2026-12-21:** `domainname.com/shortcode`. Still open: characters and length. Proposal: 7 random characters from `a–z A–Z 0–9`, which gives 62⁷ ≈ 3.5 trillion codes. **Answered 2026-12-25:** 7 random characters from `a–z A–Z 0–9`, as proposed; a code is case-sensitive ([[URL-105]]) | Aniki | Done |
 | 7 | Hosting and domain? **Answered 2026-12-21:** free hosting; a VPS and a domain later if money allows. Until then, short links use the web host's free domain (`<project>.vercel.app/<shortcode>`). **Updated 2026-12-22:** Aniki will buy a domain. Still open: the name, the registrar, the price, and whether it is live before the public launch | Aniki | [[URL-114]] |
 | 8 | Relation to QR Platform? **Answered 2026-12-21:** QR Platform will use this API rather than reimplement redirects, and keep a table on its side. Recommendation in [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] | Aniki | Accept ADR-007 |
 | 9 | Front end? **Answered 2026-12-21:** Next.js, hosted on Vercel | Aniki | Done |
@@ -114,3 +114,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.4 | 2026-12-22 | Aniki's decisions after the project review: he will buy a domain (open question 7) and the target date stays 2027-01-01 (open question 1). Open question 12 added: database host, from the [[URL Shortener - Free Database Hosting Research\|free database hosting research]]. Change log put in order |
 | 0.5 | 2026-12-22 | Aniki chose Aiven instead of Neon for PostgreSQL (open question 12). Scope and hosting now point to [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]], which supersedes ADR-004 |
 | 0.6 | 2026-12-25 | Open question 13 added: Aniki decided that the web app gets its own repository, which NFR-001 as written does not allow for |
+| 0.7 | 2026-12-25 | Open question 6 answered: a short code is 7 random characters from `a–z A–Z 0–9` |

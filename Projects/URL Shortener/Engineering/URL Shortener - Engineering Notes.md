@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.9
+version: "0.10"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-25
@@ -71,6 +71,9 @@ Versions are what the repository holds on 2026-12-22.
 | Aspire version | Every Aspire package is pinned to the same version. Read a release's breaking changes before upgrading | ADR-001, consequences |
 | Aspire 17 shapes | Follow the Aspire 17 templates, not older tutorials. The differences found so far are in [[URL-101]]'s notes | The AppHost project format and the way projects are added changed |
 | Build rules | The build enforces nullable reference types, warnings as errors, the analyzers, file-scoped namespaces and explicit access modifiers (`Directory.Build.props`, `.editorconfig`). No tool checks the rest of [[Engineering Standards]] §3.1, so review checks it: `#region` order, `sealed`, `Result<T>`, `CancellationToken`, named constants | A rule nothing checks is forgotten first |
+| Expected failures | `Result<T>` and `ResultError` are in `Common` since [[URL-105]]. A rule that can refuse (a destination, an idempotency key, creating a link) returns a result, and the endpoint turns a failure into problem details. Exceptions stay for what should never happen | [[Engineering Standards]] §3.1 |
+| The calling key | The identity of the calling key (its id and kind) and the names of the authorization policies are in `Common`, because every feature needs them | A feature never uses another feature's folder ([[URL-105]]) |
+| Settings | Each feature binds its settings to a typed options class that is checked when the API starts. `Links__PublicBaseUrl` is required: the public address short links start with, which is the web app's address. `appsettings.Development.json` sets it to `http://localhost:3000`; everywhere else it must be supplied, or the API does not start (open question 10) | [[Engineering Standards]] §3.1; FR-003 needs the address for the short URL and for the own-domain rule ([[URL-105]]) |
 | Secrets | No connection string, password or key in code or in committed configuration. Locally they come from the AppHost; in production from each host's secret settings | NFR-006; [[URL-102]] scenario 1 |
 | Logs and traces | Beyond the standard's rule: no IP address, no full user agent, no full referrer URL and no API key in a log or a trace | NFR-007, NFR-008 |
 | Commits | Conventional Commits with the story key, such as `feat(links): create a short link (URL-105)` | [[Engineering Standards]] §2 |
@@ -114,6 +117,7 @@ Versions are what the repository holds on 2026-12-22.
 | 7 | The GitHub repository is named `UrlShortener-api`. The plan so far keeps the web app in the same repository, in `src/web`, because the AppHost starts it and the integration tests run against it ([[URL-109]]). One repository, or a second one for the web app? **Answered 2026-12-25:** the web app gets its own repository. What follows from it is question 8 | Aniki | Done |
 | 8 | The web app now lives in another repository. NFR-001, ADR-005 and [[URL-109]] scenario 5 say the AppHost starts it, and the [[URL Shortener - Test Strategy\|test strategy]] tests the redirect path through the AppHost. How does the AppHost reach it? Options seen so far: the AppHost points at the web repository cloned next to this one; the web repository is a git submodule of this one; the AppHost no longer starts the web app, which then runs on its own against the API. Each changes what a fresh clone needs and what this repository's CI can test | Aniki | [[URL-109]] |
 | 9 | Which branches does the web repository use? The API repository has `develop`, `staging` and `main` (question 1). `UrlShortener-web` is on `main` with no commit yet, and Vercel deploys from a branch ([[URL-114]]). **Answered 2026-12-25:** the same as the API repository: `develop` is the working branch, `staging` the pre-production branch and `main` the production branch | Aniki | Done |
+| 10 | Who gives the API `Links__PublicBaseUrl` outside development? `aspire publish` succeeds, but the API in the Docker Compose file it writes would stop at startup without the setting (NFR-009), and so would the API on Render. Options: the AppHost passes the web app's address once the web app is one of its resources (question 8), an AppHost parameter, or the host's own settings | Aniki | [[URL-109]], [[URL-110]] |
 
 ## Change log
 
@@ -128,3 +132,4 @@ Versions are what the repository holds on 2026-12-22.
 | 0.7 | 2026-12-25 | The web app's shell exists, not committed: versions (§2), layout and commands (§4, §5). Open question 9 added: the web repository's branches |
 | 0.8 | 2026-12-25 | Aniki's answer to open question 9: the web repository uses the same branches as the API repository (§4) |
 | 0.9 | 2026-12-25 | After Aniki's review: the web app's shell is committed and pushed (§2, §4) |
+| 0.10 | 2026-12-25 | From [[URL-105]] (§3): `Result<T>` in `Common`, the calling key's identity moved to `Common`, typed settings with `Links__PublicBaseUrl`. Open question 10 added: who supplies that setting outside development |
