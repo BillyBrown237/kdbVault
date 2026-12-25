@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.1
+version: 0.4
 owner: Aniki
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [url-shortener, standard]
 ---
 # URL Shortener - Test Strategy
@@ -19,6 +19,8 @@ tags: [url-shortener, standard]
 The standard asks for this note from tier M. It was added to this tier S project on 2026-12-22 with the [[URL Shortener - Engineering Notes|Engineering Notes]].
 
 **State on 2026-12-22:** the two test projects exist and hold only the templates' samples: one empty unit test, and one integration test that is commented out. There is no CI.
+
+**State on 2026-12-25:** the integration project has its first four tests, which start the AppHost with real PostgreSQL and Redis containers. A CI workflow is written and pushed; the result of its first run is not recorded yet ([[URL-104]]). The unit project still holds the template's empty test.
 
 ## 1. What we optimize for
 
@@ -38,7 +40,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | Unit | xUnit 2.9.3 with its own `Assert`, in `tests/UrlShortener.Api.Tests`. No containers, so they run in seconds | Destination rules (FR-003), short code generation and the retry after a collision (NFR-004), key hashing (FR-007), grouping of statistics (FR-004) |
 | Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
 | Web app | Not chosen (open question 1) | Form states ([[URL-109]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the form's rate limit ([[URL-113]]) |
-| End to end | The integration tests, once the web app runs as a resource of the AppHost; a manual test of the form on a phone and a desktop (FR-001). Browser automation is not chosen (open question 2) | Shorten a URL on the form, open the short link, land on the destination |
+| End to end | The integration tests, once the web app runs as a resource of the AppHost. The web app gets its own repository (Aniki, 2026-12-25), so whether the AppHost can start it is open question 8 of the [[URL Shortener - Engineering Notes\|Engineering Notes]]; a manual test of the form on a phone and a desktop (FR-001). Browser automation is not chosen (open question 2) | Shorten a URL on the form, open the short link, land on the destination |
 | Load | None in version 1: no requirement sets a throughput or speed target. One timed check: a cached redirect while the API sleeps is as fast as when it is awake (NFR-005, [[URL-114]] scenario 2) | — |
 | Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
 | Accessibility | The ESLint accessibility rules of [[Engineering Standards]] §3.2; a manual keyboard pass | The form, the not-found page and the report page |
@@ -56,7 +58,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 
 | Gate | Checks |
 | --- | --- |
-| Pull request (every push, once [[URL-104]] sets up CI) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests |
+| Pull request (every push, once [[URL-104]] sets up CI) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests, in the web app's own repository |
 | After deploy | The API's health endpoint answers and the migrations ran ([[URL-110]] scenario 1); a link created with a key can be read back ([[URL-110]] scenario 2); a URL shortened on the public form redirects ([[URL-114]] scenario 1) |
 | Before launch | The [[URL Shortener - Production Readiness Review\|Production Readiness Review]]; the fresh-clone test of `aspire run` (NFR-001); the timed cached redirect while the API sleeps ([[URL-114]] scenario 2); the Vercel firewall rule answers `429` ([[URL-114]] scenario 3); two-factor authentication on every account (NFR-012) |
 
@@ -66,8 +68,9 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 - No production data and no real key is ever used in a test.
 - The form uses Turnstile's test keys locally and in tests ([[URL-117]] scenario 3).
 - Safe Browsing refusals are tested with Google's published test URLs ([[URL-116]] scenario 1).
-- CI needs a container runtime. The CI service is chosen in [[URL-104]].
-- No document describes a staging environment for version 1, so the after-deploy checks run against production.
+- Integration tests never use the database of `aspire run`: they start the AppHost with `KeepData=false`, so PostgreSQL is not persistent and has no data volume, and they apply the migrations to that empty database themselves ([[URL Shortener - Engineering Notes|Engineering Notes]] §3).
+- CI needs a container runtime. The CI service is chosen in [[URL-104]]: the workflow is written for GitHub Actions on a Linux runner, to confirm.
+- On 2026-12-25 Aniki named a pre-production branch, `staging`. Its environment will probably be on the VPS, once there is money for one ([[URL Shortener - Engineering Notes|Engineering Notes]], open question 1). Until it exists, the after-deploy checks run against production.
 
 ## 6. Coverage and flakiness
 
@@ -89,3 +92,6 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-22 | First version, from the standard's template: four critical properties, test levels with the tools already in the repository, suites mapped to story scenarios, quality gates, 4 open questions |
+| 0.2 | 2026-12-25 | State after [[URL-104]]'s local half: first integration tests, how they keep their own empty database, CI workflow written for GitHub Actions and not yet run |
+| 0.3 | 2026-12-25 | §5: the `staging` pre-production branch Aniki named; what it deploys to is open |
+| 0.4 | 2026-12-25 | Aniki's answers: pre-production comes with the VPS (§5); the web app gets its own repository, which leaves the end-to-end level and the web app's checks to settle (§2, §4) |

@@ -2,10 +2,10 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: 0.5
+version: 0.6
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [url-shortener, brief, aspire, dotnet, nextjs]
 ---
 # URL Shortener - Brief
@@ -102,6 +102,7 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 10 | Do Vercel's terms allow this use on the free Hobby plan, including any commercial use later? Not checked yet; the Hobby plan page doesn't say | Aniki | [[URL-114]] |
 | 11 | Short links printed on QR codes can never change domain. Will QR Platform wait for a domain it owns before printing codes that use this service? A domain will be bought (question 7) | Aniki | Before QR Platform prints codes |
 | 12 | Which host for PostgreSQL: Neon or Aiven? Aniki asked on 2026-12-22 for a wider look at free database hosts. **Answered 2026-12-22:** Aiven, after the [[URL Shortener - Free Database Hosting Research\|research]] compared 19 hosts. [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] replaces ADR-004 | Aniki | Done |
+| 13 | NFR-001 says one `aspire run` on a fresh clone starts the web app too. On 2026-12-25 Aniki decided that the web app gets its own repository, so a clone of the API's repository no longer holds it. Does NFR-001 change, for example to two repositories cloned side by side, or does the AppHost stop starting the web app? See open question 8 of the [[URL Shortener - Engineering Notes\|Engineering Notes]] | Aniki | [[URL-109]] |
 
 ## Change log
 
@@ -112,3 +113,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.3 | 2026-12-21 | From the [[URL Shortener - Threat Model\|threat model]]: FR-010 (report a link), NFR-010 (Safe Browsing check), NFR-011 (Turnstile), NFR-012 (account and key security) |
 | 0.4 | 2026-12-22 | Aniki's decisions after the project review: he will buy a domain (open question 7) and the target date stays 2027-01-01 (open question 1). Open question 12 added: database host, from the [[URL Shortener - Free Database Hosting Research\|free database hosting research]]. Change log put in order |
 | 0.5 | 2026-12-22 | Aniki chose Aiven instead of Neon for PostgreSQL (open question 12). Scope and hosting now point to [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]], which supersedes ADR-004 |
+| 0.6 | 2026-12-25 | Open question 13 added: Aniki decided that the web app gets its own repository, which NFR-001 as written does not allow for |
