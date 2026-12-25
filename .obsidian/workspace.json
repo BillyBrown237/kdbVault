@@ -22,17 +22,48 @@
             }
           },
           {
-            "id": "b310bab3a384c2b0",
+            "id": "ff615c5c355435bf",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-101.md",
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-102.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "URL-102"
+            }
+          },
+          {
+            "id": "70d0ae3319a0e17e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-103.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "URL-101"
+              "title": "URL-103"
+            }
+          },
+          {
+            "id": "ce5e79e6ba30f29a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-104.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "URL-104"
             }
           },
           {
@@ -41,12 +72,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/URL Shortener/Engineering/URL Shortener - Engineering Notes.md",
+                "file": "Projects/URL Shortener/Product/URL Shortener - Brief.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "URL Shortener - Engineering Notes"
+              "title": "URL Shortener - Brief"
             }
           }
         ],
@@ -112,7 +146,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "4ba9605f7e72eb9e",
@@ -190,7 +225,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-101.md",
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-102.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -221,18 +256,21 @@
       "bases:Create new base": false
     }
   },
-  "active": "b310bab3a384c2b0",
+  "active": "ff615c5c355435bf",
   "lastOpenFiles": [
-    "Projects/URL Shortener/Engineering/URL Shortener - Engineering Notes.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-101.md",
-    "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
-    "Projects/URL Shortener/Engineering/URL Shortener - Test Strategy.md",
-    "Projects/URL Shortener/Engineering/URL Shortener - API Style Guide.md",
     "Projects/URL Shortener/Product/URL Shortener - Brief.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table.md",
-    "Projects/URL Shortener/Launch/URL Shortener - Production Readiness Review.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-102.md",
     "Projects/URL Shortener/Operations/URL Shortener - Postmortem Template.md",
     "Projects/URL Shortener/Operations/URL Shortener - Incident Response.md",
+    "Projects/URL Shortener/Launch/URL Shortener - Production Readiness Review.md",
+    "Projects/URL Shortener/Engineering/URL Shortener - Test Strategy.md",
+    "Projects/URL Shortener/Engineering/URL Shortener - API Style Guide.md",
+    "Projects/URL Shortener/Engineering/URL Shortener - Engineering Notes.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-101.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-104.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-103.md",
+    "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table.md",
     "Projects/URL Shortener/Product/URL Shortener - Glossary.md",
     "Projects/URL Shortener/URL Shortener.md",
     "CLAUDE.md",
@@ -247,9 +285,6 @@
     "Projects/URL Shortener/Strategy/URL Shortener - Free Database Hosting Research.md",
     "Projects/URL Shortener/Strategy",
     "Projects/URL Shortener/Reliability/URL Shortener - SLOs and Error Budgets.md",
-    "Projects/URL Shortener/Security/URL Shortener - Data Protection Impact Assessment.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-117.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-116.md",
     "Projects/URL Shortener/Operations/Runbooks",
     "Projects/URL Shortener/Operations/Incidents",
     "Projects/URL Shortener/Delivery/Stories",
