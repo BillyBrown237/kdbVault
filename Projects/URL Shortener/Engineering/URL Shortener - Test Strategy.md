@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.4
+version: 0.5
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-25
@@ -20,7 +20,7 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-22:** the two test projects exist and hold only the templates' samples: one empty unit test, and one integration test that is commented out. There is no CI.
 
-**State on 2026-12-25:** the integration project has its first four tests, which start the AppHost with real PostgreSQL and Redis containers. A CI workflow is written and pushed; the result of its first run is not recorded yet ([[URL-104]]). The unit project still holds the template's empty test.
+**State on 2026-12-25:** the integration project has its first four tests, which start the AppHost with real PostgreSQL and Redis containers. A CI workflow runs them on every push; its first run, on `develop`, was green ([[URL-104]]). The unit project still holds the template's empty test.
 
 ## 1. What we optimize for
 
@@ -58,7 +58,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 
 | Gate | Checks |
 | --- | --- |
-| Pull request (every push, once [[URL-104]] sets up CI) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests, in the web app's own repository |
+| Every push, to any branch (CI since [[URL-104]]) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests, in the web app's own repository |
 | After deploy | The API's health endpoint answers and the migrations ran ([[URL-110]] scenario 1); a link created with a key can be read back ([[URL-110]] scenario 2); a URL shortened on the public form redirects ([[URL-114]] scenario 1) |
 | Before launch | The [[URL Shortener - Production Readiness Review\|Production Readiness Review]]; the fresh-clone test of `aspire run` (NFR-001); the timed cached redirect while the API sleeps ([[URL-114]] scenario 2); the Vercel firewall rule answers `429` ([[URL-114]] scenario 3); two-factor authentication on every account (NFR-012) |
 
@@ -69,7 +69,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 - The form uses Turnstile's test keys locally and in tests ([[URL-117]] scenario 3).
 - Safe Browsing refusals are tested with Google's published test URLs ([[URL-116]] scenario 1).
 - Integration tests never use the database of `aspire run`: they start the AppHost with `KeepData=false`, so PostgreSQL is not persistent and has no data volume, and they apply the migrations to that empty database themselves ([[URL Shortener - Engineering Notes|Engineering Notes]] §3).
-- CI needs a container runtime. The CI service is chosen in [[URL-104]]: the workflow is written for GitHub Actions on a Linux runner, to confirm.
+- CI needs a container runtime. The CI service is GitHub Actions on a Linux runner, which has Docker ([[URL-104]]).
 - On 2026-12-25 Aniki named a pre-production branch, `staging`. Its environment will probably be on the VPS, once there is money for one ([[URL Shortener - Engineering Notes|Engineering Notes]], open question 1). Until it exists, the after-deploy checks run against production.
 
 ## 6. Coverage and flakiness
@@ -95,3 +95,4 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.2 | 2026-12-25 | State after [[URL-104]]'s local half: first integration tests, how they keep their own empty database, CI workflow written for GitHub Actions and not yet run |
 | 0.3 | 2026-12-25 | §5: the `staging` pre-production branch Aniki named; what it deploys to is open |
 | 0.4 | 2026-12-25 | Aniki's answers: pre-production comes with the VPS (§5); the web app gets its own repository, which leaves the end-to-end level and the web app's checks to settle (§2, §4) |
+| 0.5 | 2026-12-25 | CI exists: GitHub Actions on every push, first run green on `develop` (state, §4, §5) |
