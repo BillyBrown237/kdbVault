@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.1
+version: 0.2
 owner: Aniki
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [url-shortener, standard]
 ---
 # URL Shortener - Engineering Notes
@@ -104,7 +104,7 @@ Versions are what the repository holds on 2026-12-22.
 | 1 | Branches: is `develop` the working branch with `main` deployed (an exception to trunk-based), or does work move to `main`? Which branch do Render and Vercel deploy, and which one is protected ([[URL-110]] scenario 4)? | Aniki | [[URL-104]] |
 | 2 | The repository has no remote. The threat model assumes GitHub for source, CI and deploy triggers. Public or private? Which CI service ([[URL-104]] decides)? | Aniki | [[URL-104]] |
 | 3 | Health endpoint in production. The service defaults map `/health` and `/alive` only in Development (`Extensions.cs`), and Aspire's documentation says: "In non-development environments, the `/health` and `/alive` endpoints are disabled by default." [[URL-110]] scenario 1 needs one on Render, and the threat model wants it to report status only. Aspire recommends "host filtering and/or authorization" before enabling them ([aspire.dev, Health checks](https://aspire.dev/fundamentals/health-checks/), read 2026-12-22). How is it enabled and protected? | Aniki | [[URL-110]] |
-| 4 | Connection settings without the AppHost. Aspire's page for the PostgreSQL EF Core integration says the client loads its settings from the `Aspire:Npgsql:EntityFrameworkCore:PostgreSQL` configuration key, and that "The `connectionName` must match the PostgreSQL database resource name from the AppHost". It does not describe a service running without the AppHost ([aspire.dev, Connect to PostgreSQL with EF Core](https://aspire.dev/integrations/databases/efcore/postgres/postgresql-connect/), read 2026-12-22). Which settings does Render need for PostgreSQL and Redis? Find out in [[URL-102]] and [[URL-103]], and record the names in [[URL-110]] | Aniki | [[URL-110]] |
+| 4 | Connection settings without the AppHost. Aspire's page for the PostgreSQL EF Core integration says the client loads its settings from the `Aspire:Npgsql:EntityFrameworkCore:PostgreSQL` configuration key, and that "The `connectionName` must match the PostgreSQL database resource name from the AppHost". It does not describe a service running without the AppHost ([aspire.dev, Connect to PostgreSQL with EF Core](https://aspire.dev/integrations/databases/efcore/postgres/postgresql-connect/), read 2026-12-22). Which settings does Render need for PostgreSQL and Redis? Find out in [[URL-102]] and [[URL-103]], and record the names in [[URL-110]]. **Answered 2026-12-25:** two settings, `ConnectionStrings__urlshortener` and `ConnectionStrings__cache`. The API was started without the AppHost with only these two and its health check passed for both (notes of [[URL-102]] and [[URL-103]]). Still open: the exact value Aiven and Upstash need in each setting, for example their TLS options | Aniki | [[URL-110]] |
 | 5 | Cache rules on the critical path are not written down: when a link is put in Redis (at creation, or on its first miss), whether entries expire, how unknown codes are remembered, and how long the web app's in-memory cache (threat T3, [[URL-106]]'s notes) may serve a link after it was disabled or changed. [[URL-108]] says a disabled link stops "at once", and FR-009 says "the next redirect" | Aniki | [[URL-106]] |
 | 6 | Accept the proposed exception for template code (§3)? | Aniki | [[URL-101]] |
 
@@ -113,3 +113,4 @@ Versions are what the repository holds on 2026-12-22.
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-22 | First version, from the standard's template, written after the solution skeleton was set up: critical path, stack and versions from the repository, additions and exceptions, repository, local work, 6 open questions |
+| 0.2 | 2026-12-25 | Open question 4: the two connection setting names are known, checked by running the API without the AppHost ([[URL-102]], [[URL-103]]); the value formats for Aiven and Upstash stay open |
