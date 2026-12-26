@@ -21,9 +21,9 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 **Tier:** S · **Key:** URL · **Language:** en · Documented per the [[Project Documentation Standard]].
 
-**Code:** `~/RiderProjects/UrlShortner` (git, working branch `develop`; remote `BillyBrown237/UrlShortener-api` on GitHub, private). The web app has its own repository, `~/WebstormProjects/UrlShortener-web` (remote `BillyBrown237/UrlShortener-web`): it holds the Next.js shell since 2026-12-25, with the same branches as the API repository (working branch `develop`), and the form of [[URL-109]] since 2026-12-26 (commit `06329bc`, pushed). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands.
+**Code:** `~/RiderProjects/UrlShortner` (git, working branch `develop`; remote `BillyBrown237/UrlShortener-api` on GitHub, private). The web app has its own repository, `~/WebstormProjects/UrlShortener-web` (remote `BillyBrown237/UrlShortener-web`): it holds the Next.js shell since 2026-12-25, with the same branches as the API repository (working branch `develop`), the form of [[URL-109]] and the redirect of [[URL-106]] since 2026-12-26 (last commit `6ab050a`, pushed). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands.
 
-**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it; [[URL-105]] in review since 2026-12-25: pushed, waiting for the CI result; [[URL-109]] in review since 2026-12-26: pushed in both repositories, waiting for the CI results and the test on a phone) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
+**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it; [[URL-105]] in review since 2026-12-25: pushed, waiting for the CI result; [[URL-109]] in review since 2026-12-26: pushed in both repositories, waiting for the CI results and the test on a phone; [[URL-106]] in review since 2026-12-26: pushed in both repositories with fixes to the earlier stories, waiting for the CI results) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
 
 ## How to read this project
 
@@ -56,19 +56,19 @@ Locally, one Aspire AppHost runs all of these (PostgreSQL and Redis as container
 | Strategy | [[URL Shortener - Free Database Hosting Research\|Free Database Hosting Research]] (19 hosts checked; Aiven chosen instead of Neon) | Draft v0.2 |
 | Product | [[URL Shortener - Brief\|Brief]] (FR-001 to FR-010, NFR-001 to NFR-012; FR-006 retired) | Draft v0.5 |
 | Product | [[URL Shortener - Glossary\|Glossary]] | Draft |
-| Decisions | [[URL Shortener - Decision Log\|Decision log]] (8 ADRs) | 2 accepted, 4 proposed, 1 rejected, 1 superseded |
-| | [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] Aspire · [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] Next.js on Vercel | Accepted |
+| Decisions | [[URL Shortener - Decision Log\|Decision log]] (9 ADRs) | 3 accepted, 4 proposed, 1 rejected, 1 superseded |
+| | [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] Aspire · [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] Next.js on Vercel · [[URL-ADR-009 - Redirect short links with 302 Found\|ADR-009]] redirect with `302` | Accepted |
 | | [[URL-ADR-002 - ASP.NET Core minimal API with PostgreSQL and Redis\|ADR-002]] API, PostgreSQL, Redis · [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] free hosting · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] click records · [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] QR Platform integration | Proposed |
 | | [[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]] Docker Compose on a VPS | Rejected for version 1; migration path |
 | | [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] free hosting with Neon | Superseded by ADR-008 |
 | Reliability | [[URL Shortener - SLOs and Error Budgets\|SLOs and Error Budgets]] | Draft (template) |
-| Security | [[URL Shortener - Threat Model\|Threat Model]] (19 threats, 5 accepted risks) | Draft v0.4 |
+| Security | [[URL Shortener - Threat Model\|Threat Model]] (19 threats, 5 accepted risks) | Draft v0.8 |
 | Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.4 |
 | Operations | [[URL Shortener - Incident Response\|Incident Response]] | Draft (template) |
 | Operations | [[URL Shortener - Postmortem Template\|Postmortem Template]] | Draft (template) |
-| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repository; 6 open questions) | Draft v0.1 |
-| Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] (conventions, error catalog, endpoints; proposals marked, 7 open questions) | Draft v0.2 |
-| Engineering | [[URL Shortener - Test Strategy\|Test Strategy]] (4 critical properties, levels, gates; 4 open questions) | Draft v0.1 |
+| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repositories; 13 open questions, 5 of them answered) | Draft v0.14 |
+| Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] (conventions, error catalog, endpoints; proposals marked; 8 open questions, 4 of them answered) | Draft v0.6 |
+| Engineering | [[URL Shortener - Test Strategy\|Test Strategy]] (4 critical properties, levels, gates; 5 open questions, 3 of them answered) | Draft v0.15 |
 | Delivery | [[URL Shortener - Backlog\|Backlog]] (3 epics, 17 stories, 59 points; Must 43) | Draft |
 | Launch | [[URL Shortener - Production Readiness Review\|Production Readiness Review]] | Draft (template) |
 
@@ -93,5 +93,8 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 - [x] Start M1 with [[URL-101]] (in progress since 2026-12-22)
 - [ ] Test the form of [[URL-109]] on a phone and a desktop, and read the CI results of both repositories
 - [ ] For `aspire run` with the web app: give the AppHost the web repository's folder and the web app's API key (commands in both READMEs)
-- [ ] Answer the open questions [[URL-109]] left: the Content-Security-Policy (threat model, question 6), where the redirect tests run (test strategy, question 5), the web app and `aspire publish` (Engineering Notes, question 11)
+- [ ] Answer the open questions [[URL-109]] left: the Content-Security-Policy (threat model, question 6), the web app and `aspire publish` (Engineering Notes, question 11)
+- [x] Review [[URL-106]] and the fixes of the code review, then commit them in both repositories ✅ 2026-12-26
+- [ ] Read the CI results of [[URL-106]] and of the fixes in both repositories
+- [ ] Before [[URL-108]] and [[URL-112]]: say whether "at once" and "the next redirect" allow the 30 seconds of memory
 - [ ] Run the validator after changes: `python3 "Standards/Project Documentation Standard/scripts/validate_project.py" --project "URL Shortener"`

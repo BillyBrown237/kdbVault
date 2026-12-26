@@ -2,7 +2,7 @@
 type: decision-log
 project: "[[URL Shortener]]"
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-26
 tags: [url-shortener, adr]
 ---
 # URL Shortener - Decision Log
@@ -19,3 +19,4 @@ Architecture decision records in the options-considered format. An accepted ADR 
 | [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Click records store coarse, non-identifying fields only | proposed |
 | [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] | QR Platform uses the URL Shortener API and keeps a link mapping table | proposed |
 | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] | Host version 1 for free on Vercel, Render, Aiven and Upstash | proposed |
+| [[URL-ADR-009 - Redirect short links with 302 Found\|ADR-009]] | Redirect short links with 302 Found | accepted |

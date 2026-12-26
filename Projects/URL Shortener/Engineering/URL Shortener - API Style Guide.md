@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.4
+version: 0.6
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [url-shortener, standard]
 ---
 # URL Shortener - API Style Guide
@@ -64,6 +64,16 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 - **Actions:** `POST /v1/api-keys/{id}/revoke`. Repeating it succeeds and changes nothing. A revoked key is never made valid again: a new one is issued.
 - **Names are labels:** two keys may have the same name, which is how a key is rotated: issue the new one, then revoke the old one.
 
+### 1.3 The redirect: the lookup and Redis
+
+Built in [[URL-106]]. The web app serves the redirect. The API gives it a lookup and keeps the active links in Redis, which the web app reads by itself. Both repositories depend on this contract, so a change to it is made in both.
+
+- **The lookup:** `GET /v1/redirects/{shortCode}` answers `200` with `shortCode` and `destinationUrl`. A code that never existed, one that is not 7 letters or digits, and a link that is not active all get the same `404` (`resource.not_found`).
+- **In Redis:** the key is `link:` followed by the short code. The value is the destination as plain text, the same URL the lookup returns. An entry has no expiry (Aniki, 2026-12-26).
+- **Written** when a link is created, and again each time the lookup finds a link. Unknown codes and links that are not active are never written.
+- **A story that changes where a link goes, or stops it, must update its entry:** nothing else ever removes it ([[URL-108]], [[URL-112]]).
+- **When Redis is down,** links are still created and still found: a failed write is logged with the short code and the Redis client's own error, never with the destination.
+
 ## 2. Error catalog
 
 Every error is `application/problem+json` (RFC 9457):
@@ -81,9 +91,10 @@ Every error is `application/problem+json` (RFC 9457):
 ```
 
 - Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published.
-- A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, or not a URL), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the header, under `idempotencyKey`: `idempotencyKey.invalid` and `idempotencyKey.too_long`.
+- A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the header, under `idempotencyKey`: `idempotencyKey.invalid` and `idempotencyKey.too_long`.
 - A body that cannot be read (cut JSON, a value of the wrong type, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. The framework answers `405` and `415` by itself, as problem details with no `code` for now.
 - The `type` URL format is *proposed*. `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
+- A failure nobody expected, such as a database that is down, gets `500` with `service.unexpected_error`. The answer says nothing about the cause, in development too: the exception is in the log.
 - Code names are the same as in [[QR Platform - API Style Guide|QR Platform's guide]] where the meaning is the same, because QR Platform will be a client of this API (ADR-007).
 
 | Code | Status | Meaning | Basis |
@@ -92,18 +103,19 @@ Every error is `application/problem+json` (RFC 9457):
 | `auth.required` | 401 | No key, an unknown key or a revoked key | FR-007; [[URL-111]] scenario 2 |
 | `auth.forbidden` | 403 | A valid key called an endpoint reserved for another kind of key | *Proposed* |
 | `idempotency.key_reused` | 422 | This API key already used the `Idempotency-Key` to create a link with another destination. Nothing is stored | FR-008; [[URL-105]] (Aniki, 2026-12-25) |
-| `resource.not_found` | 404 | The link doesn't exist, or it was created with another key. The response is the same in both cases | [[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3 |
+| `resource.not_found` | 404 | The link doesn't exist, or it was created with another key. The response is the same in both cases. On the lookup: no active link has this short code | [[URL-106]] scenario 3, [[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3 |
 | `safety.destination_blocked` | 422 | Google Safe Browsing lists the destination. Nothing is stored | NFR-010; [[URL-116]] scenario 1. Status *proposed* |
 | `safety.destination_is_shortener` | 422 | The destination is on another URL shortener. Nothing is stored | NFR-010; [[URL-116]] scenario 3. Status *proposed* |
 | `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4. Status *proposed* |
 | `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again | NFR-012; [[URL-111]] scenario 4 |
 | `service.unavailable` | 503 | The API cannot check keys yet: it has just started, or it cannot read them from its database. `Retry-After` says when to try again | *Proposed*; built in [[URL-111]] |
+| `service.unexpected_error` | 500 | The request failed for a reason that is not in the request. Nothing is said about the cause | *Proposed*; built on 2026-12-26, in the review of [[URL-106]] |
 
 ## 3. OpenAPI requirements
 Every endpoint has an `operationId`, examples and its error codes; breaking changes fail CI.
 
 - The API project already references `Microsoft.AspNetCore.OpenApi` 11.0.1. It serves the document at `/openapi/v1.json`, in Development only (`Program.cs`, read 2026-12-22).
-- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`.
+- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `redirects_get`.
 - The breaking-change check is not automated yet: CI exists since [[URL-104]] but has no such step.
 
 ## 4. Endpoints
@@ -117,7 +129,7 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 | `PATCH /v1/links/{shortCode}` | The owner's key | Changes `destinationUrl`. The next redirect uses the new destination (open question 4) | [[URL-112]] |
 | `POST /v1/links/{shortCode}/disable` | The owner's key; the admin key for any link | Disables the link and clears its entry in Redis | [[URL-108]] |
 | `GET /v1/links/{shortCode}/statistics` | The owner's key | Returns total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain. Bots are left out by default | [[URL-107]] |
-| `GET /v1/redirects/{shortCode}` | Web app key only (*proposed*) | The lookup on a cache miss: returns the destination of an active link and puts it in Redis. Unknown and disabled codes get `404` | [[URL-106]] |
+| `GET /v1/redirects/{shortCode}` | Web app key only | The lookup when Redis cannot answer: returns the destination of an active link and puts it in Redis. Unknown and disabled codes get `404`. Built in [[URL-106]]; §1.3 has the details | [[URL-106]] |
 | `POST /v1/clicks` | Web app key only (threat T17) | Stores one click record with exactly the fields of ADR-006 | [[URL-107]] |
 | `POST /v1/reports` | Web app key, after the Turnstile check on the server | Stores an abuse report: the short link and a reason. No reporter identity | [[URL-115]] |
 | `GET /v1/reports` | Admin key | Lists open reports: link, destination, reason and time | [[URL-115]] |
@@ -150,3 +162,5 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.2 | 2026-12-22 | Filled for version 1 from the Brief, the ADRs and the stories: callers and key kinds, the basis of each convention, links as a resource, error catalog, OpenAPI facts from the code, endpoints. Proposals are marked; 7 open questions |
 | 0.3 | 2026-12-25 | From [[URL-111]]: `X-Api-Key`, the rate-limit values, keys as a resource (§1.2), the three key endpoints and the command line tool (§4), `service.unavailable` (§2), what `type` and `instance` hold for now. Open questions 1 and 5 answered |
 | 0.4 | 2026-12-25 | From [[URL-105]]: Aniki's answers to open questions 2 and 3 (idempotency, links addressed by short code); the link's fields and the short code format (§1.1); the reason codes as built and `idempotency.key_reused` (§2); `links_create` (§3); what `POST /v1/links` does today (§4). Open question 8 added: the four states of the model |
+| 0.5 | 2026-12-26 | From [[URL-106]]: the lookup as built and the Redis contract with the web app (§1.3), `resource.not_found` on the lookup (§2), `redirects_get` (§3), the lookup's row (§4) |
+| 0.6 | 2026-12-26 | From the review of the code: `service.unexpected_error` for a `500`, which had an empty body and no `code` (§2); two cases the destination rules missed (§2); what the log holds when a Redis write fails (§1.3) |
