@@ -2,10 +2,10 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: 0.5
+version: 0.6
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [url-shortener, threat-model, security]
 ---
 # URL Shortener - Threat Model
@@ -107,7 +107,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T12 | Redirect route | **I**nformation disclosure: enumerating short codes to find links | M | L | Short links are public identifiers, not secrets; the web page says so. 7 random characters (proposed) make guessing slow. No listing endpoint | L |
 | T13 | Destination input | Open redirect and script URLs: `javascript:`, `data:`, or loops through the shortener itself | M | M | Only absolute `http` and `https` destinations; the shortener's own domain refused (FR-003, [[URL-105]]) | L |
 | T14 | API | SSRF: the server fetching attacker-chosen URLs | L | H | Version 1 never fetches destination URLs: no previews, titles or screenshots. Any future feature that fetches gets its own review | L |
-| T15 | Web app | Cross-site scripting through error messages or echoed URLs | L | M | React escapes output; strict Content-Security-Policy and security headers on the web app ([[URL-109]]) | L |
+| T15 | Web app | Cross-site scripting through error messages or echoed URLs | L | M | React escapes output; strict Content-Security-Policy and security headers on the web app ([[URL-109]]). Built in [[URL-109]]: the four headers are sent, and the page shows a destination as text, never as a link. The policy allows this origin only, but still allows inline scripts (open question 6) | L |
 | T16 | Click records | **I**nformation disclosure: re-identifying visitors | L | M | Coarse fields only, no IP address or user agent stored, logged or traced (NFR-007, [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]) | L |
 | T17 | Clicks | **T**ampering: inflated click counts by bots | M | L | Bot flag; bots left out of statistics by default ([[URL-107]]); the click endpoint only accepts the web app's key | L |
 | T18 | Form-created links | **R**epudiation: nobody can tell who created an abusive anonymous link | H | M | Accepted (see §6): no IP addresses are kept, by design. Each link records how it was created (form or key) and when | M |
@@ -157,6 +157,7 @@ Facts behind these choices (read 2026-12-21):
 | 3 | Aiven's free plan includes a "Single backup only for disaster recovery". How long is it kept, and can Aniki restore it himself? Aiven's pages don't say (read 2026-12-22) | Aniki | [[URL-110]] |
 | 4 | Can Upstash give the web app a credential with fewer rights (read links, write only rate-limit counters)? | Aniki | [[URL-114]] |
 | 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API. **Answered 2026-12-25, for the API:** 60 a minute for a key holder's key and the admin key, 600 for the web app's key. The form's limit is still open | Aniki | [[URL-113]] |
+| 6 | T15 asks for a strict Content-Security-Policy. The one sent since [[URL-109]] allows inline scripts and styles (`'unsafe-inline'`): Next.js writes inline scripts into the pages it prerenders, and without that the page never becomes interactive (tried on 2026-12-26, also with Next.js's experimental subresource integrity). The stricter way is a nonce per response, which needs every page rendered per request and does not work with Cache Components, on in the web app (Next.js 16.5.3's own guide, *Content Security Policy*, read 2026-12-25). Accept this policy, or turn Cache Components off and use nonces? | Aniki | [[URL-114]] |
 
 ## 7. Review log
 
@@ -167,3 +168,4 @@ Facts behind these choices (read 2026-12-21):
 | 2026-12-22 | Accepted risk on the `vercel.app` domain updated: Aniki will buy a domain | Draft; no threat changed |
 | 2026-12-22 | Database host changed from Neon to Aiven ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]): assets A3 and A6, the diagram, T10, T19 and open question 3 updated | Draft; no threat added |
 | 2026-12-25 | [[URL-111]]: Aniki chose admin endpoints to issue and revoke keys, next to the command line. Asset A4 and T7 say so. T4's mitigation is built: unknown keys are refused from memory. Open question 5 answered for the API | Draft; T7 is wider, its ratings were not reassessed |
+| 2026-12-26 | [[URL-109]]: the web app's security headers are built (T15). Its Content-Security-Policy is weaker than the "strict" one T15 names: inline scripts are allowed. Open question 6 added | Draft; T15's ratings were not reassessed |

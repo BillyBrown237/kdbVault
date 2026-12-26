@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.10"
+version: "0.12"
 owner: Aniki
 created: 2026-12-22
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [url-shortener, standard]
 ---
 # URL Shortener - Test Strategy
@@ -28,6 +28,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-25, the web app's shell (committed and pushed; Aniki reads the CI result):** its repository has lint, a format check and a type check as commands, and a CI workflow that runs them with the build on every push. It has no test tool and no test yet (open questions 1 and 2).
 
+**State on 2026-12-26, after [[URL-109]] (in review; pushed in both repositories, and Aniki reads the CI results):** the web repository has 58 tests with Vitest, Testing Library and jsdom, run by `npm run test` and by its CI workflow: the form's states (empty, working, waking up, short link, each refusal, copy), what the server action does with the form's data and with each answer of the API, the call to the API (headers, the second attempt with the same idempotency key, nothing sensitive in a log), the settings and the security headers. Breaking four rules on purpose made tests fail each time. The API repository's 73 unit tests and 31 integration tests are unchanged; the fixture now starts the AppHost without the web app. No automated test crosses the web app and the API (open question 5).
+
 ## 1. What we optimize for
 
 Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
@@ -45,8 +47,8 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- | --- |
 | Unit | xUnit 2.9.3 with its own `Assert`, in `tests/UrlShortener.Api.Tests`. No containers, so they run in seconds | Destination rules (FR-003), short code generation and the retry after a collision (NFR-004), key hashing (FR-007), grouping of statistics (FR-004) |
 | Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
-| Web app | Not chosen (open question 1) | Form states ([[URL-109]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the form's rate limit ([[URL-113]]) |
-| End to end | The integration tests, once the web app runs as a resource of the AppHost. The web app gets its own repository (Aniki, 2026-12-25), so whether the AppHost can start it is open question 8 of the [[URL Shortener - Engineering Notes\|Engineering Notes]]; a manual test of the form on a phone and a desktop (FR-001). Browser automation is not chosen (open question 2) | Shorten a URL on the form, open the short link, land on the destination |
+| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the form's rate limit ([[URL-113]]) |
+| End to end | None automated yet. The AppHost starts the web app only on a machine that has the web repository and the folder setting, and the integration tests always start it without the web app ([[URL-109]]), so no automated test crosses the web app and the API (open question 5). A manual test of the form on a phone and a desktop (FR-001). No browser tool for now (Aniki, 2026-12-25) | Shorten a URL on the form, open the short link, land on the destination |
 | Load | None in version 1: no requirement sets a throughput or speed target. One timed check: a cached redirect while the API sleeps is as fast as when it is awake (NFR-005, [[URL-114]] scenario 2) | — |
 | Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
 | Accessibility | The ESLint accessibility rules of [[Engineering Standards]] §3.2; a manual keyboard pass | The form, the not-found page and the report page |
@@ -88,10 +90,11 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
-| 1 | Which test tool for the web app's TypeScript? ADR-005 already counts "two test setups" as a cost. QR Platform uses Vitest | Aniki | [[URL-109]] |
-| 2 | Browser end-to-end tests: none, with the manual test FR-001 names, or a tool such as Playwright, which QR Platform uses? | Aniki | [[URL-109]] |
+| 1 | Which test tool for the web app's TypeScript? ADR-005 already counts "two test setups" as a cost. QR Platform uses Vitest. **Answered 2026-12-25:** Vitest, with Testing Library | Aniki | Done |
+| 2 | Browser end-to-end tests: none, with the manual test FR-001 names, or a tool such as Playwright, which QR Platform uses? **Answered 2026-12-25:** none for now: component tests for the form's states, and the manual test on a phone and a desktop | Aniki | Done |
 | 3 | Which tool scans the repository for secrets (NFR-006, [[URL-110]] scenario 3)? | Aniki | [[URL-110]] |
 | 4 | Safe Browsing in automated tests: call Google's real service with its test URLs, which needs a key and network access in CI, or use a fake behind the interface [[URL-116]] asks for? | Aniki | [[URL-116]] |
+| 5 | The redirect route is in the web app ([[URL-106]]), and the integration tests start the AppHost without the web app ([[URL-109]]). Where do the redirect scenarios of §3 run automatically: in the web repository with Vitest and stand-ins for Redis and the API, in a run that has both repositories, or by hand until then? | Aniki | [[URL-106]] |
 
 ## Change log
 
@@ -107,3 +110,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.8 | 2026-12-25 | [[URL-111]] and the web app's shell are pushed: CI runs them for the first time |
 | 0.9 | 2026-12-25 | State after [[URL-105]]: the unit and integration tests for creating links, what the fixture gained |
 | 0.10 | 2026-12-25 | [[URL-105]] is pushed: CI runs its tests for the first time |
+| 0.11 | 2026-12-26 | State after [[URL-109]]: the web app's tests with Vitest (§2). Open questions 1 and 2 answered. Open question 5 added: where the redirect scenarios run now that the integration tests start no web app |
+| 0.12 | 2026-12-26 | [[URL-109]] is pushed: CI runs the web app's tests for the first time |
