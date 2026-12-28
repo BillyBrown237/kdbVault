@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: 0.9
+version: "0.10"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -56,7 +56,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | NFR-002 | Every .NET project uses the shared service defaults (OpenTelemetry logs, traces and metrics, health checks, service discovery, resilience), and the web app exports OpenTelemetry too. Locally, one redirect appears as one trace in the dashboard | Must     | Manual check in the dashboard                                               |
 | NFR-003 | Integration tests start the whole AppHost and run in CI on every push                                                                                                                                                                              | Should   | CI run                                                                      |
 | NFR-004 | A short code is never reused, even after its link is disabled                                                                                                                                                                                      | Must     | Unit test and a unique constraint in the database                           |
-| NFR-005 | Redirects read Redis first and fall back to the API and PostgreSQL on a miss or when Redis is down. A sleeping API never delays a cached redirect                                                                                                  | Must     | Integration test with Redis stopped; timed redirect while the API is asleep |
+| NFR-005 | The API answers a redirect from Redis first, and from PostgreSQL on a miss or when Redis is down. The web app reaches links only through the API. While the API wakes on its free host, a visitor waits or gets a "try again" page, never a not-found page | Must | Integration test with Redis stopped; a short link opened while the API is asleep |
 | NFR-006 | Version 1 runs on free tiers at zero hosting cost. Secrets live in each host's secret settings and never in the repository                                                                                                                         | Must     | Hosting invoices at zero; repository secret scan                            |
 | NFR-007 | A click record holds only the fields in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]. No IP address, full user agent or full referrer URL is stored, logged or traced                                        | Must     | Code review; log and trace review                                           |
 | NFR-008 | Link creation from the form is rate limited per visitor. The visitor's IP address is used only for the limit: held as a salted hash that expires with the limit window, and never written to the database or logs                                  | Must     | Integration test; database and log review                                   |
@@ -118,3 +118,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.7 | 2026-12-25 | Open question 6 answered: a short code is 7 random characters from `a–z A–Z 0–9` |
 | 0.8 | 2026-12-26 | Open question 13 answered in part ([[URL-109]]): the AppHost starts the web app from a folder setting; the wording of NFR-001 is still open |
 | 0.9 | 2026-12-28 | Aniki's decision: the web app and the backend start separately ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]). NFR-001, the goal and the scope of M1 changed; open question 13 answered, 14 added |
+| 0.10 | 2026-12-28 | Aniki's decision: the web app reaches Redis only through the API ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]). NFR-005 changed: it no longer promises that a sleeping API never delays a cached redirect |

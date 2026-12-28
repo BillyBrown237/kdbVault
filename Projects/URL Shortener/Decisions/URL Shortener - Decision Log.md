@@ -21,3 +21,4 @@ Architecture decision records in the options-considered format. An accepted ADR 
 | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] | Host version 1 for free on Vercel, Render, Aiven and Upstash | proposed |
 | [[URL-ADR-009 - Redirect short links with 302 Found\|ADR-009]] | Redirect short links with 302 Found | accepted |
 | [[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]] | Start the web app and the backend separately | accepted |
+| [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]] | The web app reaches Redis only through the API | accepted |

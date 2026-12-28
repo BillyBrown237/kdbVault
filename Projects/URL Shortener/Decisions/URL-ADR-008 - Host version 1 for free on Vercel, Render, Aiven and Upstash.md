@@ -12,10 +12,12 @@ tags: [url-shortener, adr, hosting]
 **Status:** proposed · **Date:** 2026-12-22 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
 
 > **Supersedes [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]].** Aniki chose Aiven instead of Neon for PostgreSQL on 2026-12-22. Everything else is carried over from ADR-004 unchanged and is still Aniki's to accept.
+>
+> **Changed 2026-12-28 by [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]:** redirects go through the API, which reads Redis. The hosts stay the same.
 
 ## Context and problem
 
-Aniki no longer has a server. On 2026-12-21 he decided that version 1 is public on free hosting platforms, and moves to a VPS only if money allows. The web app runs on Vercel ([[URL-ADR-005 - Next.js web app on Vercel|ADR-005]]). This ADR decides where the API, PostgreSQL and Redis run, and how redirects stay fast when free hosts go to sleep.
+Aniki no longer has a server. On 2026-12-21 he decided that version 1 is public on free hosting platforms, and moves to a VPS only if money allows. The web app runs on Vercel ([[URL-ADR-005 - Next.js web app on Vercel|ADR-005]]). This ADR decides where the API, PostgreSQL and Redis run.
 
 ADR-004 proposed Neon for PostgreSQL. A review on 2026-12-22 found that Neon's free allowance doesn't fit click records: compute runs at most 400 hours a month and stays on for at least 5 minutes after each call, so a steady trickle of clicks uses the allowance in about 17 days. Aniki asked for a wider look at free database hosts. The [[URL Shortener - Free Database Hosting Research|research]] checked 19 and recommended Aiven, and Aniki chose it the same day.
 
@@ -33,7 +35,6 @@ Free-tier facts, from the providers' own pages (read 2026-12-21; Aiven and Neon 
 ## Decision drivers
 
 - Zero hosting cost (NFR-006)
-- A redirect never waits for a sleeping host (NFR-005)
 - Data must not expire or vanish on restart
 - No monthly allowance that click records can use up
 - Aspire stays the way the system is built and run locally (NFR-001)
@@ -43,30 +44,29 @@ Free-tier facts, from the providers' own pages (read 2026-12-21; Aiven and Neon 
 
 | Option | Pros | Cons |
 | --- | --- | --- |
-| Web app and redirects on Vercel, API container on Render, PostgreSQL on Aiven, Redis on Upstash; redirects read Redis first | Zero cost. Cached redirects never wait for the API. The database stays on, has no hour or query allowance, and includes a backup. No card | Four accounts. The API sleeps, so a form submission or cache miss after 15 idle minutes waits about a minute. Aiven powers off a free service that looks unused, with no published time limit, and powering on is manual. 20 connections. `aspire deploy` is not used. Redirect code is TypeScript while the API is C# |
+| Web app and redirects on Vercel, API container on Render, PostgreSQL on Aiven, Redis on Upstash | Zero cost. The web app itself does not sleep. The database stays on, has no hour or query allowance, and includes a backup. No card | Four accounts. The API sleeps, so a form submission or a redirect after 15 idle minutes waits about a minute. Aiven powers off a free service that looks unused, with no published time limit, and powering on is manual. 20 connections. `aspire deploy` is not used. Redirect code is TypeScript while the API is C# |
 | The same, with PostgreSQL on Neon (ADR-004) | The database wakes by itself after idle time. A restore window of up to 6 hours | Compute is limited to 400 hours a month. Click records can use that up; then link creation, statistics and uncached redirects stop until the next month |
 | The same, with PostgreSQL on Prisma Postgres, Supabase or Layerbase | Each avoids Neon's hour allowance ([[URL Shortener - Free Database Hosting Research\|research]], section 3) | Prisma Postgres: 200,000 SQL statements a month and no backup. Supabase: 500 MB, no backup, paused after a quiet week. Layerbase: a company under two years old, and a free plan reserved for non-commercial use |
-| Same providers, but every redirect goes to the API on Render | All logic in .NET | After 15 idle minutes a visitor waits about a minute for a redirect. The usual workaround, keep-alive pings, isn't mentioned on Render's free page as allowed or forbidden |
+| Same providers, with the web app reading Redis itself (proposed here until 2026-12-28) | A cached redirect does not wait for a sleeping API | The web app is tied to the backend's cache because of a limit of the free host. Aniki refused it ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]) |
 | API on Azure Container Apps with `aspire deploy`; database, Upstash and Vercel as above | Keeps `aspire deploy` in the learning path. Generous free grant | Needs an Azure subscription. Whether Aspire's Azure deployment also creates billable resources (registry, logs) was not checked. Scale to zero also means cold starts |
 | Render's own free PostgreSQL and Key Value | One provider fewer | Free PostgreSQL expires after 30 days; Key Value data is lost on restart. Not acceptable for links |
 
 ## Decision
 
-Proposed: **web app and redirects on Vercel, API container on Render, PostgreSQL on Aiven, Redis on Upstash; redirects read Redis first.** Aniki chose Aiven for PostgreSQL on 2026-12-22. The option costs nothing, a sleeping API cannot slow a cached redirect, and click records cannot use up the database.
+Proposed: **web app and redirects on Vercel, API container on Render, PostgreSQL on Aiven, Redis on Upstash.** Aniki chose Aiven for PostgreSQL on 2026-12-22. The option costs nothing, and click records cannot use up the database. That the API sleeps after 15 idle minutes is a constraint of free hosting, accepted until a paid host or a VPS replaces it.
 
 ```mermaid
 flowchart LR
   V[Visitor] -->|"/shortcode"| WEB["Next.js on Vercel<br/>form + redirect route"]
-  WEB -->|"1. lookup"| R[("Redis on Upstash")]
-  WEB -.->|"2. on miss or Redis down"| API["ASP.NET Core API on Render"]
-  WEB -.->|"3. click, after the response"| API
-  API --> PG[("PostgreSQL on Aiven")]
-  API -->|"cache fill"| R
+  WEB -->|"1. lookup"| API["ASP.NET Core API on Render"]
+  WEB -.->|"2. click, after the response"| API
+  API -->|"first"| R[("Redis on Upstash")]
+  API -->|"on a miss"| PG[("PostgreSQL on Aiven")]
   K[API client with a key] --> API
 ```
 
 - Short links live on the web app's domain. Aniki will buy a domain (decided 2026-12-22). Until it is live, links are `https://<project>.vercel.app/<shortcode>`.
-- The redirect route talks to Redis over the standard Redis protocol, not Upstash's REST API. The same code then runs against the local Redis container under Aspire.
+- The API talks to Redis over the standard Redis protocol, not Upstash's REST API. The same code then runs against the local Redis container under Aspire.
 - The API is published as a container image from the API project. Connection strings and keys are Render and Vercel secrets.
 - The API's PostgreSQL connection pool is capped below Aiven's 20 connections.
 - Neon is the fallback. Both are standard PostgreSQL, so moving means copying the data and changing a connection string.
@@ -74,20 +74,20 @@ flowchart LR
 
 ## Consequences
 
-- Good: zero cost; cached redirects stay fast while the API sleeps.
+- Good: zero cost.
 - Good: the database has no hour or query allowance, so click records cannot stop the service, and a backup is included.
-- Bad: if the database looks unused, Aiven powers it off after a notice, and Aniki must power it on by hand. Until then link creation, statistics and uncached redirects fail. Aiven doesn't publish how long "unused" is.
+- Bad: if the database looks unused, Aiven powers it off after a notice, and Aniki must power it on by hand. Until then link creation, statistics and redirects of links that are not in Redis fail. Aiven doesn't publish how long "unused" is.
 - Bad: one backup whose retention isn't stated. The project needs its own export kept outside Aiven; no story covers that yet.
 - Bad: 1 GB of storage, no SLA, and Aiven may move the service to another cloud or region, which the [[URL Shortener - Data Protection Impact Assessment|DPIA]] has to follow.
-- Bad: Upstash's 500K commands a month caps traffic. Each cached redirect uses at least one command, so version 1 handles a few hundred thousand redirects a month at most (estimate).
-- Bad: the first form submission after 15 idle minutes waits about a minute while Render wakes the API. The form must show a waiting state ([[URL-109]]).
+- Bad: Upstash's 500K commands a month caps traffic. Each redirect the web app does not remember uses at least one command, so version 1 handles a few hundred thousand redirects a month at most (estimate).
+- Bad: the first form submission or redirect after 15 idle minutes waits about a minute while Render wakes the API. The form shows a waiting state ([[URL-109]]); a redirect that waits too long shows a "try again" page ([[URL-106]]).
 - Bad: four free-tier accounts whose terms can change.
 - Bad: no `aspire deploy` in version 1; `aspire publish` still runs in CI to keep the VPS path working (NFR-009).
 
 ## Confirmation
 
 - [[URL-110]] and [[URL-114]] are Done, and the first month's usage stays within every free tier.
-- A cached redirect, timed while the API is asleep, takes no longer than one while it is awake.
+- A short link opened while the API is asleep redirects, or shows the "try again" page and then redirects ([[URL-114]] scenario 2).
 - No power-off notice arrives from Aiven during the first month. If one does, record what triggered it and revisit the database host.
 - Revisit when money allows a VPS ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy|ADR-003]]) or before [[QR Platform]] depends on the service ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]).
 

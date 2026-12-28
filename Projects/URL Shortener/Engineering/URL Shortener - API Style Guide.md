@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.6
+version: 0.7
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 tags: [url-shortener, standard]
 ---
 # URL Shortener - API Style Guide
@@ -21,7 +21,7 @@ The API has three kinds of callers. All of them use the same endpoints and the s
 
 | Caller | Key | Uses the API to |
 | --- | --- | --- |
-| The web app | The web app key, a server-side secret that never reaches a browser | Create links from the form, look up a short code that is not in Redis, send click records, store abuse reports |
+| The web app | The web app key, a server-side secret that never reaches a browser | Create links from the form, look up a short code that a visitor opens, send click records, store abuse reports |
 | Key holders, such as [[QR Platform]] later | One key each, issued by Aniki | Create links, read details and statistics, change destinations and disable links. Only for the links created with their key |
 | Aniki | The admin key | Disable any link, list abuse reports, issue and revoke keys |
 
@@ -39,11 +39,11 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | JSON | camelCase, enums as strings, ISO 8601 UTC. Field names use the [[URL Shortener - Glossary\|Glossary]]'s terms: `shortCode`, `destinationUrl` | Template |
 | Errors | RFC 9457 problem details with a stable `code` (§2) | Template; [[URL-105]], [[URL-111]] |
 | Idempotency | `Idempotency-Key` header on `POST /v1/links`, optional (Aniki, 2026-12-25). A repeat with the same key and the same destination returns the same link, with the same `201`, and creates nothing. The key is kept as long as the link, and it counts per API key: two API keys may use the same value. The same key with another destination gets `422` (`idempotency.key_reused`). A key is 1 to 255 visible ASCII characters with no space. Without the header, every request creates a link | FR-008, [[URL-105]] |
-| Rate limits | Per key; `429` with `Retry-After`. 60 calls a minute for a key holder's key and for the admin key, 600 for the web app's key (Aniki, 2026-12-25). The values are settings. The count is kept in the memory of the API instance | NFR-012, [[URL-111]] |
+| Rate limits | Per key; `429` with `Retry-After`. 60 calls a minute for a key holder's key and for the admin key, 600 for the web app's key (Aniki, 2026-12-25). The web app's lookups of redirects are counted apart, 6,000 a minute (*proposed*). These counts are kept in the memory of the API instance. **Per visitor of the web form:** 20 links an hour (Aniki, 2026-12-26), counted in Redis; the answer is `429` with a code of its own. All the values are settings | NFR-008, NFR-012, [[URL-111]], [[URL-113]] |
 | Pagination | Cursor based (`limit`, `cursor` → `items`, `nextCursor`). Version 1 has one paged list: `GET /v1/reports`. `GET /v1/api-keys` returns every key in `items` with no cursor, because there are only a handful | Template; [[URL-111]] |
 | Updates | `PATCH` with JSON Merge Patch (*proposed*, as in [[QR Platform - API Style Guide\|QR Platform's guide]]) | [[URL-112]] |
 | Concurrency | `ETag` / `If-Match`. *Proposed for version 1:* not required, and the last change wins, because only one key can change a link | Template |
-| Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006. Logs never hold an API key or the query string of a destination URL | NFR-007; [[Engineering Standards]] §3.1 |
+| Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006, and `X-Visitor-Hash` on `POST /v1/links` holds a salted hash. A value that does not look like one, such as an address, is refused. Logs never hold an API key or the query string of a destination URL | NFR-007, NFR-008; [[Engineering Standards]] §3.1 |
 | Destinations | The API never fetches a destination URL | Threat T14 |
 | Documentation | The built-in OpenAPI document (§3) | — |
 
@@ -66,13 +66,14 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 
 ### 1.3 The redirect: the lookup and Redis
 
-Built in [[URL-106]]. The web app serves the redirect. The API gives it a lookup and keeps the active links in Redis, which the web app reads by itself. Both repositories depend on this contract, so a change to it is made in both.
+Built in [[URL-106]]. The web app serves the redirect and asks the API where a link goes. Only the lookup is a contract between the two repositories: what the API keeps in Redis is its own business ([[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]).
 
 - **The lookup:** `GET /v1/redirects/{shortCode}` answers `200` with `shortCode` and `destinationUrl`. A code that never existed, one that is not 7 letters or digits, and a link that is not active all get the same `404` (`resource.not_found`).
+- **Where the answer comes from:** Redis first, then PostgreSQL. Anything in Redis but an `http` or `https` address is ignored and replaced.
 - **In Redis:** the key is `link:` followed by the short code. The value is the destination as plain text, the same URL the lookup returns. An entry has no expiry (Aniki, 2026-12-26).
-- **Written** when a link is created, and again each time the lookup finds a link. Unknown codes and links that are not active are never written.
+- **Written** when a link is created, and again when the lookup had to read it from PostgreSQL. Unknown codes and links that are not active are never written.
 - **A story that changes where a link goes, or stops it, must update its entry:** nothing else ever removes it ([[URL-108]], [[URL-112]]).
-- **When Redis is down,** links are still created and still found: a failed write is logged with the short code and the Redis client's own error, never with the destination.
+- **When Redis is down,** links are still created and still found: a failed read or write is logged with the short code and the Redis client's own error, never with the destination.
 
 ## 2. Error catalog
 
@@ -91,7 +92,7 @@ Every error is `application/problem+json` (RFC 9457):
 ```
 
 - Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published.
-- A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the header, under `idempotencyKey`: `idempotencyKey.invalid` and `idempotencyKey.too_long`.
+- A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the headers: under `idempotencyKey`, `idempotencyKey.invalid` and `idempotencyKey.too_long`; under `visitorHash`, `visitorHash.invalid`.
 - A body that cannot be read (cut JSON, a value of the wrong type, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. The framework answers `405` and `415` by itself, as problem details with no `code` for now.
 - The `type` URL format is *proposed*. `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
 - A failure nobody expected, such as a database that is down, gets `500` with `service.unexpected_error`. The answer says nothing about the cause, in development too: the exception is in the log.
@@ -108,6 +109,7 @@ Every error is `application/problem+json` (RFC 9457):
 | `safety.destination_is_shortener` | 422 | The destination is on another URL shortener. Nothing is stored | NFR-010; [[URL-116]] scenario 3. Status *proposed* |
 | `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4. Status *proposed* |
 | `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again | NFR-012; [[URL-111]] scenario 4 |
+| `rate_limit.visitor_exceeded` | 429 | This visitor of the web form created too many links in an hour. Nothing is stored. `Retry-After` says when to try again. Only the web app's key can get it | NFR-008; [[URL-113]] scenario 1 |
 | `service.unavailable` | 503 | The API cannot check keys yet: it has just started, or it cannot read them from its database. `Retry-After` says when to try again | *Proposed*; built in [[URL-111]] |
 | `service.unexpected_error` | 500 | The request failed for a reason that is not in the request. Nothing is said about the cause | *Proposed*; built on 2026-12-26, in the review of [[URL-106]] |
 
@@ -124,12 +126,12 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 
 | Endpoint | Caller | Does | Story |
 | --- | --- | --- | --- |
-| `POST /v1/links` | Web app key, key holders | Creates a link from `destinationUrl`, after the destination rules and the Safe Browsing check. Returns `201` with the link and a `Location` header. The creating key becomes its owner. Built in [[URL-105]] without the Safe Browsing check, which comes with [[URL-116]] | [[URL-105]], [[URL-116]] |
+| `POST /v1/links` | Web app key, key holders | Creates a link from `destinationUrl`, after the destination rules and the Safe Browsing check. Returns `201` with the link and a `Location` header. The creating key becomes its owner. The web app also sends `X-Visitor-Hash`, 32 to 128 letters, digits, `-` or `_`, for the limit per visitor; from another key the header is not read. Built in [[URL-105]] without the Safe Browsing check, which comes with [[URL-116]] | [[URL-105]], [[URL-116]] |
 | `GET /v1/links/{shortCode}` | The owner's key | Returns the link's details | [[URL-107]] |
 | `PATCH /v1/links/{shortCode}` | The owner's key | Changes `destinationUrl`. The next redirect uses the new destination (open question 4) | [[URL-112]] |
 | `POST /v1/links/{shortCode}/disable` | The owner's key; the admin key for any link | Disables the link and clears its entry in Redis | [[URL-108]] |
 | `GET /v1/links/{shortCode}/statistics` | The owner's key | Returns total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain. Bots are left out by default | [[URL-107]] |
-| `GET /v1/redirects/{shortCode}` | Web app key only | The lookup when Redis cannot answer: returns the destination of an active link and puts it in Redis. Unknown and disabled codes get `404`. Built in [[URL-106]]; §1.3 has the details | [[URL-106]] |
+| `GET /v1/redirects/{shortCode}` | Web app key only | The lookup of the redirect: returns the destination of an active link, from Redis or else from PostgreSQL. Unknown and disabled codes get `404`. Built in [[URL-106]]; §1.3 has the details | [[URL-106]] |
 | `POST /v1/clicks` | Web app key only (threat T17) | Stores one click record with exactly the fields of ADR-006 | [[URL-107]] |
 | `POST /v1/reports` | Web app key, after the Turnstile check on the server | Stores an abuse report: the short link and a reason. No reporter identity | [[URL-115]] |
 | `GET /v1/reports` | Admin key | Lists open reports: link, destination, reason and time | [[URL-115]] |
@@ -164,3 +166,4 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.4 | 2026-12-25 | From [[URL-105]]: Aniki's answers to open questions 2 and 3 (idempotency, links addressed by short code); the link's fields and the short code format (§1.1); the reason codes as built and `idempotency.key_reused` (§2); `links_create` (§3); what `POST /v1/links` does today (§4). Open question 8 added: the four states of the model |
 | 0.5 | 2026-12-26 | From [[URL-106]]: the lookup as built and the Redis contract with the web app (§1.3), `resource.not_found` on the lookup (§2), `redirects_get` (§3), the lookup's row (§4) |
 | 0.6 | 2026-12-26 | From the review of the code: `service.unexpected_error` for a `500`, which had an empty body and no `code` (§2); two cases the destination rules missed (§2); what the log holds when a Redis write fails (§1.3) |
+| 0.7 | 2026-12-28 | From [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]: the web app reads Redis no more, so only the lookup is a contract (§1.3); the limit per visitor moves to the API with `X-Visitor-Hash` and `rate_limit.visitor_exceeded` (§1, §2, §4); a rate limit of their own for lookups (§1) |
