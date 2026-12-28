@@ -2,7 +2,7 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: 0.7
+version: 0.8
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -38,7 +38,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 
 | Data | Subject | Purpose | Lawful basis | Retention | Stored where | Access |
 | --- | --- | --- | --- | --- | --- | --- |
-| Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). Whether a disabled link's destination is erased is an open question | Aiven; Upstash (copy of active links) | Aniki; the key holder for their own links |
+| Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). The destination of a disabled link is kept (Aniki, 2026-12-28) | Aiven; Upstash (copy of active links) | Aniki; the key holder for their own links |
 | Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | Not decided (open question 1) | Aiven | Aniki; the key holder for their own links |
 | Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Upstash until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Vercel (processing); Render (hash, in transit); Upstash (hash) | Nobody (automated) |
 | Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Aiven | Aniki |
@@ -63,7 +63,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 | --- | --- | --- | --- | --- |
 | A visitor is identified from click records | Low | Low | Coarse fields only, no IP address, user agent, city or visitor identifier (NFR-007); checked by review | Low |
 | Personal data inside destination URLs is exposed | Medium | Medium | No public listing of links; only the owning key holder reads details; destinations are never logged | Low |
-| Phishing or malware links harm visitors | Medium | High | Rate limit on the form (NFR-008); Aniki can disable any link ([[URL-108]]); abuse contact on the site; [[URL Shortener - Threat Model\|threat model]] to fill before launch | Medium until the threat model is done |
+| Phishing or malware links harm visitors | Medium | High | Rate limit on the form (NFR-008); Aniki can block any link ([[URL-108]], built); abuse contact on the site; [[URL Shortener - Threat Model\|threat model]] to fill before launch | Medium until the threat model is done |
 | Providers' logs hold IP addresses beyond our control | Certain | Low | Our own code never logs IP addresses; choose regions; read each processor's terms | Low |
 | Database breach | Low | Low | No direct identifiers in click rows; API keys stored as hashes; secrets only in hosts' settings | Low |
 
@@ -72,7 +72,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 | Right | How |
 | --- | --- |
 | Access and portability | Click records hold no identifier, so they cannot be found per person; the privacy notice says so. Key holders get their own data through the API |
-| Erasure | Anyone can ask, through the abuse and privacy contact, for a link to be disabled. Key holders' contact details are deleted when their key is revoked |
+| Erasure | Anyone can ask, through the abuse and privacy contact, for a link to be disabled. That keeps its destination: how it is erased is open question 5. Key holders' contact details are deleted when their key is revoked |
 | Objection | The privacy notice explains the click record and how to object |
 
 ## 7. Conclusion
@@ -91,8 +91,9 @@ Before version 1 goes public:
 | --- | --- | --- | --- |
 | 1 | How long are raw click rows kept before they are deleted or reduced to daily totals? | Aniki | [[URL-107]] |
 | 2 | Which regions for Vercel functions, Render, Aiven and Upstash; do their data processing terms fit? Aiven's pages don't say where a free service runs, so note the cloud and region shown when it is created | Aniki | [[URL-110]] |
-| 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? | Aniki | [[URL-108]] |
+| 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? **Answered 2026-12-28:** no, it is kept, to show what an abusive link pointed to and so that re-enabling stays possible | Aniki | Done |
 | 4 | Does Cameroon's 2024 law require a declaration for this processing? | Aniki | Before launch |
+| 5 | When a person asks for the erasure of a destination that holds their personal data, how is it erased? Disabling keeps it, and no endpoint erases it | Aniki | Before launch |
 
 ## 8. Review log
 
@@ -105,3 +106,4 @@ Before version 1 goes public:
 | 2026-12-26 | The visitor's IP address: the rate-limit window is one hour, as built in [[URL-113]] |
 | 2026-12-28 | Turnstile is built ([[URL-117]]): what Cloudflare gets, its two roles, and what the privacy notice must say about it |
 | 2026-12-28 | The API counts the links of each visitor, no longer the web app ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]): the salted hash of the address passes through Render. The address itself still never leaves Vercel |
+| 2026-12-28 | [[URL-108]]: a disabled link keeps its destination (§3, §6). Open question 3 answered, 5 added |

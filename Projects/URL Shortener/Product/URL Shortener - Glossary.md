@@ -2,10 +2,10 @@
 type: glossary
 project: "[[URL Shortener]]"
 status: draft
-version: 0.2
+version: 0.3
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-28
 tags: [url-shortener, glossary]
 ---
 # URL Shortener - Glossary
@@ -24,6 +24,7 @@ tags: [url-shortener, glossary]
 | Redirect | The HTTP response that sends a visitor from a short link to its destination URL |
 | Click | One opening of a short link that ended in a redirect |
 | Active link / disabled link | An active link redirects; a disabled link returns the not-found page and keeps its short code |
+| Blocked link | A link disabled with the admin key, for abuse. Its owner cannot undo it |
 | API client | Any program that creates or reads links through the API |
 | Visitor | A person who opens a short link or uses the web page |
 | API key | A secret Aniki issues to a person or app; every API call needs one. Stored only as a hash; a key sees only the links created with it |
