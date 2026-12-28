@@ -22,3 +22,4 @@ Architecture decision records in the options-considered format. An accepted ADR 
 | [[URL-ADR-009 - Redirect short links with 302 Found\|ADR-009]] | Redirect short links with 302 Found | accepted |
 | [[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]] | Start the web app and the backend separately | accepted |
 | [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]] | The web app reaches Redis only through the API | accepted |
+| [[URL-ADR-012 - Organise the web app by feature with next-intl and Zustand\|ADR-012]] | Organise the web app by feature with next-intl and Zustand | accepted |

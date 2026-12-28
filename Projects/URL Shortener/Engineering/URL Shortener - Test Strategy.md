@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.25"
+version: "0.27"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-28
@@ -48,6 +48,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-28, after [[URL-118]] (in review; pushed, and Aniki reads the CI result):** in the API repository 289 unit tests and 75 integration tests. The new ones cover the choice of the language, errors from every part of the API in French, refused fields explained in words, and that both files hold a text for every error code and nothing else. Breaking the rules on purpose, 15 times, made tests fail each time. The web repository's tests are unchanged.
 
+**State on 2026-12-28, after [[URL-119]] (in review; pushed, and Aniki reads the CI result):** 328 tests in the web repository, 258 before. The new ones cover the language a visitor gets and the cookie, the form in French, that both languages hold the same texts, the language on every call to the API, and the state of the form apart from React. Breaking the rules on purpose, 19 times, made tests fail 18 times; the last one now has a test. The API repository's tests are unchanged.
+
 ## 1. What we optimize for
 
 Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
@@ -65,7 +67,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- | --- |
 | Unit | xUnit 2.9.3 with its own `Assert`, in `tests/UrlShortener.Api.Tests`. No containers, so they run in seconds | Destination rules (FR-003), short code generation and the retry after a collision (NFR-004), key hashing (FR-007), grouping of statistics (FR-004) |
 | Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
-| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]) |
+| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]), the languages ([[URL-119]]) |
 | End to end | None automated yet. The web app and the backend live and start apart ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]), so no automated test crosses the web app and the API. The whole path is proven by hand, with both running (Aniki, 2026-12-26). A manual test of the form on a phone and a desktop (FR-001). No browser tool for now (Aniki, 2026-12-25) | Shorten a URL on the form, open the short link, land on the destination |
 | Load | None in version 1: no requirement sets a throughput or speed target. One check by hand: a short link opened while the API sleeps redirects, or shows the "try again" page and then redirects (NFR-005, [[URL-114]] scenario 2) | — |
 | Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
@@ -143,3 +145,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.23 | 2026-12-28 | [[URL-116]] is pushed: CI runs its tests for the first time |
 | 0.24 | 2026-12-28 | State after [[URL-108]] |
 | 0.25 | 2026-12-28 | State after [[URL-118]] |
+| 0.26 | 2026-12-28 | State after [[URL-119]] |
+| 0.27 | 2026-12-28 | [[URL-119]] is pushed: CI runs its tests for the first time |

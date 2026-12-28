@@ -2,7 +2,7 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: 0.8
+version: 0.9
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -43,6 +43,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 | Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Upstash until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Vercel (processing); Render (hash, in transit); Upstash (hash) | Nobody (automated) |
 | Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Aiven | Aniki |
 | API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | Aiven | Automated |
+| Language chosen on the website: `en` or `fr`, in the cookie `NEXT_LOCALE` ([[URL-119]]) | Visitors who use the language switch | Keep the site in the language they chose | Not decided (open question 6) | One year, or until the visitor deletes it | The visitor's browser; Vercel reads it with each request | Nobody (automated) |
 | Hosting providers' request logs (may include IP addresses) | All | Operated by the providers | Providers' terms | Vercel Hobby runtime logs are kept 1 hour ([vercel.com/docs/plans/hobby](https://vercel.com/docs/plans/hobby)); others not checked | Each provider | Providers; Aniki through their dashboards |
 
 ## 4. Recipients and processors
@@ -94,6 +95,7 @@ Before version 1 goes public:
 | 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? **Answered 2026-12-28:** no, it is kept, to show what an abusive link pointed to and so that re-enabling stays possible | Aniki | Done |
 | 4 | Does Cameroon's 2024 law require a declaration for this processing? | Aniki | Before launch |
 | 5 | When a person asks for the erasure of a destination that holds their personal data, how is it erased? Disabling keeps it, and no endpoint erases it | Aniki | Before launch |
+| 6 | The language cookie holds no identifier. Is naming it in the privacy notice enough, as for Turnstile, and is one year right? What the law asks for such a cookie was not checked | Aniki | Before launch |
 
 ## 8. Review log
 
@@ -107,3 +109,4 @@ Before version 1 goes public:
 | 2026-12-28 | Turnstile is built ([[URL-117]]): what Cloudflare gets, its two roles, and what the privacy notice must say about it |
 | 2026-12-28 | The API counts the links of each visitor, no longer the web app ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]): the salted hash of the address passes through Render. The address itself still never leaves Vercel |
 | 2026-12-28 | [[URL-108]]: a disabled link keeps its destination (§3, §6). Open question 3 answered, 5 added |
+| 2026-12-28 | [[URL-119]]: a cookie keeps the language a visitor chose (§3). Open question 6 added |
