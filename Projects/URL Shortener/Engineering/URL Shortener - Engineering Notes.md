@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.23"
+version: "0.24"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-28
@@ -72,6 +72,7 @@ Versions are what the repository holds on 2026-12-22.
 | Aspire 17 shapes | Follow the Aspire 17 templates, not older tutorials. The differences found so far are in [[URL-101]]'s notes | The AppHost project format and the way projects are added changed |
 | Build rules | The build enforces nullable reference types, warnings as errors, the analyzers, file-scoped namespaces and explicit access modifiers (`Directory.Build.props`, `.editorconfig`). No tool checks the rest of [[Engineering Standards]] §3.1, so review checks it: `#region` order, `sealed`, `Result<T>`, `CancellationToken`, named constants | A rule nothing checks is forgotten first |
 | Expected failures | `Result<T>` and `ResultError` are in `Common` since [[URL-105]]. A rule that can refuse (a destination, an idempotency key, creating a link) returns a result, and the endpoint turns a failure into problem details. Exceptions stay for what should never happen | [[Engineering Standards]] §3.1 |
+| Texts of the errors | No text for a person is in the API's code. They are in `Resources`, one file per language (`ProblemTexts.en.resx`, `ProblemTexts.fr.resx`), named after the error codes. A new code needs its texts in both files, or a unit test fails. The API needs .NET's culture data, so its container image must have it | Aniki's decision of 2026-12-28: errors in English and French, translations in files in a folder ([[URL-118]]) |
 | The calling key | The identity of the calling key (its id and kind) and the names of the authorization policies are in `Common`, because every feature needs them | A feature never uses another feature's folder ([[URL-105]]) |
 | Settings | Each feature binds its settings to a typed options class that is checked when the API starts. `Links__PublicBaseUrl` is required: the public address short links start with, which is the web app's address. `appsettings.Development.json` sets it to `http://localhost:3000`; everywhere else it must be supplied, or the API does not start (open question 10). `SafeBrowsing__ApiKey` is required in the same way outside development ([[URL-116]]) | [[Engineering Standards]] §3.1; FR-003 needs the address for the short URL and for the own-domain rule ([[URL-105]]) |
 | Secrets | No connection string, password or key in code or in committed configuration. Locally the API's come from the AppHost and the web app's from `.env.local`, which git ignores; in production from each host's secret settings | NFR-006; [[URL-102]] scenario 1 |
@@ -166,3 +167,4 @@ Versions are what the repository holds on 2026-12-22.
 | 0.21 | 2026-12-28 | From [[URL-116]] (§3): the safety of a destination, the Google key on a developer's machine, the new required setting. Open question 10 covers that key too |
 | 0.22 | 2026-12-28 | After Aniki's review: [[URL-116]] is committed and pushed in both repositories (§4) |
 | 0.23 | 2026-12-28 | From [[URL-108]] (§3): the mark of a disabled link, the 30 seconds accepted, the one call that fails when Redis is down |
+| 0.24 | 2026-12-28 | From [[URL-118]] (§3): the texts of the errors in files, one per language, and the culture data they need |

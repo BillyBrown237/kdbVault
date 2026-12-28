@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.9
+version: "0.10"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -38,6 +38,7 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | Resources | Plural kebab-case nouns; nest at most one level | Template |
 | JSON | camelCase, enums as strings, ISO 8601 UTC. Field names use the [[URL Shortener - Glossary\|Glossary]]'s terms: `shortCode`, `destinationUrl` | Template |
 | Errors | RFC 9457 problem details with a stable `code` (§2) | Template; [[URL-105]], [[URL-111]] |
+| Languages | `title` and `detail` of an error are in English or French, chosen with `Accept-Language` only; any other language, or none, gives English (Aniki, 2026-12-28). The answer has `Content-Language` and `Vary: Accept-Language`. Codes, field names, dates and numbers are the same in every language | FR-011, [[URL-118]] |
 | Idempotency | `Idempotency-Key` header on `POST /v1/links`, optional (Aniki, 2026-12-25). A repeat with the same key and the same destination returns the same link, with the same `201`, and creates nothing. The key is kept as long as the link, and it counts per API key: two API keys may use the same value. The same key with another destination gets `422` (`idempotency.key_reused`). A key is 1 to 255 visible ASCII characters with no space. Without the header, every request creates a link | FR-008, [[URL-105]] |
 | Rate limits | Per key; `429` with `Retry-After`. 60 calls a minute for a key holder's key and for the admin key, 600 for the web app's key (Aniki, 2026-12-25). The web app's lookups of redirects are counted apart, 6,000 a minute (*proposed*). These counts are kept in the memory of the API instance. **Per visitor of the web form:** 20 links an hour (Aniki, 2026-12-26), counted in Redis; the answer is `429` with a code of its own. All the values are settings | NFR-008, NFR-012, [[URL-111]], [[URL-113]] |
 | Pagination | Cursor based (`limit`, `cursor` → `items`, `nextCursor`). Version 1 has one paged list: `GET /v1/reports`. `GET /v1/api-keys` returns every key in `items` with no cursor, because there are only a handful | Template; [[URL-111]] |
@@ -45,7 +46,7 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | Concurrency | `ETag` / `If-Match`. *Proposed for version 1:* not required, and the last change wins, because only one key can change a link | Template |
 | Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006, and `X-Visitor-Hash` on `POST /v1/links` holds a salted hash. A value that does not look like one, such as an address, is refused. Logs never hold an API key or the query string of a destination URL | NFR-007, NFR-008; [[Engineering Standards]] §3.1 |
 | Destinations | The API never fetches a destination URL | Threat T14 |
-| Documentation | The built-in OpenAPI document (§3) | — |
+| Documentation | The built-in OpenAPI document (§3). The documentation people read will be on the website, not served by the API (Aniki, 2026-12-28) | FR-012, [[URL-120]], [[URL-121]] |
 
 ### 1.1 Links as a resource
 
@@ -83,19 +84,20 @@ Every error is `application/problem+json` (RFC 9457):
 ```json
 {
   "type": "https://<domain>/problems/validation.failed",
-  "title": "The destination URL is not valid",
+  "title": "The request is not valid",
   "status": 400,
   "code": "validation.failed",
-  "detail": "The destination must be an absolute http or https URL.",
+  "detail": "Only http and https destinations are accepted.",
   "instance": "/v1/links",
   "errors": { "destinationUrl": ["destination.scheme_not_allowed"] }
 }
 ```
 
-- Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published.
+- Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published. The two texts are for people: a client may show them as they are ([[URL-118]]).
+- When fields are refused, `detail` gives the reason of each in words, one sentence per field, and `errors` gives the same reasons as codes ([[URL-118]]).
 - A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the headers: under `idempotencyKey`, `idempotencyKey.invalid` and `idempotencyKey.too_long`; under `visitorHash`, `visitorHash.invalid`.
-- A body that cannot be read (cut JSON, a value of the wrong type, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. The framework answers `405` and `415` by itself, as problem details with no `code` for now.
-- The `type` URL format is *proposed*. `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
+- A body that cannot be read (cut JSON, a value of the wrong type, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. The framework answers `405` and `415` by itself, as problem details with no `code` for now; their texts are explained in both languages like the others ([[URL-120]] decides their codes).
+- The `type` URL format is *proposed*; the page behind it will be on the website ([[URL-120]]). `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
 - A failure nobody expected, such as a database that is down, gets `500` with `service.unexpected_error`. The answer says nothing about the cause, in development too: the exception is in the log.
 - Code names are the same as in [[QR Platform - API Style Guide|QR Platform's guide]] where the meaning is the same, because QR Platform will be a client of this API (ADR-007).
 
@@ -120,6 +122,7 @@ Every endpoint has an `operationId`, examples and its error codes; breaking chan
 
 - The API project already references `Microsoft.AspNetCore.OpenApi` 11.0.1. It serves the document at `/openapi/v1.json`, in Development only (`Program.cs`, read 2026-12-22).
 - `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `links_disable`, `redirects_get`.
+- The website will show a reference made from this description, for the public endpoints only ([[URL-121]]).
 - The breaking-change check is not automated yet: CI exists since [[URL-104]] but has no such step.
 
 ## 4. Endpoints
@@ -171,3 +174,4 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.7 | 2026-12-28 | From [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]: the web app reads Redis no more, so only the lookup is a contract (§1.3); the limit per visitor moves to the API with `X-Visitor-Hash` and `rate_limit.visitor_exceeded` (§1, §2, §4); a rate limit of their own for lookups (§1) |
 | 0.8 | 2026-12-28 | From [[URL-116]]: the three refusals of the safety check as built (§2, §4). Open questions 6 and 7 answered |
 | 0.9 | 2026-12-28 | From [[URL-108]]: the disable action as built (§1.1, §4), what Redis holds for a disabled link (§1.3), `link.disable_incomplete` (§2). Open question 8 answered |
+| 0.10 | 2026-12-28 | From [[URL-118]]: the languages of errors (§1), refused fields explained in words and the example as built (§2). Aniki's decision: the documentation is on the website (§1 to §3; [[URL-120]], [[URL-121]]) |

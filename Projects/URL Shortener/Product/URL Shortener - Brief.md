@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: "0.11"
+version: "0.12"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -30,6 +30,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 **In scope (version 1 = milestones M1 and M2)**
 - M1 Learn Aspire locally: the Aspire solution runs the API, PostgreSQL and Redis; the Next.js web app runs on its own ([[URL-ADR-010 - Start the web app and the backend separately|ADR-010]]). Link creation from the form and the API, redirects, click records, API keys and statistics, integration tests ([[URL-E01]], [[URL-E02]]).
 - M2 First deployment on free hosting: web app on Vercel, API on Render, PostgreSQL on Aiven, Redis on Upstash ([[URL-E03]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]]).
+- A website in English and French, with the documentation of the API ([[URL-E04]]). Its stories are Should: the launch does not wait for them.
 - A public API for key holders, following the [[URL Shortener - API Style Guide|API style guide]].
 
 **Out of scope for version 1**
@@ -52,6 +53,9 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | FR-008  | An API client with a key creates links through the API, with an idempotency key so a retried request never creates a second link                                                                                                                   | Must     | Integration test                                                            |
 | FR-009  | An API client with a key changes the destination of its own links; redirects use the new one within 30 seconds                                                                                                                                      | Should   | Integration test                                                            |
 | FR-010  | Anyone can report a short link as abusive from the site; Aniki lists reports and disables links ([[URL Shortener - Threat Model\|threat model]], T1)                                                                                               | Should   | Integration test                                                            |
+| FR-011 | The API explains its errors in English or in French, following the `Accept-Language` header, and in English for any other language. Each refused field is explained in words. The `code` never changes with the language | Should | Integration test; a unit test that both languages hold every text |
+| FR-012 | The website documents the API for key holders: a reference of the public endpoints, and a page for each error, to which the error itself points | Should | Tests in the web repository; a check that each error has its page |
+| FR-013 | The website is in English and in French: the form and its messages, the pages a visitor of a short link can get, and the documentation of the API | Should | Component tests; reading both languages on a phone and a desktop |
 | NFR-001 | On a fresh clone of the API repository, one command (`aspire run`) starts the API, PostgreSQL, Redis and the Aspire dashboard; the only prerequisites are the .NET 11 SDK, the Aspire CLI and a container runtime. On a fresh clone of the web app's repository, one command (`npm run dev`) starts the web app; it needs only Node.js, its packages, and the address of an API with a key | Must     | Fresh-clone test of each repository on Aniki's PC                                              |
 | NFR-002 | Every .NET project uses the shared service defaults (OpenTelemetry logs, traces and metrics, health checks, service discovery, resilience), and the web app exports OpenTelemetry too. Locally, one redirect appears as one trace in the dashboard | Must     | Manual check in the dashboard                                               |
 | NFR-003 | Integration tests start the whole AppHost and run in CI on every push                                                                                                                                                                              | Should   | CI run                                                                      |
@@ -120,3 +124,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.9 | 2026-12-28 | Aniki's decision: the web app and the backend start separately ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]). NFR-001, the goal and the scope of M1 changed; open question 13 answered, 14 added |
 | 0.10 | 2026-12-28 | Aniki's decision: the web app reaches Redis only through the API ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]). NFR-005 changed: it no longer promises that a sleeping API never delays a cached redirect |
 | 0.11 | 2026-12-28 | Aniki's decision ([[URL-108]]): a disabled or changed link takes effect within 30 seconds. FR-005 and FR-009 changed |
+| 0.12 | 2026-12-28 | Aniki's decisions: errors explained in English and French, the website in both languages, and the API's documentation on the website. FR-011 to FR-013 and [[URL-E04]] added, all Should (priority proposed by Claude) |

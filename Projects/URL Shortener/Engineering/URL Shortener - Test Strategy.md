@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.24"
+version: "0.25"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-28
@@ -45,6 +45,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 **State on 2026-12-28, after [[URL-116]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 256 unit tests and 56 integration tests. The new ones cover how an address is spelled before it is hashed, with the examples of Google's documentation, what each answer of Google means, how long it is kept, an outage, the list of shorteners, and that nothing is stored after a refusal. The web repository has 258 tests; the 10 new ones cover the reasons on the form. Breaking the rules on purpose, 17 times in the API and 5 times in the web app, made tests fail each time.
 
 **State on 2026-12-28, after [[URL-108]] (in review; pushed, and Aniki reads the CI result):** in the API repository 266 unit tests and 66 integration tests. The new ones cover who may stop which link, a lookup that ends after the link was disabled, a short code that stays taken, a repeated creation, and Redis stopped during the call. Breaking the rules on purpose, 13 times, made tests fail each time. The web repository's tests are unchanged.
+
+**State on 2026-12-28, after [[URL-118]] (in review; pushed, and Aniki reads the CI result):** in the API repository 289 unit tests and 75 integration tests. The new ones cover the choice of the language, errors from every part of the API in French, refused fields explained in words, and that both files hold a text for every error code and nothing else. Breaking the rules on purpose, 15 times, made tests fail each time. The web repository's tests are unchanged.
 
 ## 1. What we optimize for
 
@@ -140,3 +142,4 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.22 | 2026-12-28 | State after [[URL-116]]: the tests of the safety check (§3) and the stand-in for Google (§5). Open question 4 answered |
 | 0.23 | 2026-12-28 | [[URL-116]] is pushed: CI runs its tests for the first time |
 | 0.24 | 2026-12-28 | State after [[URL-108]] |
+| 0.25 | 2026-12-28 | State after [[URL-118]] |

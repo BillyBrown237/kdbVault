@@ -23,7 +23,7 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 **Code:** `~/RiderProjects/UrlShortner` (git, working branch `develop`; remote `BillyBrown237/UrlShortener-api` on GitHub, private). The web app has its own repository, `~/WebstormProjects/UrlShortener-web` (remote `BillyBrown237/UrlShortener-web`): it holds the Next.js shell since 2026-12-25, with the same branches as the API repository (working branch `develop`), the form of [[URL-109]] and the redirect of [[URL-106]] since 2026-12-26 and the limit per visitor of [[URL-113]] since 2026-12-28 and the Turnstile check of [[URL-117]] (last commit `b820445`, pushed). Neither repository needs the other's code: each starts with its own command ([[URL-ADR-010 - Start the web app and the backend separately|ADR-010]]). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands.
 
-**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it; [[URL-105]] in review since 2026-12-25: pushed, waiting for the CI result; [[URL-109]] in review since 2026-12-26: pushed in both repositories, waiting for the CI results and the test on a phone; [[URL-106]] in review since 2026-12-26: pushed in both repositories with fixes to the earlier stories, waiting for the CI results; [[URL-113]] in review since 2026-12-26: pushed on 2026-12-28 with the separation of the web app and the backend, waiting for the CI results; [[URL-117]] in review since 2026-12-28: built and proven with Cloudflare's test keys, pushed, waiting for the CI result; since 2026-12-28 the web app talks to the API only and Redis is the API's own, a change to [[URL-106]] and [[URL-113]] that is pushed in both repositories and waits for the CI results, [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]; [[URL-116]] in review since 2026-12-28: built and proven with a stand-in for Google, pushed in both repositories, waiting for the CI results and a try with a real Google key; [[URL-108]] in review since 2026-12-28: built in the API repository, pushed, waiting for the CI result) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
+**Target:** version 1 public by 2027-01-01, on free hosting · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it; [[URL-105]] in review since 2026-12-25: pushed, waiting for the CI result; [[URL-109]] in review since 2026-12-26: pushed in both repositories, waiting for the CI results and the test on a phone; [[URL-106]] in review since 2026-12-26: pushed in both repositories with fixes to the earlier stories, waiting for the CI results; [[URL-113]] in review since 2026-12-26: pushed on 2026-12-28 with the separation of the web app and the backend, waiting for the CI results; [[URL-117]] in review since 2026-12-28: built and proven with Cloudflare's test keys, pushed, waiting for the CI result; since 2026-12-28 the web app talks to the API only and Redis is the API's own, a change to [[URL-106]] and [[URL-113]] that is pushed in both repositories and waits for the CI results, [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]; [[URL-116]] in review since 2026-12-28: built and proven with a stand-in for Google, pushed in both repositories, waiting for the CI results and a try with a real Google key; [[URL-108]] in review since 2026-12-28: built in the API repository, pushed, waiting for the CI result; [[URL-118]] in review since 2026-12-28: the API's errors in English and French, built in the API repository, pushed, waiting for the CI result) · **Next decisions:** accept or change ADR-002, ADR-006, ADR-007 and ADR-008; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
 
 ## How to read this project
 
@@ -45,7 +45,7 @@ Locally, the Aspire AppHost runs the API, PostgreSQL and Redis (the last two as 
 | Milestone | Outcome | Epics |
 | --- | --- | --- |
 | M1 Learn Aspire locally | `aspire run` starts the API, PostgreSQL and Redis, and the web app starts on its own; links are created from the form and the API, redirected, counted, changed and disabled; tests run against the AppHost | [[URL-E01\|E01 Aspire foundation]] · [[URL-E02\|E02 Short links]] |
-| M2 First deployment | Version 1 public on Vercel, Render, Aiven and Upstash at zero cost | [[URL-E03\|E03 First deployment]] |
+| M2 First deployment | Version 1 public on Vercel, Render, Aiven and Upstash at zero cost | [[URL-E03\|E03 First deployment]] · [[URL-E04\|E04 API documentation and French]] (the launch does not wait for it) |
 | Later | A domain, which Aniki will buy (decided 2026-12-22); a VPS if money allows ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]]); QR Platform uses the API ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]]); raise the tier if it becomes a real product | — |
 
 ## Document index
@@ -53,7 +53,7 @@ Locally, the Aspire AppHost runs the API, PostgreSQL and Redis (the last two as 
 | Area | Document | Status |
 | --- | --- | --- |
 | Strategy | [[URL Shortener - Free Database Hosting Research\|Free Database Hosting Research]] (19 hosts checked; Aiven chosen instead of Neon) | Draft v0.2 |
-| Product | [[URL Shortener - Brief\|Brief]] (FR-001 to FR-010, NFR-001 to NFR-012; FR-006 retired) | Draft v0.11 |
+| Product | [[URL Shortener - Brief\|Brief]] (FR-001 to FR-013, NFR-001 to NFR-012; FR-006 retired) | Draft v0.12 |
 | Product | [[URL Shortener - Glossary\|Glossary]] | Draft |
 | Decisions | [[URL Shortener - Decision Log\|Decision log]] (11 ADRs) | 5 accepted, 4 proposed, 1 rejected, 1 superseded |
 | | [[URL-ADR-001 - Orchestrate the solution with Aspire\|ADR-001]] Aspire · [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] Next.js on Vercel · [[URL-ADR-009 - Redirect short links with 302 Found\|ADR-009]] redirect with `302` · [[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]] web app and backend apart · [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]] Redis only through the API | Accepted |
@@ -65,10 +65,10 @@ Locally, the Aspire AppHost runs the API, PostgreSQL and Redis (the last two as 
 | Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.8 |
 | Operations | [[URL Shortener - Incident Response\|Incident Response]] | Draft (template) |
 | Operations | [[URL Shortener - Postmortem Template\|Postmortem Template]] | Draft (template) |
-| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repositories; 13 open questions, 5 of them answered) | Draft v0.23 |
-| Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] (conventions, error catalog, endpoints; proposals marked; 8 open questions, 7 of them answered) | Draft v0.9 |
-| Engineering | [[URL Shortener - Test Strategy\|Test Strategy]] (4 critical properties, levels, gates; 5 open questions, 4 of them answered) | Draft v0.24 |
-| Delivery | [[URL Shortener - Backlog\|Backlog]] (3 epics, 17 stories, 59 points; Must 43) | Draft |
+| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repositories; 13 open questions, 5 of them answered) | Draft v0.24 |
+| Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] (conventions, error catalog, endpoints; proposals marked; 8 open questions, 7 of them answered) | Draft v0.10 |
+| Engineering | [[URL Shortener - Test Strategy\|Test Strategy]] (4 critical properties, levels, gates; 5 open questions, 4 of them answered) | Draft v0.25 |
+| Delivery | [[URL Shortener - Backlog\|Backlog]] (4 epics, 21 stories, 75 points; Must 43) | Draft |
 | Launch | [[URL Shortener - Production Readiness Review\|Production Readiness Review]] | Draft (template) |
 
 ## Stack
@@ -100,8 +100,10 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 - [ ] Read the CI results of [[URL-113]] and of the separation in both repositories
 - [x] Review [[URL-117]], then commit it in the web repository ✅ 2026-12-28
 - [x] Review [[URL-116]], then commit it in both repositories ✅ 2026-12-28
-- [ ] Read the CI results of [[URL-117]], [[URL-116]], [[URL-108]] and of the change of [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]] in both repositories
+- [ ] Read the CI results of [[URL-117]], [[URL-116]], [[URL-108]], [[URL-118]] and of the change of [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]] in both repositories
 - [ ] Create a Google API key for Safe Browsing, keep it in the API's user secrets and try one of Google's test pages ([[URL-116]])
 - [x] Before [[URL-108]] and [[URL-112]]: say whether "at once" and "the next redirect" allow the 30 seconds of memory: they do ✅ 2026-12-28
 - [x] Review [[URL-108]], then commit it in the API repository ✅ 2026-12-28
+- [x] Read the French texts of [[URL-118]], then commit it in the API repository ✅ 2026-12-28
+- [ ] Before [[URL-119]]: decide how the website's language is chosen, and who reads the French texts
 - [ ] Run the validator after changes: `python3 "Standards/Project Documentation Standard/scripts/validate_project.py" --project "URL Shortener"`
