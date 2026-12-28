@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: "0.12"
+version: "0.13"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -47,7 +47,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | FR-001  | A visitor shortens a URL with the web form, with no account or key; the page shows the short link with a copy button                                                                                                                               | Must     | Integration test; manual test on mobile and desktop                         |
 | FR-002  | Opening a short link `https://<domain>/<shortcode>` redirects to its destination URL; an unknown or disabled short code returns a not-found page                                                                                                   | Must     | Integration test                                                            |
 | FR-003  | Reject a destination URL that is not an absolute `http` or `https` URL, or that points back to the shortener's own domain                                                                                                                          | Must     | Unit tests                                                                  |
-| FR-004  | An API client with a key reads, for links created with that key: details (destination, creation time, state) and statistics (total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain)      | Should   | Integration test                                                            |
+| FR-004  | An API client with a key reads, for links created with that key: details (destination, creation time, state) and statistics of the last 12 months (total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain)      | Should   | Integration test                                                            |
 | FR-005  | Disable a link so it stops redirecting within 30 seconds; its short code stays taken. Aniki can disable any link; a key holder can disable its own                                                                                                                   | Should   | Integration test                                                            |
 | FR-007  | Every API call needs an API key. In version 1 Aniki issues keys by hand; keys are shown once and stored only as hashes                                                                                                                             | Must     | Integration test; database review                                           |
 | FR-008  | An API client with a key creates links through the API, with an idempotency key so a retried request never creates a second link                                                                                                                   | Must     | Integration test                                                            |
@@ -97,7 +97,7 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 1 | Target date? **Answered 2026-12-21:** 2027-01-01. **Confirmed 2026-12-22:** a review pointed out that 43 Must points in 10 days is tight; Aniki kept the date ("I will do it") and no story was cut. Still open: how many hours a day or week until then? | Aniki | Now |
 | 2 | Which .NET version? **Answered 2026-12-21:** .NET 11 | Aniki | Done |
 | 3 | Public or private? **Answered 2026-12-21:** public, on free hosting platforms; no server | Aniki | Done |
-| 4 | Who may create links? **Answered 2026-12-21:** anyone, through the form; statistics and other API features need an API key. Still open: should form-created links ever get statistics (for example via a private link shown once)? Version 1 says no | Aniki | [[URL-107]] |
+| 4 | Who may create links? **Answered 2026-12-21:** anyone, through the form; statistics and other API features need an API key. Should form-created links ever get statistics (for example via a private link shown once)? **Answered 2026-12-28:** no, and their clicks are not stored | Aniki | Done |
 | 5 | What does a click record hold? **Answered 2026-12-21:** Aniki asked for what such platforms usually store; researched and proposed in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Aniki | Accept ADR-006 |
 | 6 | Short code format? **Answered 2026-12-21:** `domainname.com/shortcode`. Still open: characters and length. Proposal: 7 random characters from `a–z A–Z 0–9`, which gives 62⁷ ≈ 3.5 trillion codes. **Answered 2026-12-25:** 7 random characters from `a–z A–Z 0–9`, as proposed; a code is case-sensitive ([[URL-105]]) | Aniki | Done |
 | 7 | Hosting and domain? **Answered 2026-12-21:** free hosting; a VPS and a domain later if money allows. Until then, short links use the web host's free domain (`<project>.vercel.app/<shortcode>`). **Updated 2026-12-22:** Aniki will buy a domain. Still open: the name, the registrar, the price, and whether it is live before the public launch | Aniki | [[URL-114]] |
@@ -125,3 +125,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.10 | 2026-12-28 | Aniki's decision: the web app reaches Redis only through the API ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]). NFR-005 changed: it no longer promises that a sleeping API never delays a cached redirect |
 | 0.11 | 2026-12-28 | Aniki's decision ([[URL-108]]): a disabled or changed link takes effect within 30 seconds. FR-005 and FR-009 changed |
 | 0.12 | 2026-12-28 | Aniki's decisions: errors explained in English and French, the website in both languages, and the API's documentation on the website. FR-011 to FR-013 and [[URL-E04]] added, all Should (priority proposed by Claude) |
+| 0.13 | 2026-12-28 | Aniki's decisions ([[URL-107]]): statistics cover the last 12 months (FR-004), and links of the form have none. Open question 4 answered |

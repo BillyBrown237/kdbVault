@@ -1,17 +1,17 @@
 ---
 type: standard
 status: approved
-version: 1.0
+version: 1.1
 owner: Aniki
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-28
 tags: [standard, engineering]
 ---
 # Engineering Standards
 
 | | |
 | --- | --- |
-| **Status** | Approved · version 1.0 |
+| **Status** | Approved · version 1.1 |
 | **Owner** | Aniki |
 | **Applies to** | Every project's code, reviews and delivery. A project's *Engineering Notes* lists only its additions or exceptions |
 | **Companion** | [[Project Documentation Standard]] |
@@ -76,7 +76,7 @@ A user-facing statement · Given/When/Then acceptance criteria · linked require
 
 ## 6. Dependencies
 
-Allowed licences: MIT, Apache-2.0, BSD, ISC, MPL-2.0. Anything else needs an ADR. Before adding a package: maintained in the last 12 months, reasonable size, no simpler built-in alternative. Lockfiles committed; automated updates weekly; critical vulnerabilities patched within 72 hours.
+Allowed licences: MIT, Apache-2.0, BSD, ISC, MPL-2.0, Unlicense. Anything else needs an ADR. Before adding a package: maintained in the last 12 months, reasonable size, no simpler built-in alternative. Lockfiles committed; automated updates weekly; critical vulnerabilities patched within 72 hours.
 
 ## 7. Review checklist
 
@@ -87,3 +87,4 @@ Correctness · tests prove the acceptance criteria · errors and edge cases · n
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | Generalized from the QR Platform engineering standards |
+| 1.1 | 2026-12-28 | The Unlicense added to the allowed licences (§6), for the package `isbot` of [[URL Shortener]] (Aniki's decision) |

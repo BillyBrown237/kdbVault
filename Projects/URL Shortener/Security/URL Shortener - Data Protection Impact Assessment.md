@@ -2,7 +2,7 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: 0.9
+version: "0.10"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -21,7 +21,7 @@ tags: [url-shortener, dpia]
 
 ## 1. Processing overview
 
-A public URL shortener. Anyone can create a short link with the web form, with no account. Anyone can follow a short link. Each followed link creates a click record of coarse fields only ([[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]]). People and apps that Aniki gives an API key to, such as [[QR Platform]], create links and read statistics for their own links.
+A public URL shortener. Anyone can create a short link with the web form, with no account. Anyone can follow a short link. Following a link that was created with an API key creates a click record of coarse fields only ([[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]]). Following a link of the form creates none (Aniki, 2026-12-28). People and apps that Aniki gives an API key to, such as [[QR Platform]], create links and read statistics for their own links.
 
 The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Aiven, and Redis on Upstash ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]]).
 
@@ -39,7 +39,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 | Data | Subject | Purpose | Lawful basis | Retention | Stored where | Access |
 | --- | --- | --- | --- | --- | --- | --- |
 | Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). The destination of a disabled link is kept (Aniki, 2026-12-28) | Aiven; Upstash (copy of active links) | Aniki; the key holder for their own links |
-| Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | Not decided (open question 1) | Aiven | Aniki; the key holder for their own links |
+| Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | 12 months, then deleted by the API, once a day and each time it starts (Aniki, 2026-12-28; [[URL-107]]). Aiven's backup may hold a deleted row longer: how long it is kept is not stated ([[URL Shortener - Threat Model\|threat model]], open question 3) | Aiven | Aniki; the key holder for their own links |
 | Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Upstash until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Vercel (processing); Render (hash, in transit); Upstash (hash) | Nobody (automated) |
 | Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Aiven | Aniki |
 | API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | Aiven | Automated |
@@ -81,8 +81,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 Residual risk is low for privacy if [[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]] holds. It is medium for abuse until the threat model is written.
 
 Before version 1 goes public:
-- a privacy notice and an abuse contact on the web page; the notice explains Turnstile and links to Cloudflare's privacy addendum
-- a retention period for click rows
+- a privacy notice and an abuse contact on the web page; the notice explains the click record and its 12 months, and Turnstile and links to Cloudflare's privacy addendum
 - each processor's region and terms checked
 - a legal review of the obligations under Cameroon's 2024 law (for example, whether a declaration to the authority is needed)
 
@@ -90,7 +89,7 @@ Before version 1 goes public:
 
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
-| 1 | How long are raw click rows kept before they are deleted or reduced to daily totals? | Aniki | [[URL-107]] |
+| 1 | How long are raw click rows kept before they are deleted or reduced to daily totals? **Answered 2026-12-28:** 12 months, then deleted, with no totals kept | Aniki | Done |
 | 2 | Which regions for Vercel functions, Render, Aiven and Upstash; do their data processing terms fit? Aiven's pages don't say where a free service runs, so note the cloud and region shown when it is created | Aniki | [[URL-110]] |
 | 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? **Answered 2026-12-28:** no, it is kept, to show what an abusive link pointed to and so that re-enabling stays possible | Aniki | Done |
 | 4 | Does Cameroon's 2024 law require a declaration for this processing? | Aniki | Before launch |
@@ -110,3 +109,4 @@ Before version 1 goes public:
 | 2026-12-28 | The API counts the links of each visitor, no longer the web app ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]): the salted hash of the address passes through Render. The address itself still never leaves Vercel |
 | 2026-12-28 | [[URL-108]]: a disabled link keeps its destination (§3, §6). Open question 3 answered, 5 added |
 | 2026-12-28 | [[URL-119]]: a cookie keeps the language a visitor chose (§3). Open question 6 added |
+| 2026-12-28 | [[URL-107]]: clicks are recorded, for links created with an API key only, and deleted after 12 months (§1, §3, §7). Open question 1 answered |

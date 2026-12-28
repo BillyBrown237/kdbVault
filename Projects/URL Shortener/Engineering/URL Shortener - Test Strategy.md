@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.27"
+version: "0.29"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-28
@@ -49,6 +49,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 **State on 2026-12-28, after [[URL-118]] (in review; pushed, and Aniki reads the CI result):** in the API repository 289 unit tests and 75 integration tests. The new ones cover the choice of the language, errors from every part of the API in French, refused fields explained in words, and that both files hold a text for every error code and nothing else. Breaking the rules on purpose, 15 times, made tests fail each time. The web repository's tests are unchanged.
 
 **State on 2026-12-28, after [[URL-119]] (in review; pushed, and Aniki reads the CI result):** 328 tests in the web repository, 258 before. The new ones cover the language a visitor gets and the cookie, the form in French, that both languages hold the same texts, the language on every call to the API, and the state of the form apart from React. Breaking the rules on purpose, 19 times, made tests fail 18 times; the last one now has a test. The API repository's tests are unchanged.
+
+**State on 2026-12-28, after [[URL-107]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 350 unit tests and 93 integration tests. The new ones cover what a click may hold, how clicks add up, days in UTC, bots, another key's link, links of the form, the clicks' own limit, the deletion after 12 months, and that neither the rows nor the log hold who clicked. The web repository has 383 tests; the 55 new ones cover what is derived from a visitor's request, what is left behind, and that a click is sent once, after the redirect. Breaking the rules on purpose, 19 times in the API and 17 times in the web app, made tests fail each time.
 
 ## 1. What we optimize for
 
@@ -147,3 +149,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.25 | 2026-12-28 | State after [[URL-118]] |
 | 0.26 | 2026-12-28 | State after [[URL-119]] |
 | 0.27 | 2026-12-28 | [[URL-119]] is pushed: CI runs its tests for the first time |
+| 0.28 | 2026-12-28 | State after [[URL-107]] |
+| 0.29 | 2026-12-28 | [[URL-107]] is pushed: CI runs its tests for the first time |

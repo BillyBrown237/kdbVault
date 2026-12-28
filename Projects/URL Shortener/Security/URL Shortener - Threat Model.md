@@ -2,7 +2,7 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: "0.13"
+version: "0.14"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -99,7 +99,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T5 | API | **D**enial of service: direct floods to the public Render address, bypassing Vercel | M | M | Unauthenticated requests rejected cheaply. Per-key rate limits in the API ([[URL-111]]). Render's free tier sleeps rather than bills | M |
 | T6 | Web app key | **E**levation: a leaked web app key creates links without the form's Turnstile and rate limit | L | H | Key only in Vercel's secret settings, never sent to browsers ([[URL-109]]). Per-key rate limit ([[URL-111]]). Destination checks still run in the API (NFR-010). Rotation documented (NFR-012) | L |
 | T7 | Admin key | **E**levation: the admin key blocks any link. It cannot repoint one. Since [[URL-111]] it also issues and revokes keys through the API | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012). A lost admin key is revoked from the command line, which needs the database credentials and not the key | L |
-| T8 | API | **E**levation (IDOR): a key holder reads, changes or disables another holder's links | M | M | Every query filtered by the calling key; other holders' links answer `404` ([[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]). Built for disabling, where the web app's key gets `403`: if it leaks, it cannot stop the links of the form | L |
+| T8 | API | **E**levation (IDOR): a key holder reads, changes or disables another holder's links | M | M | Every query filtered by the calling key; other holders' links answer `404` ([[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]). Built for reading a link and its statistics and for disabling, where the web app's key gets `403`: if it leaks, it cannot open or stop the links of the form | L |
 | T9 | Links, Redis | **T**ampering: leaked database or Upstash credentials let an attacker repoint links (A1) | L | H | Credentials only in Render's secret settings: the web app has none since [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]. The API sends a visitor only to an `http` or `https` address, whatever Redis holds. Secret scanning on the repository (NFR-006). Rotate on any suspicion | L |
 | T10 | Hosting accounts | **E**levation: takeover of GitHub, Vercel, Render, Aiven, Upstash, Cloudflare or Google Cloud (A3) | L | H | Two-factor authentication on every account; branch protection on the deployed branch; unique passwords from a password manager (NFR-012) | L |
 | T11 | Supply chain | **T**ampering: a compromised npm or NuGet package, or CI action | M | H | Lockfiles committed, weekly dependency updates, critical vulnerabilities fixed within 72 hours ([[Engineering Standards]] §6). CI actions pinned to commit SHAs | M |
@@ -107,8 +107,8 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T13 | Destination input | Open redirect and script URLs: `javascript:`, `data:`, or loops through the shortener itself | M | M | Only absolute `http` and `https` destinations; the shortener's own domain refused, also when written with a final dot (FR-003, [[URL-105]]) | L |
 | T14 | API | SSRF: the server fetching attacker-chosen URLs | L | H | Version 1 never fetches destination URLs: no previews, titles or screenshots. Any future feature that fetches gets its own review | L |
 | T15 | Web app | Cross-site scripting through error messages or echoed URLs | L | M | React escapes output; strict Content-Security-Policy and security headers on the web app ([[URL-109]]). Built in [[URL-109]]: the four headers are sent, and the page shows a destination as text, never as a link. The policy allows this origin and, since [[URL-117]], Cloudflare's script and frame, but still allows inline scripts (open question 6) | L |
-| T16 | Click records | **I**nformation disclosure: re-identifying visitors | L | M | Coarse fields only, no IP address or user agent stored, logged or traced (NFR-007, [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]) | L |
-| T17 | Clicks | **T**ampering: inflated click counts by bots | M | L | Bot flag; bots left out of statistics by default ([[URL-107]]); the click endpoint only accepts the web app's key | L |
+| T16 | Click records | **I**nformation disclosure: re-identifying visitors | L | M | Coarse fields only, no IP address or user agent stored, logged or traced (NFR-007, [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]). Built in [[URL-107]]: the API refuses any other field, and a value that looks like an address or a full user agent. Clicks are deleted after 12 months | L |
+| T17 | Clicks | **T**ampering: inflated click counts by bots | M | L | Bot flag, from the package `isbot`; bots left out of statistics by default ([[URL-107]], built); the click endpoint only accepts the web app's key. Not stopped: a program that sends a browser's user agent, or a person who opens a link many times | L |
 | T18 | Form-created links | **R**epudiation: nobody can tell who created an abusive anonymous link | H | M | Accepted (see §6): no IP addresses are kept, by design. Each link records how it was created (form or key) and when | M |
 | T19 | Operator | Accidental deletion or exposure | M | M | No deletion of links (disable only, NFR-004). Aiven's backup checked before launch (open question 3) | M |
 
@@ -176,3 +176,4 @@ Facts behind these choices (read 2026-12-21):
 | 2026-12-28 | [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]: the web app reaches Redis only through the API. One arrow less in the diagram, T3 and T9 updated, open questions 4 and 7 answered | Draft; ratings were not reassessed |
 | 2026-12-28 | [[URL-116]]: the check of destinations is built (T1, T2), with what it does not stop. Open question 1 answered | Draft; ratings were not reassessed |
 | 2026-12-28 | [[URL-108]]: links can be stopped (T1, T7, T8) | Draft; ratings were not reassessed |
+| 2026-12-28 | [[URL-107]]: clicks are recorded and read (T8, T16, T17), with what the bot flag does not stop | Draft; ratings were not reassessed |

@@ -16,7 +16,7 @@ Architecture decision records in the options-considered format. An accepted ADR 
 | [[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]] | Deploy version 1 to Docker Compose with aspire deploy | rejected |
 | [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] | Host version 1 for free on Vercel, Render, Neon and Upstash | superseded |
 | [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] | Next.js web app on Vercel | accepted |
-| [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Click records store coarse, non-identifying fields only | proposed |
+| [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] | Click records store coarse, non-identifying fields only | accepted |
 | [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]] | QR Platform uses the URL Shortener API and keeps a link mapping table | proposed |
 | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] | Host version 1 for free on Vercel, Render, Aiven and Upstash | proposed |
 | [[URL-ADR-009 - Redirect short links with 302 Found\|ADR-009]] | Redirect short links with 302 Found | accepted |

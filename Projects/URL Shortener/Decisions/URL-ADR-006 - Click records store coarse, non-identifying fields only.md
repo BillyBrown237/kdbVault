@@ -2,14 +2,14 @@
 type: adr
 project: "[[URL Shortener]]"
 adr: "006"
-status: proposed
+status: accepted
 date: 2026-12-21
 deciders: [Aniki]
 tags: [url-shortener, adr, privacy]
 ---
 # ADR-006 · Click records store coarse, non-identifying fields only
 
-**Status:** proposed · **Date:** 2026-12-21 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
+**Status:** accepted on 2026-12-28 · **Date:** 2026-12-21 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
 
 ## Context and problem
 
@@ -18,7 +18,7 @@ Key holders get click statistics (FR-004). On 2026-12-21 Aniki asked what a clic
 - **Dub**, a commercial URL shortener, documents these click fields: timestamp, country, city, region, continent, device, browser, operating system, referrer and referrer URL, a QR flag, IP address, user agent and a bot flag ([dub.co, link.clicked webhook](https://dub.co/docs/webhooks/events/link-clicked); [dub.co, events API](https://dub.co/docs/api-reference/events/list)).
 - **Shlink**, an open-source URL shortener, records for each visit the date, referrer, user agent, and country, region and city resolved from the IP address. Third-party descriptions say it anonymizes IP addresses by default ([linuxhandbook.com, Shlink review](https://linuxhandbook.com/blog/shlink-review/)); Shlink's own documentation page could not be read.
 - **Vercel** adds the visitor's country, region and city as request headers (`x-vercel-ip-country` and others), so no GeoIP database is needed ([vercel.com, request headers](https://vercel.com/docs/headers/request-headers)).
-- **Next.js** has a built-in `userAgent()` helper that turns the user agent into browser, device, operating system and a bot flag, with no extra dependency.
+- **Next.js** has a built-in `userAgent()` helper that turns the user agent into browser, device, operating system and a bot flag, with no extra dependency. Tried on 2026-12-28 in Next.js 16.5.3, its bot flag recognised 4 of 12 programs: it missed Telegram's preview, curl, a monitor and several crawlers. The package [`isbot`](https://github.com/omrilotan/isbot) 5.2.10 recognised all 12, and took none of 12 browsers for a program. It has no dependencies, and its licence is the Unlicense.
 
 ## Decision drivers
 
@@ -37,27 +37,34 @@ Key holders get click statistics (FR-004). On 2026-12-21 Aniki asked what a clic
 
 ## Decision
 
-Proposed: **coarse record**. The redirect route derives every field on Vercel. Only the derived fields are sent to the API, after the response, so the raw IP address and user agent never leave the request.
+**Coarse record,** accepted by Aniki on 2026-12-28. The redirect derives every field in the web app, on Vercel. Only the derived fields are sent to the API, after the response, so the raw IP address and user agent never leave the request.
 
 | Field | Example | Derived from |
 | --- | --- | --- |
-| `link_id` | `42` | the short code |
+| `link_id` | the link's id | the short code |
 | `clicked_at` | `2026-12-21T10:15:07Z` | server time, UTC, to the second |
-| `country` | `CM` | `x-vercel-ip-country` header |
+| `country` | `CM`, `unknown` | `x-vercel-ip-country` header |
 | `device_type` | `mobile`, `desktop`, `tablet`, `unknown` | user agent, through `userAgent()` |
-| `browser` | `Chrome` | user agent (name only, no version) |
-| `os` | `Android` | user agent (name only, no version) |
-| `referrer_domain` | `facebook.com` or `(direct)` | `Referer` header, domain only |
-| `is_bot` | `false` | user agent, through `userAgent()` |
+| `browser` | `Chrome`, `unknown` | user agent, through `userAgent()` (name only, no version) |
+| `os` | `Android`, `unknown` | user agent, through `userAgent()` (name only, no version) |
+| `referrer_domain` | `facebook.com`, `(direct)`, `unknown` | `Referer` header, domain only |
+| `is_bot` | `false` | user agent, through the package `isbot` |
 
-**Never stored, logged or traced:** IP address, full user agent, full referrer URL, city, region, coordinates, cookies or any visitor identifier. Bot clicks are stored but left out of statistics by default. Scans of QR codes are not flagged per click: links created by [[QR Platform]] are tagged when they are created ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]).
+**Never stored, logged or traced:** IP address, full user agent, full referrer URL, city, region, coordinates, cookies or any visitor identifier. Bot clicks are stored but left out of statistics by default.
+
+**Not stored at all:** clicks on links created with the public form, because nobody can read their statistics (Aniki, 2026-12-28).
+
+**Kept for 12 months,** then deleted by the API, once a day and each time it starts (Aniki, 2026-12-28).
+
+Scans of QR codes are not flagged per click: links created by [[QR Platform]] are tagged when they are created ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]).
 
 ## Consequences
 
 - Good: the usual statistics with low privacy risk; small rows; no GeoIP licence.
 - Bad: no unique-visitor counts. Adding them later needs a visitor identifier and a DPIA update.
 - Bad: the country comes from a Vercel header. On a VPS ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy|ADR-003]]) a GeoIP database is needed, and its licence must be checked.
-- Open: how long raw click rows are kept is not decided ([[URL Shortener - Data Protection Impact Assessment|DPIA]]).
+- Bad: a link's total covers the last 12 months, not its whole life.
+- Bad: a program that sends the user agent of a browser counts as a person.
 
 ## Confirmation
 

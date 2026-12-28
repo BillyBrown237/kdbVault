@@ -2,7 +2,7 @@
 type: glossary
 project: "[[URL Shortener]]"
 status: draft
-version: 0.3
+version: 0.4
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -29,7 +29,9 @@ tags: [url-shortener, glossary]
 | Visitor | A person who opens a short link or uses the web page |
 | API key | A secret Aniki issues to a person or app; every API call needs one. Stored only as a hash; a key sees only the links created with it |
 | Idempotency key | A value an API client sends with a create request so that a retry returns the same link instead of creating a second one |
-| Click record | The stored row for one click: only the fields listed in ADR-006 |
+| Click record | The stored row for one click: only the fields listed in ADR-006. Kept 12 months, and only for links created with an API key |
+| Statistics | What the click records of one link add up to. Only the key that created the link reads them |
+| Bot | A program that opens a link, recognised by its user agent. Its clicks are stored, and left out of the statistics unless asked for |
 | Free tier | A hosting provider's no-cost plan, with usage limits and, for some, sleep after idle time |
 | Aspire | Microsoft's open-source (MIT) toolkit for describing, running, observing and deploying a multi-service application from code ([aspire.dev](https://aspire.dev/)) |
 | AppHost | The Aspire project that declares every resource of the solution and how they reference each other; `aspire run` starts it |
