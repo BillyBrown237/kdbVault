@@ -2,7 +2,7 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: 0.8
+version: 0.9
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-26
@@ -93,7 +93,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 
 | # | Element | Threat (STRIDE) | L | I | Mitigations | Residual |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Form, API | Abuse: phishing or malware links created through the free form | H | H | Destination checked against Google Safe Browsing before a link is created; listed destinations refused (NFR-010, [[URL-116]]). Turnstile challenge on the form (NFR-011, [[URL-117]]). Rate limit per visitor (NFR-008, [[URL-113]]). Report link and abuse contact (FR-010, [[URL-115]]). Aniki disables links ([[URL-108]]) | M |
+| T1 | Form, API | Abuse: phishing or malware links created through the free form | H | H | Destination checked against Google Safe Browsing before a link is created; listed destinations refused (NFR-010, [[URL-116]]). Turnstile challenge on the form (NFR-011, [[URL-117]]). Rate limit per visitor, 20 links an hour (NFR-008, [[URL-113]]); it is off while Redis is down, and someone with many addresses gets around it. Report link and abuse contact (FR-010, [[URL-115]]). Aniki disables links ([[URL-108]]) | M |
 | T2 | Short domain | Abuse leading to blocklisting of the domain (A2) | M | H | T1's mitigations. Weekly manual check of the domain's Safe Browsing status (Google Transparency Report) until it is automated. Destinations on other URL shorteners refused, so a chain can't hide the real destination (NFR-010) | M |
 | T3 | Redirect route, Redis, Vercel | **D**enial of service: floods of random codes or form posts exhaust free quotas (A6) or get the Vercel team paused | M | H | Vercel's automatic DDoS mitigation (all plans) and one firewall rate-limit rule on the redirect and form paths. An in-memory cache in the web app for hot and unknown codes cuts Redis commands. Built in [[URL-106]]: 30 seconds, 5,000 codes at most. It helps when the same code is asked for again; a flood of different codes still costs one Redis read and one API call each, so the firewall rule is what stops that. Those calls also use up the web app key's 600 calls a minute, which the form shares (open question 7). Upstash and Vercel usage alerts checked weekly ([[URL-114]]) | M |
 | T4 | API | **S**poofing: calls without a valid key, or key guessing | M | H | Every call needs a key (FR-007). Keys are long random secrets, stored hashed, shown once. Unknown keys get `401` before any database work ([[URL-111]]) | L |
@@ -155,8 +155,8 @@ Facts behind these choices (read 2026-12-21):
 | 1 | Is version 1 non-commercial, so Safe Browsing's terms allow it? Any commercial use (ads, paid plans, use by a paid QR Platform) means switching to Web Risk; whether Web Risk needs a billing account was not checked | Aniki | [[URL-116]] |
 | 2 | Does Turnstile set cookies that need a consent notice where visitors live? | Aniki | [[URL-117]] |
 | 3 | Aiven's free plan includes a "Single backup only for disaster recovery". How long is it kept, and can Aniki restore it himself? Aiven's pages don't say (read 2026-12-22) | Aniki | [[URL-110]] |
-| 4 | Can Upstash give the web app a credential with fewer rights (read links, write only rate-limit counters)? | Aniki | [[URL-114]] |
-| 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API. **Answered 2026-12-25, for the API:** 60 a minute for a key holder's key and the admin key, 600 for the web app's key. The form's limit is still open | Aniki | [[URL-113]] |
+| 4 | Can Upstash give the web app a credential with fewer rights (read links, write only rate-limit counters)? Since [[URL-113]] the names are known: links are under `link:`, counters under `limit:` | Aniki | [[URL-114]] |
+| 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API. **Answered 2026-12-25, for the API:** 60 a minute for a key holder's key and the admin key, 600 for the web app's key. **Answered 2026-12-26, for the form:** 20 links an hour per visitor. While Redis is down the form works without this limit | Aniki | Done |
 | 6 | T15 asks for a strict Content-Security-Policy. The one sent since [[URL-109]] allows inline scripts and styles (`'unsafe-inline'`): Next.js writes inline scripts into the pages it prerenders, and without that the page never becomes interactive (tried on 2026-12-26, also with Next.js's experimental subresource integrity). The stricter way is a nonce per response, which needs every page rendered per request and does not work with Cache Components, on in the web app (Next.js 16.5.3's own guide, *Content Security Policy*, read 2026-12-25). Accept this policy, or turn Cache Components off and use nonces? | Aniki | [[URL-114]] |
 | 7 | The redirect's lookups and the form's link creations share the web app key's 600 calls a minute. A flood of more than 600 different unknown codes a minute would make the form answer "too many links" and links that are not in Redis answer "try again"; links in Redis keep working. Give lookups a limit of their own, or count on the firewall rule? | Aniki | [[URL-114]] |
 
@@ -172,3 +172,4 @@ Facts behind these choices (read 2026-12-21):
 | 2026-12-26 | [[URL-109]]: the web app's security headers are built (T15). Its Content-Security-Policy is weaker than the "strict" one T15 names: inline scripts are allowed. Open question 6 added | Draft; T15's ratings were not reassessed |
 | 2026-12-26 | [[URL-106]]: the redirect is built. T3's in-memory cache exists, and the row says what it does not stop. T12 updated. The API's traces held the caller's address and user agent, against NFR-007: fixed before the first deployment. What Redis or the API answers is checked before a visitor is sent there: `http` and `https` only | Draft; ratings were not reassessed |
 | 2026-12-26 | Review of the code. Fixed before the first deployment: the own-domain rule let the domain with a final dot through (T13); the web app's traces held the visitor's query string; in development, the API's page for an unexpected error repeated the caller's API key. Open question 7 added (T3) | Draft; ratings were not reassessed |
+| 2026-12-26 | [[URL-113]]: the form's limit per visitor is built (T1). Open question 5 answered | Draft; ratings were not reassessed |

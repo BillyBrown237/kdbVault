@@ -17,7 +17,7 @@ tags:
 
 ## Goal
 
-`aspire run` starts the web app, the API, PostgreSQL, Redis and the dashboard on a fresh clone, and integration tests run against the AppHost.
+`aspire run` starts the API, PostgreSQL, Redis and the dashboard on a fresh clone, and integration tests run against the AppHost. The web app starts on its own ([[URL-ADR-010 - Start the web app and the backend separately|ADR-010]]).
 
 ## Requirements covered
 

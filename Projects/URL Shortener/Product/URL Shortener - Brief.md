@@ -2,10 +2,10 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: 0.8
+version: 0.9
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 tags: [url-shortener, brief, aspire, dotnet, nextjs]
 ---
 # URL Shortener - Brief
@@ -21,14 +21,14 @@ tags: [url-shortener, brief, aspire, dotnet, nextjs]
 
 Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a real, small system rather than a tutorial. A URL shortener is small enough to finish and still needs what Aspire orchestrates: an API, a web front end, a database, a cache, telemetry and tests.
 
-**Goal (version 1, target 2027-01-01):** a public URL shortener, built and run locally with Aspire and hosted for free. Anyone can shorten a link with a web form. Anyone who wants statistics needs an API key.
+**Goal (version 1, target 2027-01-01):** a public URL shortener, its backend built and run locally with Aspire, and hosted for free. Anyone can shorten a link with a web form. Anyone who wants statistics needs an API key.
 
 **Later:** [[QR Platform]] uses its API for dynamic codes instead of building its own redirects ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]]). Aniki will buy a domain for the short links (decided 2026-12-22, open question 7). If money allows, the service also moves to a paid server (VPS); [[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy|ADR-003]] is the migration path. Otherwise it stays on free hosting. If it becomes a real product, the tier is raised and the Brief becomes a PRD.
 
 ## 2. Scope
 
 **In scope (version 1 = milestones M1 and M2)**
-- M1 Learn Aspire locally: the Aspire solution runs the Next.js web app, the API, PostgreSQL and Redis. Link creation from the form and the API, redirects, click records, API keys and statistics, integration tests ([[URL-E01]], [[URL-E02]]).
+- M1 Learn Aspire locally: the Aspire solution runs the API, PostgreSQL and Redis; the Next.js web app runs on its own ([[URL-ADR-010 - Start the web app and the backend separately|ADR-010]]). Link creation from the form and the API, redirects, click records, API keys and statistics, integration tests ([[URL-E01]], [[URL-E02]]).
 - M2 First deployment on free hosting: web app on Vercel, API on Render, PostgreSQL on Aiven, Redis on Upstash ([[URL-E03]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]]).
 - A public API for key holders, following the [[URL Shortener - API Style Guide|API style guide]].
 
@@ -52,7 +52,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | FR-008  | An API client with a key creates links through the API, with an idempotency key so a retried request never creates a second link                                                                                                                   | Must     | Integration test                                                            |
 | FR-009  | An API client with a key changes the destination of its own links; the next redirect uses the new destination                                                                                                                                      | Should   | Integration test                                                            |
 | FR-010  | Anyone can report a short link as abusive from the site; Aniki lists reports and disables links ([[URL Shortener - Threat Model\|threat model]], T1)                                                                                               | Should   | Integration test                                                            |
-| NFR-001 | On a fresh clone, one command (`aspire run`) starts the web app, the API, PostgreSQL, Redis and the Aspire dashboard. The only prerequisites are the .NET 11 SDK, Node.js, the Aspire CLI and a container runtime                                  | Must     | Fresh-clone test on Aniki's PC                                              |
+| NFR-001 | On a fresh clone of the API repository, one command (`aspire run`) starts the API, PostgreSQL, Redis and the Aspire dashboard; the only prerequisites are the .NET 11 SDK, the Aspire CLI and a container runtime. On a fresh clone of the web app's repository, one command (`npm run dev`) starts the web app; it needs only Node.js, its packages, and the address of an API with a key | Must     | Fresh-clone test of each repository on Aniki's PC                                              |
 | NFR-002 | Every .NET project uses the shared service defaults (OpenTelemetry logs, traces and metrics, health checks, service discovery, resilience), and the web app exports OpenTelemetry too. Locally, one redirect appears as one trace in the dashboard | Must     | Manual check in the dashboard                                               |
 | NFR-003 | Integration tests start the whole AppHost and run in CI on every push                                                                                                                                                                              | Should   | CI run                                                                      |
 | NFR-004 | A short code is never reused, even after its link is disabled                                                                                                                                                                                      | Must     | Unit test and a unique constraint in the database                           |
@@ -102,7 +102,8 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 10 | Do Vercel's terms allow this use on the free Hobby plan, including any commercial use later? Not checked yet; the Hobby plan page doesn't say | Aniki | [[URL-114]] |
 | 11 | Short links printed on QR codes can never change domain. Will QR Platform wait for a domain it owns before printing codes that use this service? A domain will be bought (question 7) | Aniki | Before QR Platform prints codes |
 | 12 | Which host for PostgreSQL: Neon or Aiven? Aniki asked on 2026-12-22 for a wider look at free database hosts. **Answered 2026-12-22:** Aiven, after the [[URL Shortener - Free Database Hosting Research\|research]] compared 19 hosts. [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] replaces ADR-004 | Aniki | Done |
-| 13 | NFR-001 says one `aspire run` on a fresh clone starts the web app too. On 2026-12-25 Aniki decided that the web app gets its own repository, so a clone of the API's repository no longer holds it. Does NFR-001 change, for example to two repositories cloned side by side, or does the AppHost stop starting the web app? See open question 8 of the [[URL Shortener - Engineering Notes\|Engineering Notes]]. **Answered 2026-12-25:** the AppHost keeps starting the web app, from a folder setting set once per machine ([[URL-109]]). A clone of the API repository alone starts everything except the web app; to start the web app too it needs the second repository, that setting and the web app's API key. Still open: whether the wording of NFR-001 changes to say so | Aniki | Before launch (the fresh-clone test) |
+| 13 | NFR-001 says one `aspire run` on a fresh clone starts the web app too. On 2026-12-25 Aniki decided that the web app gets its own repository, so a clone of the API's repository no longer holds it. Does NFR-001 change, for example to two repositories cloned side by side, or does the AppHost stop starting the web app? See open question 8 of the [[URL Shortener - Engineering Notes\|Engineering Notes]]. **Answered 2026-12-25:** the AppHost keeps starting the web app, from a folder setting set once per machine ([[URL-109]]). A clone of the API repository alone starts everything except the web app; to start the web app too it needs the second repository, that setting and the web app's API key. **Changed 2026-12-28:** Aniki decided that the web app and the backend start separately, each from its own repository ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]). NFR-001 now says so | Aniki | Done |
+| 14 | The web app is no longer an Aspire resource ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]). Two things written here assumed it was: NFR-002 wants one redirect to show as one trace in the local dashboard, and §5 wants Aniki to be able to explain JavaScript resources. The web app still sends its traces when it is given an OpenTelemetry endpoint, but nothing gives it one locally, and sending them to the dashboard of a separate `aspire run` was not tried. Keep both, change them, or drop them? | Aniki | End of M1 |
 
 ## Change log
 
@@ -116,3 +117,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.6 | 2026-12-25 | Open question 13 added: Aniki decided that the web app gets its own repository, which NFR-001 as written does not allow for |
 | 0.7 | 2026-12-25 | Open question 6 answered: a short code is 7 random characters from `a–z A–Z 0–9` |
 | 0.8 | 2026-12-26 | Open question 13 answered in part ([[URL-109]]): the AppHost starts the web app from a folder setting; the wording of NFR-001 is still open |
+| 0.9 | 2026-12-28 | Aniki's decision: the web app and the backend start separately ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]). NFR-001, the goal and the scope of M1 changed; open question 13 answered, 14 added |

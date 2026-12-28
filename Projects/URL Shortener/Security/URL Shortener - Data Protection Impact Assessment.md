@@ -2,10 +2,10 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: 0.4
+version: 0.5
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-26
 tags: [url-shortener, dpia]
 ---
 # URL Shortener - Data Protection Impact Assessment
@@ -40,7 +40,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 | --- | --- | --- | --- | --- | --- | --- |
 | Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). Whether a disabled link's destination is erased is an open question | Aiven; Upstash (copy of active links) | Aniki; the key holder for their own links |
 | Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | Not decided (open question 1) | Aiven | Aniki; the key holder for their own links |
-| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request; a salted hash in Upstash until the rate-limit window ends; never in the database or our logs | Vercel (processing); Upstash (hash) | Nobody (automated) |
+| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request; a salted hash in Upstash until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Vercel (processing); Upstash (hash) | Nobody (automated) |
 | Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Aiven | Aniki |
 | API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | Aiven | Automated |
 | Hosting providers' request logs (may include IP addresses) | All | Operated by the providers | Providers' terms | Vercel Hobby runtime logs are kept 1 hour ([vercel.com/docs/plans/hobby](https://vercel.com/docs/plans/hobby)); others not checked | Each provider | Providers; Aniki through their dashboards |
@@ -102,3 +102,4 @@ Before version 1 goes public:
 | 2026-12-21 | Added Cloudflare Turnstile and Google Safe Browsing as recipients, from the [[URL Shortener - Threat Model\|threat model]] |
 | 2026-12-21 | Filled from [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] and [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]]; open questions added |
 | 2026-12-22 | Database processor changed from Neon to Aiven ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]]); Aiven's terms and data processing addendum read |
+| 2026-12-26 | The visitor's IP address: the rate-limit window is one hour, as built in [[URL-113]] |
