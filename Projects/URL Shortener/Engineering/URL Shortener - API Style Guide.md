@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: 0.7
+version: 0.8
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -105,9 +105,9 @@ Every error is `application/problem+json` (RFC 9457):
 | `auth.forbidden` | 403 | A valid key called an endpoint reserved for another kind of key | *Proposed* |
 | `idempotency.key_reused` | 422 | This API key already used the `Idempotency-Key` to create a link with another destination. Nothing is stored | FR-008; [[URL-105]] (Aniki, 2026-12-25) |
 | `resource.not_found` | 404 | The link doesn't exist, or it was created with another key. The response is the same in both cases. On the lookup: no active link has this short code | [[URL-106]] scenario 3, [[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3 |
-| `safety.destination_blocked` | 422 | Google Safe Browsing lists the destination. Nothing is stored | NFR-010; [[URL-116]] scenario 1. Status *proposed* |
-| `safety.destination_is_shortener` | 422 | The destination is on another URL shortener. Nothing is stored | NFR-010; [[URL-116]] scenario 3. Status *proposed* |
-| `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4. Status *proposed* |
+| `safety.destination_blocked` | 422 | Google Safe Browsing lists the destination, a folder above it or its domain. Nothing is stored. The `detail` says "may be unsafe" and credits Google, as its terms require; a client that shows this refusal to people must do the same | NFR-010; [[URL-116]] scenario 1 (Aniki, 2026-12-28) |
+| `safety.destination_is_shortener` | 422 | The destination is on another URL shortener. Nothing is stored | NFR-010; [[URL-116]] scenario 3 (Aniki, 2026-12-28) |
+| `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4 (Aniki, 2026-12-28) |
 | `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again | NFR-012; [[URL-111]] scenario 4 |
 | `rate_limit.visitor_exceeded` | 429 | This visitor of the web form created too many links in an hour. Nothing is stored. `Retry-After` says when to try again. Only the web app's key can get it | NFR-008; [[URL-113]] scenario 1 |
 | `service.unavailable` | 503 | The API cannot check keys yet: it has just started, or it cannot read them from its database. `Retry-After` says when to try again | *Proposed*; built in [[URL-111]] |
@@ -126,7 +126,7 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 
 | Endpoint | Caller | Does | Story |
 | --- | --- | --- | --- |
-| `POST /v1/links` | Web app key, key holders | Creates a link from `destinationUrl`, after the destination rules and the Safe Browsing check. Returns `201` with the link and a `Location` header. The creating key becomes its owner. The web app also sends `X-Visitor-Hash`, 32 to 128 letters, digits, `-` or `_`, for the limit per visitor; from another key the header is not read. Built in [[URL-105]] without the Safe Browsing check, which comes with [[URL-116]] | [[URL-105]], [[URL-116]] |
+| `POST /v1/links` | Web app key, key holders | Creates a link from `destinationUrl`, after the destination rules and the Safe Browsing check. Returns `201` with the link and a `Location` header. The creating key becomes its owner. The web app also sends `X-Visitor-Hash`, 32 to 128 letters, digits, `-` or `_`, for the limit per visitor; from another key the header is not read. Built in [[URL-105]], the check in [[URL-116]]. A repeated request with the same `Idempotency-Key` is not checked again | [[URL-105]], [[URL-116]] |
 | `GET /v1/links/{shortCode}` | The owner's key | Returns the link's details | [[URL-107]] |
 | `PATCH /v1/links/{shortCode}` | The owner's key | Changes `destinationUrl`. The next redirect uses the new destination (open question 4) | [[URL-112]] |
 | `POST /v1/links/{shortCode}/disable` | The owner's key; the admin key for any link | Disables the link and clears its entry in Redis | [[URL-108]] |
@@ -152,8 +152,8 @@ The health endpoints exist only in Development unless the code enables them else
 | 3 | Is a link addressed by its short code (proposed) or by a separate id? ADR-007's mapping table has a `link_id` column next to `short_code`; with the proposal it is not needed. **Answered 2026-12-25:** by its short code | Aniki | Done |
 | 4 | Is a changed destination (FR-009) checked against Safe Browsing like a new one? NFR-010 only says "before its link is created". Proposal: yes, otherwise a clean destination can be swapped for a listed one | Aniki | [[URL-112]] |
 | 5 | The threat model (T4) says unknown keys are rejected "before any database work", but key hashes are stored in PostgreSQL. How is a key checked without a query on every call: a key format with a checksum, a short cache of valid key hashes, or accept one query? **Answered 2026-12-25:** the API holds the hashes of all active keys in memory and reads them again every minute, so no call costs a query. A key revoked from the command line can keep working for up to a minute | Aniki | Done |
-| 6 | Which statuses do the three Safe Browsing refusals use? Proposed in §2: `422`, `422` and `503` | Aniki | [[URL-116]] |
-| 7 | Which domains count as "other URL shorteners" (NFR-010)? No list is defined, so the rule can't be tested yet | Aniki | [[URL-116]] |
+| 6 | Which statuses do the three Safe Browsing refusals use? Proposed in §2: `422`, `422` and `503`. **Answered 2026-12-28:** as proposed | Aniki | Done |
+| 7 | Which domains count as "other URL shorteners" (NFR-010)? No list is defined, so the rule can't be tested yet. **Answered 2026-12-28:** a public list, minus the short domains that open only their own site, such as `youtu.be`; a setting adds more. The list is `url-shorteners.txt` in the API repository | Aniki | Done |
 | 8 | `state` shows the model's status, which has four values: `active`, `disabled`, `blocked` and `expired`. The requirements describe only active and disabled links. What sets `blocked` and `expired`, and does the API show them as they are? | Aniki | [[URL-108]] |
 
 ## Change log
@@ -167,3 +167,4 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.5 | 2026-12-26 | From [[URL-106]]: the lookup as built and the Redis contract with the web app (§1.3), `resource.not_found` on the lookup (§2), `redirects_get` (§3), the lookup's row (§4) |
 | 0.6 | 2026-12-26 | From the review of the code: `service.unexpected_error` for a `500`, which had an empty body and no `code` (§2); two cases the destination rules missed (§2); what the log holds when a Redis write fails (§1.3) |
 | 0.7 | 2026-12-28 | From [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]: the web app reads Redis no more, so only the lookup is a contract (§1.3); the limit per visitor moves to the API with `X-Visitor-Hash` and `rate_limit.visitor_exceeded` (§1, §2, §4); a rate limit of their own for lookups (§1) |
+| 0.8 | 2026-12-28 | From [[URL-116]]: the three refusals of the safety check as built (§2, §4). Open questions 6 and 7 answered |
