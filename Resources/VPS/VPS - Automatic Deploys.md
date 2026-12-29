@@ -42,16 +42,16 @@ sudo visudo -cf /etc/sudoers.d/deploy
 
 ## 2. Create a key for the app
 
-One key per repository. A leaked key then reaches one app only.
+One key per repository. A leaked key then reaches one app only. The example is the URL Shortener's API, `go-api`, in the folder `urlshortener/api`. Its website, `go`, in `urlshortener/web`, gets a key of its own the same way.
 
 **Mac**. No passphrase this time, because GitHub cannot type one.
 
 ```bash
-ssh-keygen -t ed25519 -N "" -f ~/.ssh/deploy_notes-api -C "github-notes-api"
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/deploy_go-api -C "github-go-api"
 ```
 
 ```bash
-cat ~/.ssh/deploy_notes-api.pub
+cat ~/.ssh/deploy_go-api.pub
 ```
 
 **Server**: open the list of keys.
@@ -63,7 +63,7 @@ sudo nano /home/deploy/.ssh/authorized_keys
 Add **one line**: the text below, a space, then the public key.
 
 ```text
-restrict,command="sudo /usr/local/sbin/deploy-app notes-api \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA… github-notes-api
+restrict,command="sudo /usr/local/sbin/deploy-app urlshortener/api \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA… github-go-api
 ```
 
 ```bash
@@ -75,11 +75,11 @@ sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys && sudo chmod 600 /ho
 **Check**, from the Mac: the first command is refused with *the version must be a full commit SHA*, and the second starts the version again.
 
 ```bash
-ssh -i ~/.ssh/deploy_notes-api -o IdentitiesOnly=yes deploy@SERVER_IP "cat /etc/passwd"
+ssh -i ~/.ssh/deploy_go-api -o IdentitiesOnly=yes deploy@SERVER_IP "cat /etc/passwd"
 ```
 
 ```bash
-ssh -i ~/.ssh/deploy_notes-api -o IdentitiesOnly=yes deploy@SERVER_IP FULL_COMMIT_SHA
+ssh -i ~/.ssh/deploy_go-api -o IdentitiesOnly=yes deploy@SERVER_IP FULL_COMMIT_SHA
 ```
 
 ## 3. Give the key to GitHub
@@ -110,11 +110,14 @@ In the app's repository: **Settings → Secrets and variables → Actions → Ne
 | --- | --- |
 | `VPS_HOST` | The server's IP address |
 | `VPS_KNOWN_HOSTS` | The whole line given by `ssh-keyscan` |
-| `VPS_DEPLOY_KEY` | The whole content of `~/.ssh/deploy_notes-api`, with its first and last lines |
+| `VPS_DEPLOY_KEY` | The whole content of `~/.ssh/deploy_go-api`, with its first and last lines |
 
-Then delete the private key from the Mac: `rm ~/.ssh/deploy_notes-api`. If it is ever needed again, make a new one.
+Then delete the private key from the Mac: `rm ~/.ssh/deploy_go-api`. If it is ever needed again, make a new one.
 
 ## 4. Add the deployment to the workflow
+
+> [!note] The URL Shortener already has this
+> The job `deploy` is in the `ci.yml` of both repositories, with everything this step says ([[URL-110]], [[URL-114]]). Each only needs its three secrets of step 3.
 
 At the end of `.github/workflows/deploy.yml`, under `jobs:`
 
@@ -137,7 +140,7 @@ At the end of `.github/workflows/deploy.yml`, under `jobs:`
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes "deploy@$VPS_HOST" "$GITHUB_SHA"
 ```
 
-If the repository already has a workflow that runs the tests, put the jobs `image` and `deploy` in it, with `needs:` naming the tests and `if: github.ref == 'refs/heads/main'` on both. Otherwise a version can go online while its tests fail.
+If the repository already has a workflow that runs the tests, put the jobs `image` and `deploy` in it, with `needs:` naming the job of the tests and `if: github.ref == 'refs/heads/main'` on both. Otherwise a version can go online while its tests fail. Two settings of `ci.yml` need care: the job `image` needs `packages: write`, and `cancel-in-progress` must not cut a deployment.
 
 ## 5. Prove that it protects you
 

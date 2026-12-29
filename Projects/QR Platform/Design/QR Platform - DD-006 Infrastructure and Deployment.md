@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-006
 status: in-review
-version: 1.1
+version: 1.2
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-19
+updated: 2026-12-29
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-006 Infrastructure and Deployment
@@ -21,7 +21,7 @@ tags: [qr-platform, design-doc]
 
 ## 1. Context and scope
 
-Everything runs on one Contabo VPS (4 vCPU, 8 GB RAM, 200 GB disk, Ubuntu 24.04) behind Cloudflare, operated by one person. This design covers the server layout, networking, deployment pipelines, backups, observability and the path to bigger infrastructure. Its job is to make the single server boring: reproducible, observable, recoverable within 4 hours, and replaceable.
+Everything runs on one Contabo VPS (4 vCPU, 8 GB RAM, 145 GiB disk, Ubuntu 24.04) behind Cloudflare, operated by one person. This design covers the server layout, networking, deployment pipelines, backups, observability and the path to bigger infrastructure. Its job is to make the single server boring: reproducible, observable, recoverable within 4 hours, and replaceable.
 
 ## 2. Goals and non-goals
 
@@ -244,3 +244,4 @@ The whole M0 milestone is this design: empty stacks deployed end to end, a rollb
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | From TAS §14, §16–§18 (archived); added secrets, roles, migration path, alternatives |
 | 1.1 | 2026-12-19 | Fixed memory headroom to 2.5 GB with a total row; clarified two domains and three hostnames; linked RB-007 for backup failure |
+| 1.2 | 2026-12-29 | The server's disk is 145 GiB, not 200 GB (measured on the server). The design is unchanged. The server is shared with the [[URL Shortener]] and other APIs (Aniki's decision), so the memory budget of §3.2, which counts on all of it, has to be looked at again: see [[VPS]] |

@@ -25,63 +25,12 @@
             }
           },
           {
-            "id": "a339929897b02560",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-106.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-106"
-            }
-          },
-          {
-            "id": "4a552a238e73dbd1",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-107.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-107"
-            }
-          },
-          {
-            "id": "e5f566e9d98077cb",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Resources/VPS/VPS - Setup.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "VPS - Setup"
-            }
-          },
-          {
             "id": "383f33f4005d4534",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-110.md",
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-122.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -89,41 +38,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "URL-110"
-            }
-          },
-          {
-            "id": "c909900913734f88",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-112.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-112"
-            }
-          },
-          {
-            "id": "1c556549597ecc30",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-113.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-113"
+              "title": "URL-122"
             }
           },
           {
@@ -144,46 +59,12 @@
             }
           },
           {
-            "id": "2c28b8ff8cce0a36",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-115.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-115"
-            }
-          },
-          {
-            "id": "90b9e464e2085e15",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-116.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-116"
-            }
-          },
-          {
             "id": "64298d5d2726012e",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-117.md",
+                "file": "Resources/VPS/VPS - Deploy an App.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -191,7 +72,41 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "URL-117"
+              "title": "VPS - Deploy an App"
+            }
+          },
+          {
+            "id": "9ae746677b0700b6",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Resources/VPS/VPS.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "VPS"
+            }
+          },
+          {
+            "id": "e1a1de6e8a5ffa81",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Projects/URL Shortener/Delivery/Stories/URL-110.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "URL-110"
             }
           }
         ],
@@ -257,7 +172,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "4ba9605f7e72eb9e",
@@ -366,35 +282,35 @@
       "bases:Create new base": false
     }
   },
-  "active": "e5f566e9d98077cb",
+  "active": "64298d5d2726012e",
   "lastOpenFiles": [
     "Resources/VPS/VPS.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-108.md",
-    "Resources/VPS/VPS - Troubleshooting.md",
-    "Resources/VPS/VPS - Cheat Sheet.md",
-    "Resources/VPS/VPS - Backups.md",
-    "Resources/VPS/VPS - Automatic Deploys.md",
     "Resources/VPS/VPS - Deploy an App.md",
-    "Resources/VPS/VPS - Setup.md",
-    "Resources/VPS/VPS - Domains and HTTPS.md",
-    "Resources/VPS",
+    "Projects/URL Shortener/Delivery/Stories/URL-114.md",
+    "Projects/URL Shortener/Decisions/URL-ADR-018 - Look up the country in the web app with DB-IP Lite.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-110.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-122.md",
     "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-107.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-106.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-117.md",
+    "Resources/VPS/VPS - Automatic Deploys.md",
+    "Resources/VPS/VPS - Backups.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-125.md",
     "Projects/URL Shortener/Delivery/Stories/URL-124.md",
     "Projects/URL Shortener/Delivery/Stories/URL-123.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-122.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-013 - Host version 1 on one VPS behind Cloudflare.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-012 - Organise the web app by feature with next-intl and Zustand.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-121.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-120.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-119.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-118.md",
-    "Projects/URL Shortener/Delivery/Epics/URL-E04.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-011 - The web app reaches Redis only through the API.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-128.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-129.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-130.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-131.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-132.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-117.md",
     "Projects/URL Shortener/Delivery/Stories/URL-116.md",
     "Projects/URL Shortener/Delivery/Stories/URL-115.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-113.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-112.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-107.md",
+    "Projects/URL Shortener/Delivery/Stories/URL-106.md",
+    "Resources/Claude Skills/dotnet-skills/plugins/dotnet11/README.md",
+    "Resources/Claude Skills/dotnet-skills/plugins/dotnet-ai/skills/technology-selection/SKILL.md",
+    "Resources/VPS",
     "Projects/URL Shortener/Strategy",
     "Projects/URL Shortener/Operations/Runbooks",
     "Projects/URL Shortener/Operations/Incidents",

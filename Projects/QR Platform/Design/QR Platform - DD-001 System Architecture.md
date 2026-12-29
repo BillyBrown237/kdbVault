@@ -3,10 +3,10 @@ type: design-doc
 project: "[[QR Platform]]"
 doc: DD-001
 status: in-review
-version: 1.1
+version: 1.2
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-19
+updated: 2026-12-29
 tags: [qr-platform, design-doc]
 ---
 # QR Platform - DD-001 System Architecture
@@ -25,7 +25,7 @@ tags: [qr-platform, design-doc]
 
 The platform has three very different workloads. **Tool traffic** (generating, designing, scanning) is CPU work that can run entirely in the visitor's browser. **Management traffic** (accounts, codes, pages, analytics dashboards) is ordinary CRUD with low volume. **Redirect traffic** is high-volume, read-only and long-lived: a code printed today must still resolve in five years. The architecture separates these so the cheap, critical path (redirects) never depends on the complex one (management), and so the expensive path (rendering) costs the server nothing.
 
-It must run on one VPS (4 vCPU, 8 GB RAM, 200 GB disk), be built and operated by one person, and move to bigger infrastructure later without a rewrite.
+It must run on one VPS (4 vCPU, 8 GB RAM, 145 GiB disk), be built and operated by one person, and move to bigger infrastructure later without a rewrite.
 
 ## 2. Goals and non-goals
 
@@ -39,7 +39,7 @@ It must run on one VPS (4 vCPU, 8 GB RAM, 200 GB disk), be built and operated by
 | Privacy first | Raw IPs never stored; owner analytics and platform analytics in separate schemas ([[QR-ADR-009 - Privacy-first analytics with opt-in tracking\|ADR-009]]) |
 | Migrate without rewrite | Storage, queues, cache and email behind interfaces; all state in PostgreSQL or object storage ([[QR-ADR-004 - Contabo VPS first, migrate when funded\|ADR-004]]) |
 
-**Hard constraints:** one Contabo VPS (4 vCPU, 8 GB RAM, 200 GB disk, Ubuntu 24.04) · brand and domains undecided, so every domain is configuration · no payments handled by the platform.
+**Hard constraints:** one Contabo VPS (4 vCPU, 8 GB RAM, 145 GiB disk, Ubuntu 24.04) · brand and domains undecided, so every domain is configuration · no payments handled by the platform.
 
 **Performance targets (to confirm with load tests on the VPS):** redirect p95 under 20 ms at the origin on a cache hit, at least 1,000 redirects per second sustained · dashboard API p95 under 200 ms · public tool pages usable on a mid-range Android over 4G (under 200 KB of JavaScript for the generator page).
 
@@ -429,3 +429,4 @@ Testing follows [[QR Platform - Test Strategy]]. The architecture is built in [[
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | Split from the Technical Architecture Specification v1.0 (archived); added alternatives and cross-cutting concerns |
 | 1.1 | 2026-12-19 | Fixed network target to 4G; aligned two domains and three hostnames; added ADR-021 synchronous exceptions, warning flag, nullable visitor hash and salt caching |
+| 1.2 | 2026-12-29 | The server's disk is 145 GiB, not 200 GB (measured on the server). The design is unchanged |

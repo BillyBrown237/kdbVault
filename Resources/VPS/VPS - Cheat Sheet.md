@@ -5,7 +5,7 @@ tags: [vps, hosting, docker, cheat-sheet]
 ---
 # VPS - Cheat Sheet
 
-The commands of every day. Part of [[VPS]]. `notes-api` stands for any app.
+The commands of every day. Part of [[VPS]]. The example is `go-api`, the API of the [[URL Shortener]]. For another app, change the name.
 
 ## Connect
 
@@ -18,20 +18,20 @@ The commands of every day. Part of [[VPS]]. `notes-api` stands for any app.
 
 ## An app
 
-First go to its folder: `cd /opt/apps/notes-api`
+First go to its folder: `cd /opt/apps/urlshortener/api`
 
 | I want to… | Command |
 | --- | --- |
 | See if it runs | `sudo docker compose ps` |
-| Follow its logs (Ctrl+C to stop) | `sudo docker compose logs -f --tail 100 notes-api` |
-| Logs of the last hour | `sudo docker compose logs --since 1h notes-api` |
-| Restart it as it is | `sudo docker compose restart notes-api` |
+| Follow its logs (Ctrl+C to stop) | `sudo docker compose logs -f --tail 100 go-api` |
+| Logs of the last hour | `sudo docker compose logs --since 1h go-api` |
+| Restart it as it is | `sudo docker compose restart go-api` |
 | Apply a change in `app.env` or `compose.yaml` | `sudo docker compose up -d` |
 | Stop it, and keep its data | `sudo docker compose stop` |
 | Know which version runs | `cat .env` |
 | See the earlier versions | `tail deployments.log` |
-| Start another version | `sudo deploy-app notes-api FULL_COMMIT_SHA` |
-| Open a shell inside | `sudo docker compose exec notes-api bash` |
+| Start another version | `sudo deploy-app urlshortener/api FULL_COMMIT_SHA` |
+| Open a shell inside | `sudo docker compose exec go-api bash` |
 
 ## Its database
 
@@ -44,7 +44,7 @@ First go to its folder: `cd /opt/apps/notes-api`
 **From Rider or DataGrip**, through SSH, with no port opened to the internet. On the server, ask for the database's address inside Docker:
 
 ```bash
-sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' notes-api-db-1
+sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' go-api-db-1
 ```
 
 On the Mac, open the tunnel with that address and leave it open. The database is then at `localhost:5433`. The address changes when the container is created again.

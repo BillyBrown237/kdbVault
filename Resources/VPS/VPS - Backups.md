@@ -96,7 +96,7 @@ sudo chmod 600 /root/.config/rclone/rclone.conf /etc/vps-backup.conf
 
 ## 5. Install the script
 
-It finds the databases by itself: every app whose Compose file has a service named `db`. A new app is backed up from its first night, with nothing to change here.
+It finds the databases by itself: every `/opt/apps/<app>/<part>/compose.yaml` that has a service named `db`. A new app is backed up from its first night, with nothing to change here. A Compose file in another place is **not** backed up.
 
 ```bash
 sudo nano /usr/local/sbin/vps-backup
@@ -117,7 +117,6 @@ readonly SERVER_FILES=(
   usr/local/sbin
   etc/vps-backup.conf
   root/.config/rclone/rclone.conf
-  etc/systemd/system/cloudflare-only.service
   etc/systemd/system/vps-backup.service
   etc/systemd/system/vps-backup.timer
 )
@@ -133,10 +132,11 @@ send() {
   echo "vps-backup: sent $2"
 }
 
-for compose_file in "$APPS_DIR"/*/compose.yaml; do
+for compose_file in "$APPS_DIR"/*/*/compose.yaml; do
   [[ -f "$compose_file" ]] || continue
   folder="$(dirname "$compose_file")"
-  app="$(basename "$folder")"
+  app="${folder#"$APPS_DIR"/}"   # urlshortener/api
+  app="${app//\//-}"             # urlshortener-api
   services="$(docker compose --project-directory "$folder" config --services)"
   grep -qx db <<< "$services" || continue
   # The names are read inside the container, from the app's db.env.
@@ -203,20 +203,20 @@ sudo systemctl start vps-backup && sudo journalctl -u vps-backup -n 20 --no-page
 
 **A backup that was never restored is only a hope.** Do this once before launching an app, then every month. Note the date and the time it took in the log below.
 
-**1. Mac**: download the newest `notes-api-….dump.age` from the bucket in Cloudflare's dashboard, and take the key out of the password manager.
+**1. Mac**: download the newest `urlshortener-api-….dump.age` from the bucket in Cloudflare's dashboard, and take the key out of the password manager.
 
 ```bash
-age --decrypt -i vps-backup-key.txt -o notes-api.dump notes-api-DATE.dump.age
+age --decrypt -i vps-backup-key.txt -o urlshortener-api.dump urlshortener-api-DATE.dump.age
 ```
 
 **2. Mac**: start an empty PostgreSQL of the same major version, and restore into it.
 
 ```bash
-docker run -d --name restore-test -e POSTGRES_PASSWORD=test postgres:18
+docker run -d --name restore-test -e POSTGRES_PASSWORD=test postgres:18.6
 ```
 
 ```bash
-docker exec -i restore-test pg_restore --username=postgres --dbname=postgres --no-owner --exit-on-error < notes-api.dump
+docker exec -i restore-test pg_restore --username=postgres --dbname=postgres --no-owner --exit-on-error < urlshortener-api.dump
 ```
 
 **3. Look for something you know**, and not only for the absence of errors.
@@ -228,7 +228,7 @@ docker exec -it restore-test psql -U postgres -c '\dt'
 **4. Clean up**: the copy contains real data.
 
 ```bash
-docker rm -f -v restore-test; rm notes-api.dump vps-backup-key.txt
+docker rm -f -v restore-test; rm urlshortener-api.dump vps-backup-key.txt
 ```
 
 ### Restore on the server, for real
@@ -236,29 +236,35 @@ docker rm -f -v restore-test; rm notes-api.dump vps-backup-key.txt
 This replaces the app's data. Make a fresh backup first if the database still answers.
 
 ```bash
-scp notes-api.dump vps:/tmp/
+scp urlshortener-api.dump vps:/tmp/
 ```
 
 ```bash
-cd /opt/apps/notes-api && sudo docker compose stop notes-api
+cd /opt/apps/urlshortener/api && sudo docker compose stop go-api
 ```
 
 ```bash
-sudo docker compose exec -T db sh -c 'pg_restore --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --clean --if-exists --no-owner --exit-on-error' < /tmp/notes-api.dump
+sudo docker compose exec -T db sh -c 'pg_restore --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --clean --if-exists --no-owner --exit-on-error' < /tmp/urlshortener-api.dump
+```
+
+Empty Redis too: it can still hold links that the restored database does not have.
+
+```bash
+sudo docker compose restart cache
 ```
 
 ```bash
-sudo docker compose start notes-api && rm /tmp/notes-api.dump
+sudo docker compose start go-api && rm /tmp/urlshortener-api.dump
 ```
 
 ### The whole server is lost
 
 1. Order a new server and follow [[VPS - Setup]].
-2. Decrypt the newest `server-….tar.gz.age` on the Mac. It holds Nginx's files, the certificate, the scripts and their settings, and the Compose files and secrets of every app. Copy it to the new server.
+2. Decrypt the newest `server-….tar.gz.age` on the Mac. It holds Nginx's files, the scripts and their settings, and the Compose files and secrets of every app. Copy it to the new server.
 3. Unpack it over the new server's own folders: `sudo tar -xzf server.tar.gz -C /`.
-4. Log in to GitHub's registry again (`sudo docker login ghcr.io -u BillyBrown237`), start Nginx, then turn on the two systemd units.
-5. For each app: start `db` alone (`sudo docker compose up -d db`), restore its copy, then start the rest (`sudo docker compose up -d`).
-6. In Cloudflare, change the `A` records to the new address.
+4. At Namecheap, put the new address in the two `A` records, and wait until `dig +short A dekoubrown.dev` shows it. Nginx can get its certificates only after that.
+5. Log in to GitHub's registry again (`sudo docker login ghcr.io -u BillyBrown237`), start Nginx, then turn on the backup's timer (`sudo systemctl enable --now vps-backup.timer`).
+6. For each app: start `db` alone (`sudo docker compose up -d db`), restore its copy, then start the rest (`sudo docker compose up -d`).
 7. Create the account `deploy` and new keys again ([[VPS - Automatic Deploys]]), and change `VPS_HOST` and `VPS_KNOWN_HOSTS` on GitHub.
 
 ## Restore log

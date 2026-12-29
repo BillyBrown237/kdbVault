@@ -12,7 +12,7 @@ Do the steps in order. Each one ends with a check: don't go on until the check p
 > [!danger] Before touching SSH
 > Find the **emergency console** in the provider's control panel (often called VNC, KVM or rescue) and log in with it once. If a mistake locks you out of SSH, it is the only way back in.
 
-**Also before you start:** turn on two-factor authentication at the VPS provider, the domain's registrar, Cloudflare and GitHub. Whoever controls one of these accounts controls the server or its address.
+**Also before you start:** turn on two-factor authentication at the VPS provider, the domain's registrar (Namecheap) and GitHub. Whoever controls one of these accounts controls the server or its address.
 
 In the commands, replace `SERVER_IP` with the server's address. **Mac** and **Server** say where to type.
 
@@ -51,34 +51,34 @@ Working as `root` turns every typing mistake into damage. You will use an accoun
 **Mac**: create a key for this server only. Give it a passphrase.
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_vps -C "aniki@vps"
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_vps -C "billy@vps"
 ```
 
 **Server**, as root. Choose a strong password: `sudo` will ask for it.
 
 ```bash
-adduser aniki
+adduser billy
 ```
 
 ```bash
-usermod -aG sudo aniki
+usermod -aG sudo billy
 ```
 
 **Mac**: send the public key.
 
 ```bash
-ssh-copy-id -i ~/.ssh/id_ed25519_vps.pub aniki@SERVER_IP
+ssh-copy-id -i ~/.ssh/id_ed25519_vps.pub billy@SERVER_IP
 ```
 
 > [!tip] "Permission denied (publickey)" here?
-> The provider already refuses passwords. Copy root's key to the new account instead, on the server: `install -d -m 700 -o aniki -g aniki /home/aniki/.ssh`, then put the line of `id_ed25519_vps.pub` into `/home/aniki/.ssh/authorized_keys`, then `chown aniki:aniki /home/aniki/.ssh/authorized_keys` and `chmod 600 /home/aniki/.ssh/authorized_keys`.
+> The provider already refuses passwords. Copy root's key to the new account instead, on the server: `install -d -m 700 -o billy -g billy /home/billy/.ssh`, then put the line of `id_ed25519_vps.pub` into `/home/billy/.ssh/authorized_keys`, then `chown billy:billy /home/billy/.ssh/authorized_keys` and `chmod 600 /home/billy/.ssh/authorized_keys`.
 
 **Mac**: add this at the end of `~/.ssh/config`, so that `ssh vps` is enough.
 
 ```text
 Host vps
   HostName SERVER_IP
-  User aniki
+  User billy
   IdentityFile ~/.ssh/id_ed25519_vps
   IdentitiesOnly yes
   AddKeysToAgent yes
@@ -159,7 +159,7 @@ sudo ufw status verbose
 ```
 
 > [!warning] ufw does not see Docker
-> A port published by a container is open to the internet **even if ufw refuses it**. Docker sends the traffic elsewhere before ufw looks at it. That is why only Nginx publishes a port, and why [[VPS - Domains and HTTPS#6. Let only Cloudflare in|a second firewall rule]] is needed for it.
+> A port published by a container is open to the internet **even if ufw refuses it**. Docker sends the traffic elsewhere before ufw looks at it. That is why only Nginx publishes a port, and why [[VPS - Domains and HTTPS#4. Check what is open|Contabo's own firewall]] is worth turning on: it filters before the server.
 
 ## 5. Block repeated failed logins
 
@@ -322,10 +322,10 @@ One minute later, from the Mac:
 ssh -t vps 'sudo ufw status; sudo docker network ls; sudo fail2ban-client status sshd; swapon --show'
 ```
 
-- [ ] The firewall is active and allows only SSH
-- [ ] The network `edge` is still there
-- [ ] fail2ban watches `sshd`
-- [ ] The swap is on
+- [x] The firewall is active and allows only SSH ✅ 2026-12-29
+- [x] The network `edge` is still there ✅ 2026-12-29
+- [x] fail2ban watches `sshd` ✅ 2026-12-29
+- [x] The swap is on ✅ 2026-12-29
 
 **Next:** [[VPS - Domains and HTTPS]].
 

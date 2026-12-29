@@ -2,10 +2,10 @@
 type: prd
 project: "[[QR Platform]]"
 status: in-review
-version: 3.1
+version: 3.2
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-19
+updated: 2026-12-29
 supersedes: "Specification v2.3 (archived)"
 tags: [qr-platform, product, prd]
 ---
@@ -217,7 +217,7 @@ Every metric is computed from aggregate counts the platform already needs; none 
 
 ## 9. Assumptions, constraints, dependencies
 
-- **Constraints:** one developer working part-time; one VPS (4 vCPU, 8 GB, 200 GB); brand and domains not chosen yet (configuration placeholders).
+- **Constraints:** one developer working part-time; one VPS (4 vCPU, 8 GB, 145 GiB); brand and domains not chosen yet (configuration placeholders).
 - **Dependencies:** Cloudflare (DNS, TLS, protection); a URL reputation provider (Google Safe Browsing, terms to confirm); external donation services (Buy Me a Coffee, Selar; payouts to Cameroon to confirm); an SMTP provider; Google OAuth.
 - **Assumptions to validate:** see the PR/FAQ's riskiest assumptions and [[QR Platform - Risk Register]].
 
@@ -237,3 +237,4 @@ Every metric is computed from aggregate counts the platform already needs; none 
 | --- | --- | --- |
 | 3.0 | 2026-11-04 | Rewritten as a PRD with personas, journeys, traceable requirements and metrics; replaces Specification v2.3 |
 | 3.1 | 2026-12-19 | NFR-009 uses OWASP ASVS 5.0; Q1 states two domains and three hostnames |
+| 3.2 | 2026-12-29 | The server's disk is 145 GiB, not 200 GB (measured on the server). No requirement changed |

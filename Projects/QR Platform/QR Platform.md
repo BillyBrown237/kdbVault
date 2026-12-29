@@ -12,7 +12,7 @@ uptime_promise: true
 public_api: true
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-19
+updated: 2026-12-29
 tags: [project, qr, dotnet, nextjs, postgresql, free-tools]
 ---
 # QR Platform
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Stack
 
-ASP.NET Core modular monolith · Next.js + TypeScript · PostgreSQL · Redis · Docker Compose (three independent stacks) · Nginx + Cloudflare · one Contabo VPS (4 vCPU, 8 GB, 200 GB). See [[QR Platform - DD-001 System Architecture|DD-001]].
+ASP.NET Core modular monolith · Next.js + TypeScript · PostgreSQL · Redis · Docker Compose (three independent stacks) · Nginx + Cloudflare · one Contabo VPS (4 vCPU, 8 GB, 145 GiB). See [[QR Platform - DD-001 System Architecture|DD-001]].
 
 ## Tasks
 

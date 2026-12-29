@@ -2,10 +2,10 @@
 type: capacity-plan
 project: "[[QR Platform]]"
 status: draft
-version: 1.1
+version: 1.2
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-19
+updated: 2026-12-29
 tags: [qr-platform, reliability, capacity]
 ---
 # QR Platform - Capacity Plan
@@ -37,7 +37,7 @@ Tool traffic (generator and scanner) is static pages from Cloudflare's cache plu
 | --- | --- | --- | --- | --- | --- | --- |
 | Redirect CPU | Peak scans/s | ~1 ms CPU per redirect incl. logging | negligible | 3% of 4 vCPU | 30% | ≈ 1,000+ /s (target, load test) |
 | Redis memory, routes | Codes scanned in last 7 days | ~400 B per route | 0.4 MB | 40 MB | 400 MB | 512 MB `maxmemory` |
-| Raw scan events (30 days) | Scans | ~120 B per row incl. index | 36 MB | 3.6 GB | 36 GB | Disk 200 GB shared |
+| Raw scan events (30 days) | Scans | ~120 B per row incl. index | 36 MB | 3.6 GB | 36 GB | Disk 145 GiB shared |
 | Daily aggregates, per year | Live codes × breakdown rows | ~10 rows per live code per day × 60 B | 0.2 GB | 22 GB | 220 GB | **Runs out first at Stretch** |
 | Uploads (pages) | Accounts with images | ~5 MB average, 500 MB cap | 2.5 GB | 250 GB | — | **Runs out first at Success** |
 | PostgreSQL RAM | Working set | Aggregates for recent 90 days hot | fine | tight at 2 GB | insufficient | 2 GB container |
@@ -65,7 +65,7 @@ Tool traffic (generator and scanner) is static pages from Cloudflare's cache plu
 
 | Item | Now | At Success (estimate) |
 | --- | --- | --- |
-| VPS | Existing Contabo plan (record the invoice amount here) | Larger VPS or separate database server |
+| VPS | Existing Contabo plan: $6.99 a month, paid for one year in advance, until 2027-03-15 (Aniki) | Larger VPS or separate database server |
 | Domains (2 registrable, 3 hostnames) | Yearly registration, amount once the brand is chosen | Same |
 | Off-site backups | Cents per month at launch volumes | A few dollars per month |
 | Object storage (from Success) | — | Low single-digit dollars per month per 100 GB on R2 |
@@ -84,3 +84,4 @@ The M2 load test (k6, [[QR Platform - Test Strategy]]) replaces the redirect est
 | --- | --- | --- |
 | 1.0 | 2026-11-04 | First version |
 | 1.1 | 2026-12-19 | Cost table states two registrable domains and three hostnames |
+| 1.2 | 2026-12-29 | The server's disk is 145 GiB, not 200 GB (measured on the server). The order of the bottlenecks does not change. VPS price recorded |
