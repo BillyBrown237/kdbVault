@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.17"
+version: "0.18"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -46,7 +46,7 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | Concurrency | `ETag` / `If-Match`. *Proposed for version 1:* not required, and the last change wins, because only one key can change a link | Template |
 | Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006, and `X-Visitor-Hash` on `POST /v1/links` and `POST /v1/reports` holds a salted hash. A value that does not look like one, such as an address, is refused. Logs never hold an API key or the query string of a destination URL | NFR-007, NFR-008; [[Engineering Standards]] §3.1 |
 | Destinations | The API never fetches a destination URL | Threat T14 |
-| Documentation | The built-in OpenAPI document (§3). The documentation people read will be on the website, not served by the API (Aniki, 2026-12-28) | FR-012, [[URL-120]], [[URL-121]] |
+| Documentation | The built-in OpenAPI document (§3). The documentation people read is on the website, not served by the API (Aniki, 2026-12-28): the reference at `/docs`, the errors at `/docs/errors` | FR-012, [[URL-120]], [[URL-121]] |
 
 ### 1.1 Links as a resource
 
@@ -148,8 +148,10 @@ Every endpoint has an `operationId`, examples and its error codes; breaking chan
 
 - The API project already references `Microsoft.AspNetCore.OpenApi` 11.0.1. It serves the document at `/openapi/v1.json`, in Development only (`Program.cs`, read 2026-12-22).
 - `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `links_get`, `links_update`, `links_disable`, `redirects_get`, `clicks_record`, `statistics_get`, `reports_create`, `reports_list`, `reports_dismiss`.
-- The website will show a reference made from this description, for the public endpoints only ([[URL-121]]).
-- The breaking-change check is not automated yet: CI exists since [[URL-104]] but has no such step.
+- A second document, `/openapi/public.json`, also in Development only, holds just the public endpoints: those a key holder's key may call. Today they are `links_create`, `links_get`, `links_update`, `links_disable` and `statistics_get`. Each has a summary, an example, the rules of its values and the error codes of each status ([[URL-121]]).
+- That document is committed as `docs/public-api.json` in the API repository. The reference on the website, `/docs`, is made from a copy of it, with its own texts in English and French ([[URL-121]]).
+- A public endpoint can't change without its documentation: tests compare the API with the committed file, the file with the website's copy, and the copy with the texts ([[URL-121]], scenario 4).
+- These tests show that a public endpoint changed, not whether the change breaks a client: that is judged when the change is reviewed. The other endpoints have no examples and no such check.
 
 ## 4. Endpoints
 
@@ -187,6 +189,7 @@ The health endpoints exist only in Development unless the code enables them else
 | 6 | Which statuses do the three Safe Browsing refusals use? Proposed in §2: `422`, `422` and `503`. **Answered 2026-12-28:** as proposed | Aniki | Done |
 | 7 | Which domains count as "other URL shorteners" (NFR-010)? No list is defined, so the rule can't be tested yet. **Answered 2026-12-28:** a public list, minus the short domains that open only their own site, such as `youtu.be`; a setting adds more. The list is `url-shorteners.txt` in the API repository | Aniki | Done |
 | 8 | `state` shows the model's status, which has four values: `active`, `disabled`, `blocked` and `expired`. The requirements describe only active and disabled links. What sets `blocked` and `expired`, and does the API show them as they are? **Answered 2026-12-28:** the admin key sets `blocked`; nothing sets `expired` in version 1; the API shows the state as it is | Aniki | Done |
+| 9 | How does someone outside ask for a key? The reference says that keys are given by hand and that requests are not open yet (Aniki, 2026-12-29) | Aniki | Before outside developers may use the API |
 
 ## Change log
 
@@ -209,3 +212,4 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.15 | 2026-12-29 | From [[URL-115]]: abuse reports as built (§1.5, §4), their limit per visitor and the paged list (§1), their reason codes and the wider meaning of `rate_limit.visitor_exceeded` (§2), three operation ids (§3) |
 | 0.16 | 2026-12-29 | After Aniki's review of [[URL-115]]: which links can be reported, the reports that stay open and the size of a page are accepted (§1, §1.5) |
 | 0.17 | 2026-12-29 | From [[URL-120]]: `type` leads to the explanation on the website, codes for `405` and `415`, and how a new code is added (§2) |
+| 0.18 | 2026-12-29 | From [[URL-121]]: the description of the public endpoints, the reference on the website and the checks that keep them the same (§1, §3). Open question 9 added |
