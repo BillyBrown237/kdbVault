@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.16"
+version: "0.17"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -104,7 +104,7 @@ Every error is `application/problem+json` (RFC 9457):
 
 ```json
 {
-  "type": "https://<domain>/problems/validation.failed",
+  "type": "https://go.dekoubrown.dev/docs/errors#validation.failed",
   "title": "The request is not valid",
   "status": 400,
   "code": "validation.failed",
@@ -117,14 +117,17 @@ Every error is `application/problem+json` (RFC 9457):
 - Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published. The two texts are for people: a client may show them as they are ([[URL-118]]).
 - When fields are refused, `detail` gives the reason of each in words, one sentence per field, and `errors` gives the same reasons as codes ([[URL-118]]).
 - A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the headers: under `idempotencyKey`, `idempotencyKey.invalid` and `idempotencyKey.too_long`; under `visitorHash`, `visitorHash.invalid`. For a click, which only the web app sends: `shortCode.invalid`, `clickedAt.invalid`, `country.invalid`, `deviceType.required`, `browser.invalid`, `operatingSystem.invalid`, `referrerDomain.invalid` and `isBot.required` ([[URL-107]]). For a report: `shortCode.invalid` and `reason.required`; for the list of reports: `limit.invalid` and `cursor.invalid` ([[URL-115]]).
-- A body that cannot be read (cut JSON, a value of the wrong type, a field that the call refuses, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. The framework answers `405` and `415` by itself, as problem details with no `code` for now; their texts are explained in both languages like the others ([[URL-120]] decides their codes).
-- The `type` URL format is *proposed*; the page behind it will be on the website ([[URL-120]]). `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
+- A body that cannot be read (cut JSON, a value of the wrong type, a field that the call refuses, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. A wrong HTTP method gets `405` with `request.method_not_allowed`, and the `Allow` header names the right ones. A body that is not JSON gets `415` with `request.unsupported_media_type` (Aniki, 2026-12-29; [[URL-120]]).
+- `type` is the address where the website explains the error, in English and French: `/docs/errors#<code>`, one page with an entry for each code (Aniki, 2026-12-29; [[URL-120]]). It starts with the address in `Links__PublicBaseUrl`. Clients keep these addresses, so the page and the entries may not move. `instance` holds the path of the request without its query string.
+- A new code is explained on the website before the API sends it. A check in the API repository opens the page and fails when a code is missing ([[URL-120]], scenario 3).
 - A failure nobody expected, such as a database that is down, gets `500` with `service.unexpected_error`. The answer says nothing about the cause, in development too: the exception is in the log.
 - Code names are the same as in [[QR Platform - API Style Guide|QR Platform's guide]] where the meaning is the same, because QR Platform will be a client of this API (ADR-007).
 
 | Code | Status | Meaning | Basis |
 | --- | --- | --- | --- |
 | `validation.failed` | 400 | The body is malformed or a field is invalid. For a destination: not an absolute `http` or `https` URL, or it points to the shortener's own domain. Nothing is stored | FR-003; [[URL-105]] scenario 2, [[URL-112]] scenario 2 |
+| `request.method_not_allowed` | 405 | The path exists, but not with this HTTP method | [[URL-120]] (Aniki, 2026-12-29) |
+| `request.unsupported_media_type` | 415 | The `Content-Type` is missing or is not JSON | [[URL-120]] (Aniki, 2026-12-29) |
 | `auth.required` | 401 | No key, an unknown key or a revoked key | FR-007; [[URL-111]] scenario 2 |
 | `auth.forbidden` | 403 | A valid key called an endpoint reserved for another kind of key | *Proposed* |
 | `idempotency.key_reused` | 422 | This API key already used the `Idempotency-Key` to create a link with another destination. Nothing is stored. The comparison is with the link's current destination: after a change, the original request gets this error too ([[URL-112]]) | FR-008; [[URL-105]] (Aniki, 2026-12-25) |
@@ -205,3 +208,4 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.14 | 2026-12-29 | After Aniki's review of [[URL-112]]: its error codes, who may change a link and the refusal of other fields are accepted (§1, §2, §4) |
 | 0.15 | 2026-12-29 | From [[URL-115]]: abuse reports as built (§1.5, §4), their limit per visitor and the paged list (§1), their reason codes and the wider meaning of `rate_limit.visitor_exceeded` (§2), three operation ids (§3) |
 | 0.16 | 2026-12-29 | After Aniki's review of [[URL-115]]: which links can be reported, the reports that stay open and the size of a page are accepted (§1, §1.5) |
+| 0.17 | 2026-12-29 | From [[URL-120]]: `type` leads to the explanation on the website, codes for `405` and `415`, and how a new code is added (§2) |

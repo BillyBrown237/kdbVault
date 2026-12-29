@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.34"
+version: "0.36"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-29
@@ -56,6 +56,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-29, after [[URL-115]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 392 unit tests and 123 integration tests. The new ones cover what a report may hold, that nothing about its sender is stored or logged, which links can be reported, who may read and dismiss, the reports' own limit, and the paged list. The web repository has 460 tests; the 77 new ones cover the report page in both languages, which short links are ours, each answer of the API, and the links every page has. Breaking the rules on purpose, 11 times in the API and 12 times in the web app, made tests fail each time.
 
+**State on 2026-12-29, after [[URL-120]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 397 unit tests and 123 integration tests. Every integration test that reads an error now also checks that its `type` leads to the entry of its code. Four more checks open the website's page of errors, in both languages: every code is there and no other, and every reason a key holder can get. They are skipped without the address of a website, in CI too until the site is online. The web repository has 504 tests; the 44 new ones cover the page of errors in both languages. Breaking the rules on purpose, 4 times in the API and 9 times in the web app, made tests fail each time.
+
 ## 1. What we optimize for
 
 Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
@@ -73,7 +75,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- | --- |
 | Unit | xUnit 2.9.3 with its own `Assert`, in `tests/UrlShortener.Api.Tests`. No containers, so they run in seconds | Destination rules (FR-003), short code generation and the retry after a collision (NFR-004), key hashing (FR-007), grouping of statistics (FR-004) |
 | Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
-| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]), the languages ([[URL-119]]), the report page ([[URL-115]]) |
+| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]), the languages ([[URL-119]]), the report page ([[URL-115]]), the explanation of each API error ([[URL-120]]) |
 | End to end | None automated yet. The web app and the backend live and start apart ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]), so no automated test crosses the web app and the API. The whole path is proven by hand, with both running (Aniki, 2026-12-26). A manual test of the form on a phone and a desktop (FR-001). No browser tool for now (Aniki, 2026-12-25) | Shorten a URL on the form, open the short link, land on the destination |
 | Load | None in version 1: no requirement sets a throughput or speed target. One check by hand: a short link opened while the API is stopped redirects or shows the "try again" page, and redirects once the API is back (NFR-005, [[URL-114]] scenario 2) | — |
 | Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
@@ -160,3 +162,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.32 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): the checks before launch now cover the server's ports, a restore and a rollback (§3 to §5) |
 | 0.33 | 2026-12-29 | State after [[URL-115]] |
 | 0.34 | 2026-12-29 | [[URL-115]] is pushed: CI runs its tests for the first time |
+| 0.35 | 2026-12-29 | State after [[URL-120]], and the checks that open the website |
+| 0.36 | 2026-12-29 | [[URL-120]] is pushed: CI runs its tests for the first time |
