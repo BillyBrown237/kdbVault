@@ -2,10 +2,10 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.29"
+version: "0.31"
 owner: Aniki
 created: 2026-12-22
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [url-shortener, standard]
 ---
 # URL Shortener - Test Strategy
@@ -52,6 +52,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-28, after [[URL-107]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 350 unit tests and 93 integration tests. The new ones cover what a click may hold, how clicks add up, days in UTC, bots, another key's link, links of the form, the clicks' own limit, the deletion after 12 months, and that neither the rows nor the log hold who clicked. The web repository has 383 tests; the 55 new ones cover what is derived from a visitor's request, what is left behind, and that a click is sent once, after the redirect. Breaking the rules on purpose, 19 times in the API and 17 times in the web app, made tests fail each time.
 
+**State on 2026-12-28, after [[URL-112]] (in review; pushed on 2026-12-29, and Aniki reads the CI result):** in the API repository 367 unit tests and 114 integration tests. The new ones cover who may change which link, the refused destinations, a link that is stopped or stops during the change, a lookup that ends after the change, a repeated creation, and Redis stopped during the call. Breaking the rules on purpose, 17 times, made tests fail each time. The web repository's tests are unchanged.
+
 ## 1. What we optimize for
 
 Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
@@ -79,10 +81,10 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 
 | Property | Suite | Runs |
 | --- | --- | --- |
-| A short link keeps redirecting, and its code is never reused | Web app tests and the API's integration tests, each for its half: redirect of a link in Redis, redirect after a miss, redirect with Redis stopped, unknown and disabled codes return not-found ([[URL-106]] scenarios 1 to 4, [[URL-108]] scenario 1). A collision gets a new code, the database refuses a duplicate, and a disabled link's code is never issued again ([[URL-105]] scenario 4, [[URL-102]] scenario 2, [[URL-108]] scenario 2) | Every push once CI exists; locally before any change on the critical path |
+| A short link keeps redirecting, and its code is never reused | Web app tests and the API's integration tests, each for its half: redirect of a link in Redis, redirect after a miss, redirect with Redis stopped, unknown and disabled codes return not-found ([[URL-106]] scenarios 1 to 4, [[URL-108]] scenario 1), and a changed link goes to its new destination ([[URL-112]] scenario 1). A collision gets a new code, the database refuses a duplicate, and a disabled link's code is never issued again ([[URL-105]] scenario 4, [[URL-102]] scenario 2, [[URL-108]] scenario 2) | Every push once CI exists; locally before any change on the critical path |
 | A key never reads or changes another key's links | Integration: for every endpoint that takes a link, a second key gets `404` ([[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3). No key, an unknown key and a revoked key get `401` ([[URL-111]] scenario 2) | Every push |
 | No IP address, full user agent or full referrer URL is kept | Integration: after clicks sent with a known IP address and user agent, search the click rows, the Redis keys and the logs for them ([[URL-107]] scenario 4). Unit: the API removes the caller's address and user agent from its spans, and the web app every query string ([[URL-106]]). The web app sends the API a hash and never the address, the API refuses an address, and neither the address nor the hash is in a log ([[URL-113]]). Manual: look at one redirect's trace in the dashboard ([[URL-106]] scenario 5); search the database, Redis, the logs and the traces after form submissions ([[URL-113]] scenario 3), because no automated test crosses the two repositories | Every push; the trace review before launch |
-| A refused destination never gets a link | Unit: one case per bad destination of [[URL-105]] scenario 2. Integration: a Safe Browsing test URL, a destination on another shortener, and the check being unreachable are all refused, and nothing is stored ([[URL-116]] scenarios 1, 3 and 4), with a stand-in for Google | Every push |
+| A refused destination never gets a link | Unit: one case per bad destination of [[URL-105]] scenario 2. Integration: a Safe Browsing test URL, a destination on another shortener, and the check being unreachable are all refused, and nothing is stored ([[URL-116]] scenarios 1, 3 and 4), with a stand-in for Google. The same three cases for a changed destination ([[URL-112]]) | Every push |
 
 ## 4. Quality gates
 
@@ -151,3 +153,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.27 | 2026-12-28 | [[URL-119]] is pushed: CI runs its tests for the first time |
 | 0.28 | 2026-12-28 | State after [[URL-107]] |
 | 0.29 | 2026-12-28 | [[URL-107]] is pushed: CI runs its tests for the first time |
+| 0.30 | 2026-12-28 | State after [[URL-112]] |
+| 0.31 | 2026-12-29 | [[URL-112]] is pushed: CI runs its tests for the first time |

@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: "0.13"
+version: "0.14"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-28
@@ -65,7 +65,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | NFR-007 | A click record holds only the fields in [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]]. No IP address, full user agent or full referrer URL is stored, logged or traced                                        | Must     | Code review; log and trace review                                           |
 | NFR-008 | Link creation from the form is rate limited per visitor. The visitor's IP address is used only for the limit: held as a salted hash that expires with the limit window, and never written to the database or logs                                  | Must     | Integration test; database and log review                                   |
 | NFR-009 | The same AppHost and API container image can move to a VPS with `aspire deploy` to Docker Compose ([[URL-ADR-003 - Deploy version 1 to Docker Compose with aspire deploy\|ADR-003]]) without code changes                                          | Should   | `aspire publish` for Docker Compose succeeds in CI                          |
-| NFR-010 | Every new destination is checked against Google Safe Browsing (v5 hash-prefix lookup) before its link is created; listed destinations and destinations on other URL shorteners are refused; if the check can't run, creation is refused            | Must     | Integration test with Google's Safe Browsing test URLs                      |
+| NFR-010 | Every new destination is checked against Google Safe Browsing (v5 hash-prefix lookup) before its link is created or changed; listed destinations and destinations on other URL shorteners are refused; if the check can't run, the creation or the change is refused            | Must     | Integration test with Google's Safe Browsing test URLs                      |
 | NFR-011 | The form requires a Cloudflare Turnstile challenge, verified on the server before the API is called                                                                                                                                                | Must     | Integration test                                                            |
 | NFR-012 | Every hosting and source account uses two-factor authentication; the web app key and the admin key are separate and rotatable; API calls are rate limited per key                                                                                  | Must     | Account settings review; integration test                                   |
 
@@ -126,3 +126,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.11 | 2026-12-28 | Aniki's decision ([[URL-108]]): a disabled or changed link takes effect within 30 seconds. FR-005 and FR-009 changed |
 | 0.12 | 2026-12-28 | Aniki's decisions: errors explained in English and French, the website in both languages, and the API's documentation on the website. FR-011 to FR-013 and [[URL-E04]] added, all Should (priority proposed by Claude) |
 | 0.13 | 2026-12-28 | Aniki's decisions ([[URL-107]]): statistics cover the last 12 months (FR-004), and links of the form have none. Open question 4 answered |
+| 0.14 | 2026-12-28 | Aniki's decision ([[URL-112]]): a changed destination is checked like a new one. NFR-010 changed |
