@@ -70,5 +70,5 @@ We choose **a Next.js app of its own, in its own repository and container on the
 
 ## Links
 
-- [[URL-E05]] · [[URL-125]] · [[URL-132]] · [[URL-ADR-010 - Start the web app and the backend separately|ADR-010]] · [[URL-ADR-012 - Organise the web app by feature with next-intl and Zustand|ADR-012]] · [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]] · [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access|ADR-014]]
+- [[URL-E05]] · [[URL-125]] · [[URL-132]] · [[URL-ADR-010 - Start the web app and the backend separately|ADR-010]] · [[URL-ADR-012 - Organise the web app by feature with next-intl and Zustand|ADR-012]] · [[URL-ADR-013 - Host version 1 on one VPS|ADR-013]] · [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access|ADR-014]]
 - Read on 2026-12-29: Next.js 16.5.3's own guide *Content Security Policy* ("you must use dynamic rendering to add nonces"). Licences on each project's GitHub page

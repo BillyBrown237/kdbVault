@@ -37,7 +37,8 @@ tags: [url-shortener, glossary]
 | Free tier | A hosting provider's no-cost plan, with usage limits and, for some, sleep after idle time |
 | VPS | The rented server that runs version 1 since 2026-12-29: the web app, the API, PostgreSQL and Redis |
 | Reverse proxy | The program that receives every request to the VPS and passes it to the right app by its host name. Here: Nginx |
-| Cloudflare Access | The part of Cloudflare that asks who someone is before a request reaches the admin dashboard, and signs a proof that the dashboard checks |
+| Private network | A network between chosen devices only, over the internet and encrypted. The admin dashboard is on one: a device that is not in it cannot reach the dashboard at all |
+| Tailscale | The service that builds the private network, chosen in [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale\|ADR-017]]. Its app runs on each device, and next to the dashboard on the server |
 | Staging | A second, separate copy of the service for trying a version before visitors get it. Production is the copy visitors use |
 | Aspire | Microsoft's open-source (MIT) toolkit for describing, running, observing and deploying a multi-service application from code ([aspire.dev](https://aspire.dev/)) |
 | AppHost | The Aspire project that declares every resource of the solution and how they reference each other; `aspire run` starts it |

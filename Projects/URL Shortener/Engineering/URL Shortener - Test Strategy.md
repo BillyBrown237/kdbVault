@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.37"
+version: "0.39"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-29
@@ -60,6 +60,10 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-29, after [[URL-121]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 401 unit tests and 126 integration tests. The new ones compare the running API with the committed description of its public endpoints, and check that no admin or website endpoint is in it. One more check opens the website, 5 in all: its copy of the description is the one of this version. The web repository has 553 tests; the 49 new ones cover the reference in both languages, and ask for a text for each name in the description. Planting mistakes on purpose, 6 in the API repository and 13 in the web repository, made tests fail each time.
 
+**State on 2026-12-29, after the code of [[URL-110]] (in progress; pushed, and Aniki reads the CI results):** in the API repository 405 unit tests and 127 integration tests. The new ones cover the health address outside development, and the API being healthy while Redis is stopped. The search for secrets has six tests of its own rules.
+
+**State on 2026-12-29, after the image and the country of [[URL-114]] (in progress; not committed yet):** in the web repository 583 tests. The new ones cover a page older than the server, the country lookup and its monthly change, and a country that a visitor makes up. They build a tiny location database and never call DB-IP. Nginx's limits have no automatic test: they were tried by hand with a flood. The search for secrets has five tests of its own rules there.
+
 ## 1. What we optimize for
 
 Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
@@ -96,7 +100,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 
 | Gate | Checks |
 | --- | --- |
-| Every push, to any branch (CI since [[URL-104]]) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests, in the web app's own repository |
+| Every push, to any branch (CI since [[URL-104]]) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the search for secrets in every commit, then the API's image is built and searched too ([[URL-110]]); from [[URL-109]], the web app's lint, type check and tests, in the web app's own repository |
 | After deploy | The API's health endpoint answers and the migrations ran ([[URL-110]] scenario 1); a link created with a key can be read back ([[URL-110]] scenario 2); a URL shortened on the public form redirects ([[URL-114]] scenario 1) |
 | Before launch | The [[URL Shortener - Production Readiness Review\|Production Readiness Review]]; the fresh-clone test of each repository alone (NFR-001); a short link opened while the API is stopped ([[URL-114]] scenario 2); the limits in front answer `429` ([[URL-114]] scenario 3); the server's ports tried from outside ([[URL-122]] scenario 1); a backup restored ([[URL-123]] scenario 2); a broken version rolled back ([[URL-110]] scenario 4); two-factor authentication on every account (NFR-012) |
 
@@ -122,7 +126,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- | --- | --- |
 | 1 | Which test tool for the web app's TypeScript? ADR-005 already counts "two test setups" as a cost. QR Platform uses Vitest. **Answered 2026-12-25:** Vitest, with Testing Library | Aniki | Done |
 | 2 | Browser end-to-end tests: none, with the manual test FR-001 names, or a tool such as Playwright, which QR Platform uses? **Answered 2026-12-25:** none for now: component tests for the form's states, and the manual test on a phone and a desktop | Aniki | Done |
-| 3 | Which tool scans the repository for secrets (NFR-006, [[URL-110]] scenario 3)? | Aniki | [[URL-110]] |
+| 3 | Which tool scans the repository for secrets (NFR-006, [[URL-110]] scenario 3)? **Answered 2026-12-29, and built in [[URL-110]]:** [Betterleaks](https://github.com/betterleaks/betterleaks) 2.0.3 (MIT), run without a network. Gitleaks (MIT) comes from the same author, who says that it only gets security patches now; Trivy (Apache-2.0) was not tried; TruffleHog's licence, AGPL-3.0, is not one of the [[Engineering Standards]]. Read on GitHub on 2026-12-29 | Aniki | [[URL-110]] |
 | 4 | Safe Browsing in automated tests: call Google's real service with its test URLs, which needs a key and network access in CI, or use a fake behind the interface [[URL-116]] asks for? **Answered 2026-12-28:** a stand-in, as for Turnstile, so CI needs no key. The real service is tried by hand | Aniki | Done |
 | 5 | The redirect route is in the web app ([[URL-106]]), and the integration tests start the AppHost without the web app ([[URL-109]]). Where do the redirect scenarios of §3 run automatically: in the web repository with Vitest and stand-ins for Redis and the API, in a run that has both repositories, or by hand until then? **Answered 2026-12-26:** each repository tests its half, the web app with a stand-in for the API and the API with real PostgreSQL and Redis; the whole path is proven by hand under the AppHost | Aniki | Done |
 
@@ -161,9 +165,11 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.29 | 2026-12-28 | [[URL-107]] is pushed: CI runs its tests for the first time |
 | 0.30 | 2026-12-28 | State after [[URL-112]] |
 | 0.31 | 2026-12-29 | [[URL-112]] is pushed: CI runs its tests for the first time |
-| 0.32 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): the checks before launch now cover the server's ports, a restore and a rollback (§3 to §5) |
+| 0.32 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS\|ADR-013]]): the checks before launch now cover the server's ports, a restore and a rollback (§3 to §5) |
 | 0.33 | 2026-12-29 | State after [[URL-115]] |
 | 0.34 | 2026-12-29 | [[URL-115]] is pushed: CI runs its tests for the first time |
 | 0.35 | 2026-12-29 | State after [[URL-120]], and the checks that open the website |
 | 0.36 | 2026-12-29 | [[URL-120]] is pushed: CI runs its tests for the first time |
 | 0.37 | 2026-12-29 | State after [[URL-121]], and the checks that keep the reference the same as the API |
+| 0.38 | 2026-12-29 | State after the code of [[URL-110]]; the search for secrets and the image are gates (§4). Open question 3: a proposal, built |
+| 0.39 | 2026-12-29 | State after the image and the country of [[URL-114]] |

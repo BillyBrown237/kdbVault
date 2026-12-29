@@ -17,7 +17,7 @@ tags:
 
 ## Goal
 
-Version 1 is public on Aniki's VPS at `go.dekoubrown.dev`, deployed by GitHub Actions, backed up outside the server, with no secret in the repository ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]]).
+Version 1 is public on Aniki's VPS at `go.dekoubrown.dev`, deployed by GitHub Actions, backed up outside the server, with no secret in the repository ([[URL-ADR-013 - Host version 1 on one VPS|ADR-013]]).
 
 ## Requirements covered
 

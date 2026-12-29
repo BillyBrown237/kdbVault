@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.18"
+version: "0.21"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -23,7 +23,7 @@ The API has three kinds of callers. All of them use the same endpoints and the s
 | --- | --- | --- |
 | The web app | The web app key, a server-side secret that never reaches a browser | Create links from the form, look up a short code that a visitor opens, send click records, store abuse reports |
 | Key holders, such as [[QR Platform]] later | One key each, issued by Aniki | Create links, read details and statistics, change destinations and disable links. Only for the links created with their key |
-| Aniki | The admin key | Block any link, list and dismiss abuse reports, issue and revoke keys |
+| Aniki, also through the admin dashboard ([[URL-E05]]) | An admin key | Read any link, one at a time, block any link, list and dismiss abuse reports, issue and revoke keys |
 
 Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]] and the [[URL Shortener - Threat Model|threat model]] (asset A4).
 
@@ -33,7 +33,7 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | --- | --- | --- |
 | Base URL and versioning | `/v1/…`; breaking changes only in a new major version, with `Deprecation` and `Sunset` headers | Template; [[Engineering Standards]] §2 |
 | Authentication | Every `/v1` call carries an API key. No key, an unknown key or a revoked key gets `401`. The key travels in the `X-Api-Key` header (Aniki, 2026-12-25). A key is `usk_` followed by 43 random characters. Until the API has read its keys once, a call with a key gets `503` instead | FR-007, [[URL-111]] |
-| Key kinds | The web app key, the admin key and the key holders' keys are separate, and each can be rotated alone. §4 says what each may call. A valid key on an endpoint it may not call gets `403` (*proposed*; built in [[URL-111]] for the key endpoints and in [[URL-105]] for creating links, which the admin key may not do). Only a key holder's key reads links and statistics: the web app's key owns every link of the form, and must not open them if it leaks (Aniki, 2026-12-28; [[URL-107]]) | NFR-012, [[URL-111]], [[URL-105]] |
+| Key kinds | The web app key, the admin key and the key holders' keys are separate, and each can be rotated alone. §4 says what each may call. A valid key on an endpoint it may not call gets `403` (*proposed*; built in [[URL-111]] for the key endpoints and in [[URL-105]] for creating links, which the admin key may not do). Only a key holder's key reads links and statistics: the web app's key owns every link of the form, and must not open them if it leaks (Aniki, 2026-12-28; [[URL-107]]). The admin key reads one link at a time through a path of its own, `/v1/admin/links/{shortCode}`, and no statistics (Aniki, 2026-12-29; [[URL-129]]) | NFR-012, [[URL-111]], [[URL-105]] |
 | Ownership | A key reads and changes only the links created with it. Another key's link answers `404`, the same as a link that doesn't exist | [[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]; threat T8 |
 | Resources | Plural kebab-case nouns; nest at most one level | Template |
 | JSON | camelCase, enums as strings, ISO 8601 UTC. Field names use the [[URL Shortener - Glossary\|Glossary]]'s terms: `shortCode`, `destinationUrl` | Template |
@@ -55,7 +55,8 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 - **Address:** a link is addressed by its short code, `/v1/links/{shortCode}` (Aniki, 2026-12-25). The database's own id never appears in a response.
 - **Actions:** a state change that is not a plain field update is an action, `POST /v1/links/{shortCode}/disable`. Repeating it succeeds and changes nothing, except that the admin key turns a `disabled` link into a `blocked` one. A blocked link stays blocked, whatever its owner sends. Re-enabling is not in version 1; ADR-007 lists it as needed later for QR Platform.
 - **Nothing is deleted:** there is no `DELETE` on links, and a short code stays taken (NFR-004, threat T19).
-- **No list of links** in version 1: no requirement asks for one, and the threat model counts on its absence (T12).
+- **No list of links** in version 1: no requirement asks for one, and the threat model counts on its absence (T12). A test fails when a call that reads links does not name one link ([[URL-129]]).
+- **For the admin key** (Aniki, 2026-12-29; [[URL-129]]): `GET /v1/admin/links/{shortCode}` returns the fields above for any link in any state, and also `updatedAt`, `disabledAt`, `source` (`form` or `apiKey`) and `apiKeyName`, the name of the key that created the link. The two dates are `null` until the link is changed or stopped. The path is its own, so the call that is documented for key holders keeps one answer for everybody. Each reading is logged with the id of the key and the short code, never the destination.
 - **Responses hold only what the caller can use:** never a key, a key hash or another key's data.
 
 ### 1.2 Keys as a resource
@@ -138,7 +139,7 @@ Every error is `application/problem+json` (RFC 9457):
 | `safety.destination_is_shortener` | 422 | The destination is on another URL shortener. Nothing is stored | NFR-010; [[URL-116]] scenario 3 (Aniki, 2026-12-28) |
 | `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created or changed. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4 (Aniki, 2026-12-28) |
 | `link.disable_incomplete` | 503 | The link is disabled in the database, but Redis could not be told and may bring it back. Repeat the call until it succeeds. `Retry-After` says when | FR-005; [[URL-108]] (Aniki, 2026-12-28) |
-| `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again | NFR-012; [[URL-111]] scenario 4 |
+| `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again. On the public address, Nginx gives the same status and code to an address that sends more than 10 calls a second, with `title`, `status` and `code` only | NFR-012; [[URL-111]] scenario 4; [[URL-114]] scenario 3 |
 | `rate_limit.visitor_exceeded` | 429 | This visitor of the website created too many links, or sent too many reports, in an hour. Nothing is stored. `Retry-After` says when to try again. Only the web app's key can get it | NFR-008; [[URL-113]] scenario 1, [[URL-115]] scenario 3 |
 | `service.unavailable` | 503 | The API cannot check keys yet: it has just started, or it cannot read them from its database. `Retry-After` says when to try again | *Proposed*; built in [[URL-111]] |
 | `service.unexpected_error` | 500 | The request failed for a reason that is not in the request. Nothing is said about the cause | *Proposed*; built on 2026-12-26, in the review of [[URL-106]] |
@@ -147,7 +148,7 @@ Every error is `application/problem+json` (RFC 9457):
 Every endpoint has an `operationId`, examples and its error codes; breaking changes fail CI.
 
 - The API project already references `Microsoft.AspNetCore.OpenApi` 11.0.1. It serves the document at `/openapi/v1.json`, in Development only (`Program.cs`, read 2026-12-22).
-- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `links_get`, `links_update`, `links_disable`, `redirects_get`, `clicks_record`, `statistics_get`, `reports_create`, `reports_list`, `reports_dismiss`.
+- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `links_get`, `links_update`, `links_disable`, `adminLinks_get`, `redirects_get`, `clicks_record`, `statistics_get`, `reports_create`, `reports_list`, `reports_dismiss`.
 - A second document, `/openapi/public.json`, also in Development only, holds just the public endpoints: those a key holder's key may call. Today they are `links_create`, `links_get`, `links_update`, `links_disable` and `statistics_get`. Each has a summary, an example, the rules of its values and the error codes of each status ([[URL-121]]).
 - That document is committed as `docs/public-api.json` in the API repository. The reference on the website, `/docs`, is made from a copy of it, with its own texts in English and French ([[URL-121]]).
 - A public endpoint can't change without its documentation: tests compare the API with the committed file, the file with the website's copy, and the copy with the texts ([[URL-121]], scenario 4).
@@ -164,6 +165,7 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 | `PATCH /v1/links/{shortCode}` | The owner's key | Changes `destinationUrl`, after the same rules and safety check as a new link. Returns `200` with the link. Redirects use the new destination within 30 seconds. A disabled or blocked link gets `409`. The web app's key and the admin key get `403` (Aniki, 2026-12-29). Built in [[URL-112]] | [[URL-112]] |
 | `POST /v1/links/{shortCode}/disable` | The owner's key; the admin key for any link | Stops the link: `disabled` for its owner, `blocked` with the admin key. No body; returns `200` with the link. Visitors get the not-found page within 30 seconds. The web app's key gets `403` (*proposed*). Built in [[URL-108]] | [[URL-108]] |
 | `GET /v1/links/{shortCode}/statistics` | The owner's key | Returns total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain, over the last 12 months. Bots are left out by default. The web app's key and the admin key get `403`. Built in [[URL-107]]; §1.4 has the details | [[URL-107]] |
+| `GET /v1/admin/links/{shortCode}` | Admin key | Returns any link, whoever created it and whatever its state, with where it comes from. `404` when no link has the code. Any other key gets `403`. Each reading is logged. Not in the public description. Built in [[URL-129]]; §1.1 has the details | [[URL-129]] |
 | `GET /v1/redirects/{shortCode}` | Web app key only | The lookup of the redirect: returns the destination of an active link, from Redis or else from PostgreSQL. Unknown and disabled codes get `404`. Built in [[URL-106]]; §1.3 has the details | [[URL-106]] |
 | `POST /v1/clicks` | Web app key only (threat T17) | Stores one click record with exactly the fields of ADR-006. Returns `204`. Built in [[URL-107]]; §1.4 has the details | [[URL-107]] |
 | `POST /v1/reports` | Web app key, after the Turnstile check on the server | Stores an abuse report: the short code and a reason. No reporter identity. Returns `204`. The web app also sends `X-Visitor-Hash`, for the limit per visitor. Built in [[URL-115]]; §1.5 has the details | [[URL-115]] |
@@ -175,7 +177,7 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 | Command line tool, not an endpoint | Aniki | `tools/UrlShortener.Keys` issues, lists and revokes keys straight in the database. It issues the first admin key, and a running API follows within a minute | [[URL-111]] |
 | `GET /health`, `GET /alive` | No key | Readiness and liveness, from the service defaults. They are outside `/v1` | [[URL-101]], [[URL-110]] |
 
-The health endpoints exist only in Development unless the code enables them elsewhere. How production exposes one is open question 3 of the [[URL Shortener - Engineering Notes|Engineering Notes]].
+`GET /alive` exists in Development only. Outside Development, `GET /health` answers only a call made to `localhost`, for the server's own check: through the public address it is a path that does not exist ([[URL-110]]; [[URL Shortener - Engineering Notes|Engineering Notes]], open question 3).
 
 ## Open questions
 
@@ -213,3 +215,6 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.16 | 2026-12-29 | After Aniki's review of [[URL-115]]: which links can be reported, the reports that stay open and the size of a page are accepted (§1, §1.5) |
 | 0.17 | 2026-12-29 | From [[URL-120]]: `type` leads to the explanation on the website, codes for `405` and `415`, and how a new code is added (§2) |
 | 0.18 | 2026-12-29 | From [[URL-121]]: the description of the public endpoints, the reference on the website and the checks that keep them the same (§1, §3). Open question 9 added |
+| 0.19 | 2026-12-29 | From [[URL-110]]: the health endpoints outside Development (§3) |
+| 0.20 | 2026-12-29 | From [[URL-129]]: the admin key reads one link at a time, on a path of its own (§1, §1.1, §4), `adminLinks_get` (§3) |
+| 0.21 | 2026-12-29 | From [[URL-114]]: Nginx's own `429` (§2) |

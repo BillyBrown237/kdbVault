@@ -2,14 +2,14 @@
 type: adr
 project: "[[URL Shortener]]"
 adr: "014"
-status: accepted
+status: superseded
 date: 2026-12-29
 deciders: [Aniki]
 tags: [url-shortener, adr]
 ---
 # ADR-014 · Protect the admin dashboard with Cloudflare Access
 
-**Status:** accepted · **Date:** 2026-12-29 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
+**Status:** superseded by [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale|ADR-017]] on 2026-12-29 · **Date:** 2026-12-29 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
 
 > Aniki decided the points under *Decided* on 2026-12-29, and accepted those under *Proposed* the same day, with the plan of [[URL-E05]].
 
@@ -24,7 +24,7 @@ The rest of the project has no accounts: programs call the API with keys, and vi
 - Nobody but Aniki gets in, and a stolen password alone is not enough
 - The admin key never reaches a browser
 - As little security code of our own as possible: established products first
-- One person operates it, on a server whose memory is shared ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]])
+- One person operates it, on a server whose memory is shared ([[URL-ADR-013 - Host version 1 on one VPS|ADR-013]])
 - It costs nothing beyond the VPS (NFR-006)
 
 ## Considered options
@@ -88,9 +88,9 @@ Facts read on 2026-12-29:
 
 - Tests: no token, an expired one, one made for another application and one of another person all get `403`, for a page and for an action, and the API is not called ([[URL-126]]).
 - From outside, a request that goes around Access gets nothing ([[URL-132]]).
-- [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]] is accepted with Cloudflare in front. If it is not, this ADR falls with it.
+- [[URL-ADR-013 - Host version 1 on one VPS|ADR-013]] is accepted with Cloudflare in front. If it is not, this ADR falls with it.
 - Checked when Access is set up: the second step works on the free plan. If it does not, the two-factor authentication of the Cloudflare account is the second step.
 
 ## Links
 
-- [[URL-126]] · [[URL-132]] · [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]] · [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS|ADR-015]] · [[URL Shortener - Threat Model|Threat model]] (T7, T23 to T26) · [[URL Shortener - Brief]] (NFR-015, NFR-016)
+- [[URL-126]] · [[URL-132]] · [[URL-ADR-013 - Host version 1 on one VPS|ADR-013]] · [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS|ADR-015]] · [[URL Shortener - Threat Model|Threat model]] (T7, T23 to T26) · [[URL Shortener - Brief]] (NFR-015, NFR-016)

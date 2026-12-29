@@ -2,7 +2,7 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: "0.12"
+version: "0.16"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -15,7 +15,7 @@ tags: [url-shortener, dpia]
 | **Status**     | Draft; legal review needed before launch                                                                                                                                                                                          |
 | **Owner**      | Aniki (controller)                                                                                                                                                                                                                |
 | **Frameworks** | Cameroon's 2024 law on personal data protection (verify text and implementing decrees); EU GDPR as the design baseline because the service is public and reachable from the EU; other users' countries to verify                  |
-| **Upstream**   | [[URL Shortener - Brief]] · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] (click records) · [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]] (hosting) |
+| **Upstream**   | [[URL Shortener - Brief]] · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] (click records) · [[URL-ADR-013 - Host version 1 on one VPS\|ADR-013]] (hosting) |
 
 > Engineering assessment, not legal advice.
 
@@ -23,7 +23,7 @@ tags: [url-shortener, dpia]
 
 A public URL shortener. Anyone can create a short link with the web form, with no account. Anyone can follow a short link. Following a link that was created with an API key creates a click record of coarse fields only ([[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]]). Following a link of the form creates none (Aniki, 2026-12-28). People and apps that Aniki gives an API key to, such as [[QR Platform]], create links and read statistics for their own links.
 
-Everything runs on one VPS rented by Aniki, behind Cloudflare: the web app and the redirects, the API, PostgreSQL and Redis ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]]).
+Everything runs on one VPS rented by Aniki: the web app and the redirects, the API, PostgreSQL and Redis ([[URL-ADR-013 - Host version 1 on one VPS|ADR-013]]).
 
 ## 2. Data subjects
 
@@ -40,22 +40,22 @@ Everything runs on one VPS rented by Aniki, behind Cloudflare: the web app and t
 | --- | --- | --- | --- | --- | --- | --- |
 | Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). The destination of a disabled link is kept (Aniki, 2026-12-28) | PostgreSQL and Redis (copy of active links) on the VPS; the backup | Aniki; the key holder for their own links |
 | Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | 12 months, then deleted by the API, once a day and each time it starts (Aniki, 2026-12-28; [[URL-107]]). The backup holds a deleted row longer (open question 7) | PostgreSQL on the VPS; the backup | Aniki; the key holder for their own links |
-| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Cloudflare derives the country from it | Legitimate interest | Raw IP only while Cloudflare, Nginx and the web app handle the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Redis until the rate-limit window ends, one hour after the first submission of a form. The form that creates links and the one that reports a link count apart ([[URL-113]], [[URL-115]]); never in the database, our logs or our traces | Cloudflare (processing); the VPS (processing, and the hash in Redis) | Nobody (automated) |
+| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); the web app looks up the country from it, in a database in its own memory ([[URL-ADR-018 - Look up the country in the web app with DB-IP Lite\|ADR-018]]). DB-IP, which publishes the database, receives nothing about visitors; Nginx counts the requests of each address in its memory, against floods ([[URL-114]]) | Legitimate interest | Raw IP only while Nginx and the web app handle the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Redis until the rate-limit window ends, one hour after the first submission of a form. The form that creates links and the one that reports a link count apart ([[URL-113]], [[URL-115]]); never in the database, our logs or our traces | The VPS (processing, and the hash in Redis) | Nobody (automated) |
 | Abuse report: the link, a reason chosen in a list, the time, and when it was dismissed ([[URL-115]]) | Nobody: it says nothing about who sent it, and there is no box to write in (Aniki, 2026-12-29) | Stop abusive links (FR-010) | Not personal data | No end date | PostgreSQL on the VPS; the backup | Aniki |
 | Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | PostgreSQL on the VPS; the backup | Aniki |
 | API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | PostgreSQL on the VPS; the backup | Automated |
 | Language chosen on the website: `en` or `fr`, in the cookie `NEXT_LOCALE` ([[URL-119]]) | Visitors who use the language switch | Keep the site in the language they chose | Not decided (open question 6) | One year, or until the visitor deletes it | The visitor's browser; the web app reads it with each request | Nobody (automated) |
-| Request logs that may include IP addresses | All | Our Nginx writes none (NFR-007, [[URL-122]]); Cloudflare's and the VPS provider's are their own | Providers' terms | Not checked | Each provider | Providers; Aniki through their dashboards |
+| Request logs that may include IP addresses | All | Our Nginx writes none in its access log (NFR-007, [[URL-122]]). Its error log would, so it is turned down for the shortener ([[URL-114]]; to be copied to the server). The VPS provider's logs are its own | Providers' terms | Not checked | Each provider | Providers; Aniki through their dashboards |
 
 ## 4. Recipients and processors
 
 | Party | Data | Purpose | Transfer notes |
 | --- | --- | --- | --- |
-| VPS provider (name not written down) | Everything stored: links, click records, key holders, key hashes; all request data in transit | Hosting | Region and data processing terms not checked (open question 2) |
-| Cloudflare (proxy) | All request data in clear: IP address, user agent, destinations typed in the form, API keys | Protection against floods, HTTPS, the visitor's country | Terms, logs and regions not checked (open question 2) |
+| Contabo (VPS provider) | Everything stored: links, click records, key holders, key hashes; all request data in transit | Hosting | Region: European Union, as its panel says. Its blog says that its EU servers are in Lauterbourg, France ([Contabo](https://contabo.com/blog/contabo-eu-data-centers-latency-gdpr/)), not confirmed for this one. Contabo is our processor only once a data processing agreement is concluded in its customer portal; without one it assumes that no personal data of other people is processed ([terms](https://contabo.com/en/legal/terms-and-conditions/) of December 2025, read 2026-12-29). **To conclude before launch** (open question 2) |
 | Backup storage (not chosen) | An encrypted copy of the database | Recovery (NFR-013) | Chosen in [[URL-123]] |
 | Cloudflare (Turnstile) | IP address, TLS fingerprint, user agent, and the site the visitor is on ([privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/), read 2026-12-28), sent by the visitor's browser: its script loads with the page, and the check runs when the form is sent. Our server sends only the token | Bot protection on the form (NFR-011) | Cloudflare says Turnstile doesn't access, store or transmit form entries ([developers.cloudflare.com/turnstile](https://developers.cloudflare.com/turnstile/)); Cloudflare is our processor for the check, and a controller of its own when it uses the same signals to improve Turnstile. No cookie banner (Aniki, 2026-12-28); the doubt that stays is in the [[URL Shortener - Threat Model\|threat model]], open question 2. Where the data goes was not checked |
 | Google (Safe Browsing) | 4-byte hash prefixes of destination URLs, never the full URL | Destination check (NFR-010) | Hash-prefix lookup chosen so full URLs, which may hold personal data, never leave the server |
+| Tailscale (planned, with the admin dashboard) | About Aniki only: the account's name, the devices, their addresses, and when they connect to the dashboard. It cannot read the traffic, so it sees no link, report or key | The private network ([[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale\|ADR-017]]) | It processes data in Canada, Germany, the United States and the United Kingdom ([privacy policy](https://tailscale.com/privacy-policy), read 2026-12-29). No data of visitors or key holders goes there |
 | API clients such as [[QR Platform]] | Details and aggregated statistics of their own links only | Their own features | No raw click rows are shared ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]]) |
 
 ## 5. Risks to individuals
@@ -82,6 +82,7 @@ Residual risk is low for privacy if [[URL-ADR-006 - Click records store coarse, 
 
 Before version 1 goes public:
 - a privacy notice and an abuse contact on the web page; the notice explains the click record and its 12 months, and Turnstile and links to Cloudflare's privacy addendum
+- the data processing agreement with Contabo concluded, in its customer portal
 - each processor's region and terms checked
 - a legal review of the obligations under Cameroon's 2024 law (for example, whether a declaration to the authority is needed)
 
@@ -90,7 +91,7 @@ Before version 1 goes public:
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
 | 1 | How long are raw click rows kept before they are deleted or reduced to daily totals? **Answered 2026-12-28:** 12 months, then deleted, with no totals kept | Aniki | Done |
-| 2 | Which provider and region is the VPS in, and do its data processing terms fit? And Cloudflare's, now that every request passes through it? Before 2026-12-29 this question was about Vercel, Render, Aiven and Upstash | Aniki | [[URL-122]] |
+| 2 | Which provider and region is the VPS in, and do its data processing terms fit? Before 2026-12-29 this question was about Vercel, Render, Aiven and Upstash. **Answered in part 2026-12-29:** Contabo, in the European Union (§4). Still open: conclude Contabo's data processing agreement and read it; find out what Contabo does with the data when the contract ends, which its terms were not found to say. Cloudflare is not part of this question: requests do not pass through it. It is used for Turnstile only (§4), and its terms are checked with the other processors' (§7) | Aniki | Before launch |
 | 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? **Answered 2026-12-28:** no, it is kept, to show what an abusive link pointed to and so that re-enabling stays possible | Aniki | Done |
 | 4 | Does Cameroon's 2024 law require a declaration for this processing? | Aniki | Before launch |
 | 5 | When a person asks for the erasure of a destination that holds their personal data, how is it erased? Disabling keeps it, and no endpoint erases it | Aniki | Before launch |
@@ -111,5 +112,9 @@ Before version 1 goes public:
 | 2026-12-28 | [[URL-108]]: a disabled link keeps its destination (§3, §6). Open question 3 answered, 5 added |
 | 2026-12-28 | [[URL-119]]: a cookie keeps the language a visitor chose (§3). Open question 6 added |
 | 2026-12-28 | [[URL-107]]: clicks are recorded, for links created with an API key only, and deleted after 12 months (§1, §3, §7). Open question 1 answered |
-| 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): §1, §3 and §4 rewritten for one server behind Cloudflare; Vercel, Render, Aiven and Upstash removed. Cloudflare now sees all traffic. Open question 2 reworded, 7 added |
+| 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS\|ADR-013]]): §1, §3 and §4 rewritten for one server behind Cloudflare; Vercel, Render, Aiven and Upstash removed. Cloudflare now sees all traffic. Open question 2 reworded, 7 added |
 | 2026-12-29 | [[URL-115]]: abuse reports are stored, with nothing about who sent them (§3, §5). The hash of the visitor counts them for an hour, as for links |
+| 2026-12-29 | The VPS provider is Contabo, in the European Union (Aniki): §4 filled in from its terms, and its data processing agreement added to what must be done before launch (§7). Open question 2 answered in part |
+| 2026-12-29 | Cloudflare no longer sees the requests ([[URL-ADR-013 - Host version 1 on one VPS\|ADR-013]]): §1, §3 and §4 changed, open question 2 shorter. It stays a processor for Turnstile. The country will be looked up on the server. Tailscale added for the planned dashboard, with Aniki's own data only ([[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale\|ADR-017]]) |
+| 2026-12-29 | Open question 2 reworded: it still asked about Cloudflare as if every request passed through it. Cloudflare is used for Turnstile only; nothing else changes |
+| 2026-12-29 | [[URL-114]]: where the country is looked up, the count per address in Nginx, and Nginx's error log (§3) |

@@ -69,4 +69,4 @@ All eight stories are Done. None of them is a Must, so the launch of version 1 d
 3. [[URL-132]]: the dashboard on the VPS, once [[URL-110]] and [[URL-122]] are done.
 4. [[URL-131]] stands alone, in the API's repository. It can come before all the others.
 
-Decisions: [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access|ADR-014]] (sign-in) · [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS|ADR-015]] (where it runs) · [[URL-ADR-016 - Alert Aniki about abuse reports with ntfy|ADR-016]] (alerts)
+Decisions: [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale|ADR-017]] (the private network and who gets in) · [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS|ADR-015]] (where it runs) · [[URL-ADR-016 - Alert Aniki about abuse reports with ntfy|ADR-016]] (alerts)

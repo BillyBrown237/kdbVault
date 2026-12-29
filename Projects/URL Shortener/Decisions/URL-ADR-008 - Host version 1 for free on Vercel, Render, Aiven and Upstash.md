@@ -11,7 +11,7 @@ tags: [url-shortener, adr, hosting]
 
 **Status:** superseded · **Date:** 2026-12-22 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
 
-> **Superseded on 2026-12-29 by [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]].** Aniki has a VPS and dropped free hosting. This record was never deployed.
+> **Superseded on 2026-12-29 by [[URL-ADR-013 - Host version 1 on one VPS|ADR-013]].** Aniki has a VPS and dropped free hosting. This record was never deployed.
 >
 > **Supersedes [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]].** Aniki chose Aiven instead of Neon for PostgreSQL on 2026-12-22. Everything else is carried over from ADR-004 unchanged and is still Aniki's to accept.
 >

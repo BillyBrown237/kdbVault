@@ -23,7 +23,9 @@ Architecture decision records in the options-considered format. An accepted ADR 
 | [[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]] | Start the web app and the backend separately | accepted |
 | [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]] | The web app reaches Redis only through the API | accepted |
 | [[URL-ADR-012 - Organise the web app by feature with next-intl and Zustand\|ADR-012]] | Organise the web app by feature with next-intl and Zustand | accepted |
-| [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]] | Host version 1 on one VPS behind Cloudflare | proposed |
-| [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access\|ADR-014]] | Protect the admin dashboard with Cloudflare Access | accepted |
+| [[URL-ADR-013 - Host version 1 on one VPS\|ADR-013]] | Host version 1 on one VPS | accepted |
+| [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access\|ADR-014]] | Protect the admin dashboard with Cloudflare Access | superseded |
 | [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS\|ADR-015]] | Run the admin dashboard as its own app on the VPS | accepted |
 | [[URL-ADR-016 - Alert Aniki about abuse reports with ntfy\|ADR-016]] | Alert Aniki about abuse reports with ntfy | accepted |
+| [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale\|ADR-017]] | Put the admin dashboard on a private network with Tailscale | accepted |
+| [[URL-ADR-018 - Look up the country in the web app with DB-IP Lite\|ADR-018]] | Look up the country in the web app with DB-IP Lite | accepted |
