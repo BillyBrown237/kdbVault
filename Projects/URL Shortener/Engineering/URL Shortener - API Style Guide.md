@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.14"
+version: "0.16"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -23,7 +23,7 @@ The API has three kinds of callers. All of them use the same endpoints and the s
 | --- | --- | --- |
 | The web app | The web app key, a server-side secret that never reaches a browser | Create links from the form, look up a short code that a visitor opens, send click records, store abuse reports |
 | Key holders, such as [[QR Platform]] later | One key each, issued by Aniki | Create links, read details and statistics, change destinations and disable links. Only for the links created with their key |
-| Aniki | The admin key | Block any link, list abuse reports, issue and revoke keys |
+| Aniki | The admin key | Block any link, list and dismiss abuse reports, issue and revoke keys |
 
 Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table|ADR-007]] and the [[URL Shortener - Threat Model|threat model]] (asset A4).
 
@@ -40,11 +40,11 @@ Sources: [[URL-ADR-005 - Next.js web app on Vercel|ADR-005]], [[URL-ADR-007 - QR
 | Errors | RFC 9457 problem details with a stable `code` (§2) | Template; [[URL-105]], [[URL-111]] |
 | Languages | `title` and `detail` of an error are in English or French, chosen with `Accept-Language` only; any other language, or none, gives English (Aniki, 2026-12-28). The answer has `Content-Language` and `Vary: Accept-Language`. Codes, field names, dates and numbers are the same in every language | FR-011, [[URL-118]] |
 | Idempotency | `Idempotency-Key` header on `POST /v1/links`, optional (Aniki, 2026-12-25). A repeat with the same key and the same destination returns the same link, with the same `201`, and creates nothing. The key is kept as long as the link, and it counts per API key: two API keys may use the same value. The same key with another destination gets `422` (`idempotency.key_reused`). A key is 1 to 255 visible ASCII characters with no space. Without the header, every request creates a link | FR-008, [[URL-105]] |
-| Rate limits | Per key; `429` with `Retry-After`. 60 calls a minute for a key holder's key and for the admin key, 600 for the web app's key (Aniki, 2026-12-25). The web app's lookups of redirects are counted apart, 6,000 a minute (*proposed*), and so are the clicks it records, 6,000 a minute (Aniki, 2026-12-28). These counts are kept in the memory of the API instance. **Per visitor of the web form:** 20 links an hour (Aniki, 2026-12-26), counted in Redis; the answer is `429` with a code of its own. All the values are settings | NFR-008, NFR-012, [[URL-111]], [[URL-113]] |
-| Pagination | Cursor based (`limit`, `cursor` → `items`, `nextCursor`). Version 1 has one paged list: `GET /v1/reports`. `GET /v1/api-keys` returns every key in `items` with no cursor, because there are only a handful | Template; [[URL-111]] |
+| Rate limits | Per key; `429` with `Retry-After`. 60 calls a minute for a key holder's key and for the admin key, 600 for the web app's key (Aniki, 2026-12-25). The web app's lookups of redirects are counted apart, 6,000 a minute (*proposed*), and so are the clicks it records, 6,000 a minute (Aniki, 2026-12-28). These counts are kept in the memory of the API instance. **Per visitor of the website:** 20 links an hour (Aniki, 2026-12-26) and 10 abuse reports an hour (Aniki, 2026-12-29), each counted apart in Redis; the answer is `429` with a code of its own. All the values are settings | NFR-008, NFR-012, [[URL-111]], [[URL-113]], [[URL-115]] |
+| Pagination | Cursor based (`limit`, `cursor` → `items`, `nextCursor`). Version 1 has one paged list: `GET /v1/reports`, with 50 items a page by default and 100 at most (Aniki, 2026-12-29). `nextCursor` is `null` on the last page. `GET /v1/api-keys` returns every key in `items` with no cursor, because there are only a handful | Template; [[URL-111]], [[URL-115]] |
 | Updates | `PATCH` with JSON Merge Patch (*proposed*, as in [[QR Platform - API Style Guide\|QR Platform's guide]]; built in [[URL-112]]). The body is sent as `application/json` or `application/merge-patch+json`. A field that cannot be changed is refused with `400`, never ignored (Aniki, 2026-12-29) | [[URL-112]] |
 | Concurrency | `ETag` / `If-Match`. *Proposed for version 1:* not required, and the last change wins, because only one key can change a link | Template |
-| Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006, and `X-Visitor-Hash` on `POST /v1/links` holds a salted hash. A value that does not look like one, such as an address, is refused. Logs never hold an API key or the query string of a destination URL | NFR-007, NFR-008; [[Engineering Standards]] §3.1 |
+| Privacy | The API never receives a visitor's IP address or user agent: the click endpoint accepts only the fields of ADR-006, and `X-Visitor-Hash` on `POST /v1/links` and `POST /v1/reports` holds a salted hash. A value that does not look like one, such as an address, is refused. Logs never hold an API key or the query string of a destination URL | NFR-007, NFR-008; [[Engineering Standards]] §3.1 |
 | Destinations | The API never fetches a destination URL | Threat T14 |
 | Documentation | The built-in OpenAPI document (§3). The documentation people read will be on the website, not served by the API (Aniki, 2026-12-28) | FR-012, [[URL-120]], [[URL-121]] |
 
@@ -88,6 +88,16 @@ Built in [[URL-107]]. The web app records, the owner of a link reads.
 - **The last 12 months:** older clicks are deleted (Aniki, 2026-12-28).
 - **A list holds 100 values at most** (Aniki, 2026-12-28); the clicks of all the others are together under `(other)`. Without this, made-up referrers could make an answer grow without end.
 
+### 1.5 Abuse reports
+
+Built in [[URL-115]]. The website sends them, Aniki reads them.
+
+- **To send:** `shortCode` and `reason`, which is `phishing`, `malware`, `spam` or `other` (Aniki, 2026-12-29). Any other field is refused, so that a report never says who sent it.
+- **Only an active link** can be reported. A disabled, a blocked and an unknown link get the same `404` (Aniki, 2026-12-29).
+- **To read:** `shortCode`, `destinationUrl`, `state`, `reason` and `reportedAt`, the oldest first. The destination and the state are those the link has now.
+- **A report is open** until its link is blocked or Aniki dismisses it (Aniki, 2026-12-29). The reports of a link that its owner disabled stay open (Aniki, 2026-12-29). A report that arrives after a dismissal is open.
+- **To dismiss:** `POST /v1/links/{shortCode}/reports/dismiss` closes every open report of a link, which keeps working. The answer holds `shortCode` and `dismissedReports`, a number; repeating the call gives `0`.
+
 ## 2. Error catalog
 
 Every error is `application/problem+json` (RFC 9457):
@@ -106,7 +116,7 @@ Every error is `application/problem+json` (RFC 9457):
 
 - Clients switch on `code`, never on `title` or `detail`. A code never changes meaning once published. The two texts are for people: a client may show them as they are ([[URL-118]]).
 - When fields are refused, `detail` gives the reason of each in words, one sentence per field, and `errors` gives the same reasons as codes ([[URL-118]]).
-- A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the headers: under `idempotencyKey`, `idempotencyKey.invalid` and `idempotencyKey.too_long`; under `visitorHash`, `visitorHash.invalid`. For a click, which only the web app sends: `shortCode.invalid`, `clickedAt.invalid`, `country.invalid`, `deviceType.required`, `browser.invalid`, `operatingSystem.invalid`, `referrerDomain.invalid` and `isBot.required` ([[URL-107]]).
+- A validation error lists each field in `errors` with a reason code, so the web form can show "the reason from the API" ([[URL-109]], scenario 2). Reason codes for a destination, under the field `destinationUrl` (built in [[URL-105]]): `destination.required`, `destination.not_absolute_url` (a relative path, no scheme, not a URL, or a host that looks like an IP address and is not one, such as `192.168.1.300`), `destination.scheme_not_allowed` (any scheme but `http` and `https`), `destination.own_domain` (the shortener's own domain or a name under it, also when written with a final dot) and `destination.too_long` (more than 2048 characters). They cover the cases of FR-003. For the headers: under `idempotencyKey`, `idempotencyKey.invalid` and `idempotencyKey.too_long`; under `visitorHash`, `visitorHash.invalid`. For a click, which only the web app sends: `shortCode.invalid`, `clickedAt.invalid`, `country.invalid`, `deviceType.required`, `browser.invalid`, `operatingSystem.invalid`, `referrerDomain.invalid` and `isBot.required` ([[URL-107]]). For a report: `shortCode.invalid` and `reason.required`; for the list of reports: `limit.invalid` and `cursor.invalid` ([[URL-115]]).
 - A body that cannot be read (cut JSON, a value of the wrong type, a field that the call refuses, no body) gets `validation.failed` with no `errors`. A path that does not exist gets `resource.not_found`. The framework answers `405` and `415` by itself, as problem details with no `code` for now; their texts are explained in both languages like the others ([[URL-120]] decides their codes).
 - The `type` URL format is *proposed*; the page behind it will be on the website ([[URL-120]]). `<domain>` is the service's domain, which is not bought yet (Brief open question 7). Until then the API sends the framework's default `type` for each status, and `instance` holds the path of the request without its query string.
 - A failure nobody expected, such as a database that is down, gets `500` with `service.unexpected_error`. The answer says nothing about the cause, in development too: the exception is in the log.
@@ -118,7 +128,7 @@ Every error is `application/problem+json` (RFC 9457):
 | `auth.required` | 401 | No key, an unknown key or a revoked key | FR-007; [[URL-111]] scenario 2 |
 | `auth.forbidden` | 403 | A valid key called an endpoint reserved for another kind of key | *Proposed* |
 | `idempotency.key_reused` | 422 | This API key already used the `Idempotency-Key` to create a link with another destination. Nothing is stored. The comparison is with the link's current destination: after a change, the original request gets this error too ([[URL-112]]) | FR-008; [[URL-105]] (Aniki, 2026-12-25) |
-| `resource.not_found` | 404 | The link doesn't exist, or it was created with another key. The response is the same in both cases. On the lookup: no active link has this short code | [[URL-106]] scenario 3, [[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3 |
+| `resource.not_found` | 404 | The link doesn't exist, or it was created with another key. The response is the same in both cases. On the lookup and on a report: no active link has this short code | [[URL-106]] scenario 3, [[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3 |
 | `link.not_active` | 409 | The link is disabled or blocked, so its destination cannot be changed | FR-009; [[URL-112]] (Aniki, 2026-12-28 and 2026-12-29) |
 | `link.change_incomplete` | 503 | The new destination is saved, but Redis could not be told and may still send visitors to the old one. Repeat the call until it succeeds. `Retry-After` says when | FR-009; [[URL-112]] (Aniki, 2026-12-29) |
 | `safety.destination_blocked` | 422 | Google Safe Browsing lists the destination, a folder above it or its domain. Nothing is stored. The `detail` says "may be unsafe" and credits Google, as its terms require; a client that shows this refusal to people must do the same | NFR-010; [[URL-116]] scenario 1 (Aniki, 2026-12-28) |
@@ -126,7 +136,7 @@ Every error is `application/problem+json` (RFC 9457):
 | `safety.check_unavailable` | 503 | The Safe Browsing check could not run, so nothing is created or changed. `Retry-After` says when to try again | NFR-010; [[URL-116]] scenario 4 (Aniki, 2026-12-28) |
 | `link.disable_incomplete` | 503 | The link is disabled in the database, but Redis could not be told and may bring it back. Repeat the call until it succeeds. `Retry-After` says when | FR-005; [[URL-108]] (Aniki, 2026-12-28) |
 | `rate_limit.exceeded` | 429 | The key reached its rate limit. `Retry-After` says when to try again | NFR-012; [[URL-111]] scenario 4 |
-| `rate_limit.visitor_exceeded` | 429 | This visitor of the web form created too many links in an hour. Nothing is stored. `Retry-After` says when to try again. Only the web app's key can get it | NFR-008; [[URL-113]] scenario 1 |
+| `rate_limit.visitor_exceeded` | 429 | This visitor of the website created too many links, or sent too many reports, in an hour. Nothing is stored. `Retry-After` says when to try again. Only the web app's key can get it | NFR-008; [[URL-113]] scenario 1, [[URL-115]] scenario 3 |
 | `service.unavailable` | 503 | The API cannot check keys yet: it has just started, or it cannot read them from its database. `Retry-After` says when to try again | *Proposed*; built in [[URL-111]] |
 | `service.unexpected_error` | 500 | The request failed for a reason that is not in the request. Nothing is said about the cause | *Proposed*; built on 2026-12-26, in the review of [[URL-106]] |
 
@@ -134,7 +144,7 @@ Every error is `application/problem+json` (RFC 9457):
 Every endpoint has an `operationId`, examples and its error codes; breaking changes fail CI.
 
 - The API project already references `Microsoft.AspNetCore.OpenApi` 11.0.1. It serves the document at `/openapi/v1.json`, in Development only (`Program.cs`, read 2026-12-22).
-- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `links_get`, `links_update`, `links_disable`, `redirects_get`, `clicks_record`, `statistics_get`.
+- `operationId` format (*proposed*): resource, underscore, action, such as `links_create` and `links_disable`. The first ones exist: `apiKeys_issue`, `apiKeys_list`, `apiKeys_revoke`, `links_create`, `links_get`, `links_update`, `links_disable`, `redirects_get`, `clicks_record`, `statistics_get`, `reports_create`, `reports_list`, `reports_dismiss`.
 - The website will show a reference made from this description, for the public endpoints only ([[URL-121]]).
 - The breaking-change check is not automated yet: CI exists since [[URL-104]] but has no such step.
 
@@ -151,8 +161,9 @@ The paths are *proposed*. What each endpoint does, and who may call it, comes fr
 | `GET /v1/links/{shortCode}/statistics` | The owner's key | Returns total clicks, clicks per day, and counts by country, device type, browser, operating system and referrer domain, over the last 12 months. Bots are left out by default. The web app's key and the admin key get `403`. Built in [[URL-107]]; §1.4 has the details | [[URL-107]] |
 | `GET /v1/redirects/{shortCode}` | Web app key only | The lookup of the redirect: returns the destination of an active link, from Redis or else from PostgreSQL. Unknown and disabled codes get `404`. Built in [[URL-106]]; §1.3 has the details | [[URL-106]] |
 | `POST /v1/clicks` | Web app key only (threat T17) | Stores one click record with exactly the fields of ADR-006. Returns `204`. Built in [[URL-107]]; §1.4 has the details | [[URL-107]] |
-| `POST /v1/reports` | Web app key, after the Turnstile check on the server | Stores an abuse report: the short link and a reason. No reporter identity | [[URL-115]] |
-| `GET /v1/reports` | Admin key | Lists open reports: link, destination, reason and time | [[URL-115]] |
+| `POST /v1/reports` | Web app key, after the Turnstile check on the server | Stores an abuse report: the short code and a reason. No reporter identity. Returns `204`. The web app also sends `X-Visitor-Hash`, for the limit per visitor. Built in [[URL-115]]; §1.5 has the details | [[URL-115]] |
+| `GET /v1/reports` | Admin key | Lists open reports, a page at a time: link, destination, state, reason and time. Built in [[URL-115]] | [[URL-115]] |
+| `POST /v1/links/{shortCode}/reports/dismiss` | Admin key | Closes the open reports of a harmless link. Returns `200` with how many. Built in [[URL-115]] | [[URL-115]] |
 | `POST /v1/api-keys` | Admin key | Issues a key from `name` and `kind`. Returns `201` with the key, shown this once | [[URL-111]] |
 | `GET /v1/api-keys` | Admin key | Lists every key: id, name, kind and dates | [[URL-111]] |
 | `POST /v1/api-keys/{id}/revoke` | Admin key | Revokes a key. It stops working at once on the API instance that answered | [[URL-111]] |
@@ -192,3 +203,5 @@ The health endpoints exist only in Development unless the code enables them else
 | 0.12 | 2026-12-28 | After Aniki's review of [[URL-107]]: the limit of the clicks, who reads a link and the 100 values of a list are accepted (§1, §1.4, §4) |
 | 0.13 | 2026-12-28 | From [[URL-112]]: changing a destination as built (§1, §4), the mark in Redis renamed `forgotten` (§1.3), `link.not_active` and `link.change_incomplete` (§2), `links_update` (§3). Open question 4 answered |
 | 0.14 | 2026-12-29 | After Aniki's review of [[URL-112]]: its error codes, who may change a link and the refusal of other fields are accepted (§1, §2, §4) |
+| 0.15 | 2026-12-29 | From [[URL-115]]: abuse reports as built (§1.5, §4), their limit per visitor and the paged list (§1), their reason codes and the wider meaning of `rate_limit.visitor_exceeded` (§2), three operation ids (§3) |
+| 0.16 | 2026-12-29 | After Aniki's review of [[URL-115]]: which links can be reported, the reports that stay open and the size of a page are accepted (§1, §1.5) |

@@ -2,7 +2,7 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: "0.16"
+version: "0.17"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -98,7 +98,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 
 | # | Element | Threat (STRIDE) | L | I | Mitigations | Residual |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Form, API | Abuse: phishing or malware links created through the free form | H | H | Destination checked against Google Safe Browsing before a link is created; listed destinations refused (NFR-010, [[URL-116]]): built, and while Google cannot be reached no link is created. A page that Google does not list yet still gets a link, and a link is not checked again unless its destination changes: a change passes the same check, so a clean link cannot be turned into a listed one ([[URL-112]]). Turnstile challenge on the form (NFR-011, [[URL-117]]): built, and while Cloudflare cannot be reached the form creates nothing. Rate limit per visitor, 20 links an hour, counted by the API (NFR-008, [[URL-113]]); it is off while Redis is down, and someone with many addresses gets around it. Report link and abuse contact (FR-010, [[URL-115]]). Aniki blocks links ([[URL-108]]): built; visitors get the not-found page within 30 seconds, and the owner cannot undo it | M |
+| T1 | Form, API | Abuse: phishing or malware links created through the free form | H | H | Destination checked against Google Safe Browsing before a link is created; listed destinations refused (NFR-010, [[URL-116]]): built, and while Google cannot be reached no link is created. A page that Google does not list yet still gets a link, and a link is not checked again unless its destination changes: a change passes the same check, so a clean link cannot be turned into a listed one ([[URL-112]]). Turnstile challenge on the form (NFR-011, [[URL-117]]): built, and while Cloudflare cannot be reached the form creates nothing. Rate limit per visitor, 20 links an hour, counted by the API (NFR-008, [[URL-113]]); it is off while Redis is down, and someone with many addresses gets around it. Report page (FR-010, [[URL-115]]): built, behind the same challenge, with 10 reports an hour per visitor; nothing tells Aniki that a report arrived, so the list must be looked at. The abuse contact is still to add. Aniki blocks links ([[URL-108]]): built; visitors get the not-found page within 30 seconds, and the owner cannot undo it | M |
 | T2 | Short domain | Abuse leading to blocklisting of the domain (A2) | M | H | T1's mitigations. Weekly manual check of the domain's Safe Browsing status (Google Transparency Report) until it is automated. Destinations on other URL shorteners refused, so a chain can't hide the real destination (NFR-010): built with a public list of 255 domains, which misses a shortener that is not on it | M |
 | T3 | Redirect route, form, Redis | **D**enial of service: floods of random codes or form posts fill the server (A6) | M | H | Cloudflare's DDoS protection, its one rate-limit rule, and a limit per address in Nginx ([[URL-114]], not built). An in-memory cache in the web app for hot and unknown codes cuts the calls to the API. Built in [[URL-106]]: 30 seconds, 5,000 codes at most. It helps when the same code is asked for again; a flood of different codes still costs one API call, one Redis read and one database query each, so the limits in front are what stops that. Lookups have a rate limit of their own, 6,000 a minute (open question 7): beyond it every link the web app does not remember answers "try again", while the form keeps working. Each container has a memory limit, so that one cannot take the others down ([[URL-110]], not built) | M |
 | T4 | API | **S**poofing: calls without a valid key, or key guessing | M | H | Every call needs a key (FR-007). Keys are long random secrets, stored hashed, shown once. Unknown keys get `401` before any database work ([[URL-111]]) | L |
@@ -128,7 +128,7 @@ Delivered through the [[URL Shortener - Brief|Brief]]'s requirements:
 - **NFR-010:** every new destination is checked before a link is created. Version 1 uses Safe Browsing v5 hash-prefix lookups, so only 4-byte hash prefixes leave the server. Listed destinations and destinations on other URL shorteners are refused. If the check can't run, creation is refused with "try again later".
 - **NFR-011:** the form requires a Cloudflare Turnstile challenge, verified on the server before the API is called.
 - **NFR-012:** two-factor authentication on every hosting and source account; separate, rotatable web app and admin keys; no secret in the repository.
-- **FR-010:** anyone can report a short link from the site; Aniki reviews reports and disables links.
+- **FR-010:** anyone can report a short link from the site; Aniki reviews reports, then blocks the link or dismisses them.
 - **Existing requirements:** FR-003 (destination rules), FR-007 (keys), NFR-006 (secrets), NFR-007 (no personal data in logs) and NFR-008 (form rate limit).
 - **Design rules without their own ID:**
   - The API never fetches destination URLs (T14).
@@ -188,3 +188,4 @@ Facts behind these choices (read 2026-12-21):
 | 2026-12-28 | [[URL-107]]: clicks are recorded and read (T8, T16, T17), with what the bot flag does not stop | Draft; ratings were not reassessed |
 | 2026-12-28 | [[URL-112]]: a destination can be changed, with the same check as a new one (T1, T8) | Draft; ratings were not reassessed |
 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): assets A2, A3 and A6, the diagram and the boundaries redrawn, T3, T5, T6, T9, T10 and T19 updated, T20 to T22 added, two accepted risks replaced, open question 3 closed | Draft; the ratings of T19 to T22 are proposals; none of the new mitigations is built yet |
+| 2026-12-29 | [[URL-115]]: the report page and the list of reports are built (T1), with what they do not do | Draft; ratings were not reassessed |

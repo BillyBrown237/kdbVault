@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: "0.15"
+version: "0.16"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -52,7 +52,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | FR-007  | Every API call needs an API key. In version 1 Aniki issues keys by hand; keys are shown once and stored only as hashes                                                                                                                             | Must     | Integration test; database review                                           |
 | FR-008  | An API client with a key creates links through the API, with an idempotency key so a retried request never creates a second link                                                                                                                   | Must     | Integration test                                                            |
 | FR-009  | An API client with a key changes the destination of its own links; redirects use the new one within 30 seconds                                                                                                                                      | Should   | Integration test                                                            |
-| FR-010  | Anyone can report a short link as abusive from the site; Aniki lists reports and disables links ([[URL Shortener - Threat Model\|threat model]], T1)                                                                                               | Should   | Integration test                                                            |
+| FR-010  | Anyone can report a short link as abusive from the site; Aniki lists reports, then blocks the link or dismisses them ([[URL Shortener - Threat Model\|threat model]], T1)                                                                                               | Should   | Integration test                                                            |
 | FR-011 | The API explains its errors in English or in French, following the `Accept-Language` header, and in English for any other language. Each refused field is explained in words. The `code` never changes with the language | Should | Integration test; a unit test that both languages hold every text |
 | FR-012 | The website documents the API for key holders: a reference of the public endpoints, and a page for each error, to which the error itself points | Should | Tests in the web repository; a check that each error has its page |
 | FR-013 | The website is in English and in French: the form and its messages, the pages a visitor of a short link can get, and the documentation of the API | Should | Component tests; reading both languages on a phone and a desktop |
@@ -131,3 +131,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.13 | 2026-12-28 | Aniki's decisions ([[URL-107]]): statistics cover the last 12 months (FR-004), and links of the form have none. Open question 4 answered |
 | 0.14 | 2026-12-28 | Aniki's decision ([[URL-112]]): a changed destination is checked like a new one. NFR-010 changed |
 | 0.15 | 2026-12-29 | Aniki's decisions: version 1 runs on his VPS instead of free hosting, short links are on `go.dekoubrown.dev`, GitHub Actions deploys, and QR Platform will share the server ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]). NFR-005, NFR-006 and NFR-009 changed; NFR-013 (backups) and NFR-014 (closed server) added, proposed by Claude. Open questions 3, 7, 9 to 12 updated, 15 added |
+| 0.16 | 2026-12-29 | Aniki's decision ([[URL-115]]): the reports of a harmless link can be dismissed. FR-010 changed |

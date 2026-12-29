@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.32"
+version: "0.34"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-29
@@ -54,6 +54,8 @@ The standard asks for this note from tier M. It was added to this tier S project
 
 **State on 2026-12-28, after [[URL-112]] (in review; pushed on 2026-12-29, and Aniki reads the CI result):** in the API repository 367 unit tests and 114 integration tests. The new ones cover who may change which link, the refused destinations, a link that is stopped or stops during the change, a lookup that ends after the change, a repeated creation, and Redis stopped during the call. Breaking the rules on purpose, 17 times, made tests fail each time. The web repository's tests are unchanged.
 
+**State on 2026-12-29, after [[URL-115]] (in review; pushed in both repositories, and Aniki reads the CI results):** in the API repository 392 unit tests and 123 integration tests. The new ones cover what a report may hold, that nothing about its sender is stored or logged, which links can be reported, who may read and dismiss, the reports' own limit, and the paged list. The web repository has 460 tests; the 77 new ones cover the report page in both languages, which short links are ours, each answer of the API, and the links every page has. Breaking the rules on purpose, 11 times in the API and 12 times in the web app, made tests fail each time.
+
 ## 1. What we optimize for
 
 Four properties must never break. Each has its own tests (§3), and those tests are never skipped.
@@ -71,7 +73,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- | --- |
 | Unit | xUnit 2.9.3 with its own `Assert`, in `tests/UrlShortener.Api.Tests`. No containers, so they run in seconds | Destination rules (FR-003), short code generation and the retry after a collision (NFR-004), key hashing (FR-007), grouping of statistics (FR-004) |
 | Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
-| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]), the languages ([[URL-119]]) |
+| Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]), the languages ([[URL-119]]), the report page ([[URL-115]]) |
 | End to end | None automated yet. The web app and the backend live and start apart ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]), so no automated test crosses the web app and the API. The whole path is proven by hand, with both running (Aniki, 2026-12-26). A manual test of the form on a phone and a desktop (FR-001). No browser tool for now (Aniki, 2026-12-25) | Shorten a URL on the form, open the short link, land on the destination |
 | Load | None in version 1: no requirement sets a throughput or speed target. One check by hand: a short link opened while the API is stopped redirects or shows the "try again" page, and redirects once the API is back (NFR-005, [[URL-114]] scenario 2) | — |
 | Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
@@ -83,7 +85,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- | --- |
 | A short link keeps redirecting, and its code is never reused | Web app tests and the API's integration tests, each for its half: redirect of a link in Redis, redirect after a miss, redirect with Redis stopped, unknown and disabled codes return not-found ([[URL-106]] scenarios 1 to 4, [[URL-108]] scenario 1), and a changed link goes to its new destination ([[URL-112]] scenario 1). A collision gets a new code, the database refuses a duplicate, and a disabled link's code is never issued again ([[URL-105]] scenario 4, [[URL-102]] scenario 2, [[URL-108]] scenario 2) | Every push once CI exists; locally before any change on the critical path |
 | A key never reads or changes another key's links | Integration: for every endpoint that takes a link, a second key gets `404` ([[URL-107]] scenario 3, [[URL-108]] scenario 3, [[URL-111]] scenario 3, [[URL-112]] scenario 3). No key, an unknown key and a revoked key get `401` ([[URL-111]] scenario 2) | Every push |
-| No IP address, full user agent or full referrer URL is kept | Integration: after clicks sent with a known IP address and user agent, search the click rows, the Redis keys and the logs for them ([[URL-107]] scenario 4). Unit: the API removes the caller's address and user agent from its spans, and the web app every query string ([[URL-106]]). The web app sends the API a hash and never the address, the API refuses an address, and neither the address nor the hash is in a log ([[URL-113]]). Manual: look at one redirect's trace in the dashboard ([[URL-106]] scenario 5); search the database, Redis, the logs and the traces after form submissions ([[URL-113]] scenario 3), because no automated test crosses the two repositories | Every push; the trace review before launch |
+| No IP address, full user agent or full referrer URL is kept | Integration: after clicks sent with a known IP address and user agent, search the click rows, the Redis keys and the logs for them ([[URL-107]] scenario 4). Unit: the API removes the caller's address and user agent from its spans, and the web app every query string ([[URL-106]]). The web app sends the API a hash and never the address, the API refuses an address, and neither the address nor the hash is in a log ([[URL-113]]). An abuse report holds nothing about its sender ([[URL-115]] scenario 1). Manual: look at one redirect's trace in the dashboard ([[URL-106]] scenario 5); search the database, Redis, the logs and the traces after form submissions ([[URL-113]] scenario 3), because no automated test crosses the two repositories | Every push; the trace review before launch |
 | A refused destination never gets a link | Unit: one case per bad destination of [[URL-105]] scenario 2. Integration: a Safe Browsing test URL, a destination on another shortener, and the check being unreachable are all refused, and nothing is stored ([[URL-116]] scenarios 1, 3 and 4), with a stand-in for Google. The same three cases for a changed destination ([[URL-112]]) | Every push |
 
 ## 4. Quality gates
@@ -156,3 +158,5 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.30 | 2026-12-28 | State after [[URL-112]] |
 | 0.31 | 2026-12-29 | [[URL-112]] is pushed: CI runs its tests for the first time |
 | 0.32 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): the checks before launch now cover the server's ports, a restore and a rollback (§3 to §5) |
+| 0.33 | 2026-12-29 | State after [[URL-115]] |
+| 0.34 | 2026-12-29 | [[URL-115]] is pushed: CI runs its tests for the first time |

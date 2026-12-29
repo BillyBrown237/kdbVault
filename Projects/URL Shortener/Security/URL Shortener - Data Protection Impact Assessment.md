@@ -2,7 +2,7 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: "0.11"
+version: "0.12"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -40,7 +40,8 @@ Everything runs on one VPS rented by Aniki, behind Cloudflare: the web app and t
 | --- | --- | --- | --- | --- | --- | --- |
 | Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). The destination of a disabled link is kept (Aniki, 2026-12-28) | PostgreSQL and Redis (copy of active links) on the VPS; the backup | Aniki; the key holder for their own links |
 | Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | 12 months, then deleted by the API, once a day and each time it starts (Aniki, 2026-12-28; [[URL-107]]). The backup holds a deleted row longer (open question 7) | PostgreSQL on the VPS; the backup | Aniki; the key holder for their own links |
-| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Cloudflare derives the country from it | Legitimate interest | Raw IP only while Cloudflare, Nginx and the web app handle the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Redis until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Cloudflare (processing); the VPS (processing, and the hash in Redis) | Nobody (automated) |
+| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Cloudflare derives the country from it | Legitimate interest | Raw IP only while Cloudflare, Nginx and the web app handle the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Redis until the rate-limit window ends, one hour after the first submission of a form. The form that creates links and the one that reports a link count apart ([[URL-113]], [[URL-115]]); never in the database, our logs or our traces | Cloudflare (processing); the VPS (processing, and the hash in Redis) | Nobody (automated) |
+| Abuse report: the link, a reason chosen in a list, the time, and when it was dismissed ([[URL-115]]) | Nobody: it says nothing about who sent it, and there is no box to write in (Aniki, 2026-12-29) | Stop abusive links (FR-010) | Not personal data | No end date | PostgreSQL on the VPS; the backup | Aniki |
 | Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | PostgreSQL on the VPS; the backup | Aniki |
 | API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | PostgreSQL on the VPS; the backup | Automated |
 | Language chosen on the website: `en` or `fr`, in the cookie `NEXT_LOCALE` ([[URL-119]]) | Visitors who use the language switch | Keep the site in the language they chose | Not decided (open question 6) | One year, or until the visitor deletes it | The visitor's browser; the web app reads it with each request | Nobody (automated) |
@@ -63,7 +64,7 @@ Everything runs on one VPS rented by Aniki, behind Cloudflare: the web app and t
 | --- | --- | --- | --- | --- |
 | A visitor is identified from click records | Low | Low | Coarse fields only, no IP address, user agent, city or visitor identifier (NFR-007); checked by review | Low |
 | Personal data inside destination URLs is exposed | Medium | Medium | No public listing of links; only the owning key holder reads details; destinations are never logged | Low |
-| Phishing or malware links harm visitors | Medium | High | Rate limit on the form (NFR-008); Aniki can block any link ([[URL-108]], built); abuse contact on the site; [[URL Shortener - Threat Model\|threat model]] to fill before launch | Medium until the threat model is done |
+| Phishing or malware links harm visitors | Medium | High | Rate limit on the form (NFR-008); Aniki can block any link ([[URL-108]], built); anyone can report a link on the site ([[URL-115]], built); abuse contact on the site; [[URL Shortener - Threat Model\|threat model]] to fill before launch | Medium until the threat model is done |
 | Providers' logs hold IP addresses beyond our control | Certain | Low | Our own code never logs IP addresses; choose regions; read each processor's terms | Low |
 | Database breach | Low | Low | No direct identifiers in click rows; API keys stored as hashes; the database has no public port (NFR-014); backups encrypted (NFR-013); secrets only on the server | Low |
 
@@ -111,3 +112,4 @@ Before version 1 goes public:
 | 2026-12-28 | [[URL-119]]: a cookie keeps the language a visitor chose (§3). Open question 6 added |
 | 2026-12-28 | [[URL-107]]: clicks are recorded, for links created with an API key only, and deleted after 12 months (§1, §3, §7). Open question 1 answered |
 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): §1, §3 and §4 rewritten for one server behind Cloudflare; Vercel, Render, Aiven and Upstash removed. Cloudflare now sees all traffic. Open question 2 reworded, 7 added |
+| 2026-12-29 | [[URL-115]]: abuse reports are stored, with nothing about who sent them (§3, §5). The hash of the visitor counts them for an hour, as for links |
