@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.34"
+version: "0.36"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-29
@@ -121,6 +121,7 @@ Versions are what the repository holds on 2026-12-22.
 | --- | --- | --- |
 | `UrlShortener`: local folder `~/RiderProjects/UrlShortner`. Remote: `BillyBrown237/UrlShortener-api` on GitHub, private, added on 2026-12-25. Branches: `develop` (working), `staging` (pre-production, not created yet) and `main` (production) | `UrlShortener.slnx` with `UrlShortener.AppHost` at the root, `src/UrlShortener.ServiceDefaults`, `src/UrlShortener.Api`, `tools/UrlShortener.Keys`, `tests/UrlShortener.Api.Tests` and `tests/UrlShortener.AppHost.Tests`. Its README shows the layout and where each story lands | The API's container image and its deployment ([[URL-110]]) |
 | `UrlShortener-web`, the web app's own repository (Aniki, 2026-12-25): local folder `~/WebstormProjects/UrlShortener-web`, remote `BillyBrown237/UrlShortener-web` on GitHub. Since 2026-12-25 it holds the Next.js shell, committed as `0c0d7d8` and pushed. The form of [[URL-109]] is there since 2026-12-26, committed as `06329bc` and pushed, and the redirect of [[URL-106]], committed as `6ab050a` and pushed. The limit of [[URL-113]] is committed as `ffdb6f4` and pushed, the check of [[URL-117]] as `7d72f23`, and the removal of Redis from the web app as `49319e5`. The reasons of [[URL-116]] on the form are committed as `b820445` and pushed, and the two languages and the new structure of [[URL-119]] as `3512a17` and `a516ca5`. The clicks of [[URL-107]] are committed as `b8c7e59` and pushed. The report page of [[URL-115]] is committed as `9d6b5a0` and pushed, and the page of the API's errors of [[URL-120]] as `491a33d`. Branches as in the API repository (Aniki, 2026-12-25): `develop` (working), `staging` (pre-production, not created yet) and `main` (production, the default branch on GitHub) | The Next.js app ([[URL-109]]): `src/app` for routes, `src/features` for features, `src/server` for code that runs on the server only, `src/config` for the security headers, `src/messages` for texts. Its README shows the commands and the rules | The web app's container image and its deployment ([[URL-114]]) |
+| `UrlShortener-admin`, the admin dashboard's own repository ([[URL-ADR-015 - Run the admin dashboard as its own app on the VPS\|ADR-015]]): local folder `~/WebstormProjects/urlshortener-admin`, no remote yet. The project is set up since 2026-12-29 ([[URL-125]]), committed as `6133c7c`. Branches as in the other two: `develop` (working), `staging` (not created yet) and `main` (production) | The Next.js app of the dashboard ([[URL-E05]]), organised as the web app. Its README shows the commands and the rules | The dashboard's container image and its deployment ([[URL-132]]) |
 
 ## 5. Working locally
 
@@ -186,3 +187,4 @@ Versions are what the repository holds on 2026-12-22.
 | 0.32 | 2026-12-29 | After Aniki's review: [[URL-115]] is committed and pushed in both repositories (§4) |
 | 0.33 | 2026-12-29 | From [[URL-120]]: the page of the errors and how it is checked (§3) |
 | 0.34 | 2026-12-29 | After Aniki's review: [[URL-120]] is committed and pushed in both repositories (§4) |
+| 0.36 | 2026-12-29 | The repository of the admin dashboard, [[URL-125]] (§4) |
