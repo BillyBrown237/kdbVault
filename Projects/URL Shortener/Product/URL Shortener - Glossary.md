@@ -2,10 +2,10 @@
 type: glossary
 project: "[[URL Shortener]]"
 status: draft
-version: 0.4
+version: "0.5"
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [url-shortener, glossary]
 ---
 # URL Shortener - Glossary
@@ -33,6 +33,9 @@ tags: [url-shortener, glossary]
 | Statistics | What the click records of one link add up to. Only the key that created the link reads them |
 | Bot | A program that opens a link, recognised by its user agent. Its clicks are stored, and left out of the statistics unless asked for |
 | Free tier | A hosting provider's no-cost plan, with usage limits and, for some, sleep after idle time |
+| VPS | The rented server that runs version 1 since 2026-12-29: the web app, the API, PostgreSQL and Redis |
+| Reverse proxy | The program that receives every request to the VPS and passes it to the right app by its host name. Here: Nginx |
+| Staging | A second, separate copy of the service for trying a version before visitors get it. Production is the copy visitors use |
 | Aspire | Microsoft's open-source (MIT) toolkit for describing, running, observing and deploying a multi-service application from code ([aspire.dev](https://aspire.dev/)) |
 | AppHost | The Aspire project that declares every resource of the solution and how they reference each other; `aspire run` starts it |
 | Resource | Anything the AppHost runs or connects to: a .NET project, a container (PostgreSQL, Redis), a JavaScript app, a parameter |

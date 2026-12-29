@@ -13,7 +13,7 @@ tags: [url-shortener, adr, aspire]
 
 ## Context and problem
 
-[[URL-ADR-001 - Orchestrate the solution with Aspire|ADR-001]] decided that Aspire runs the solution. This ADR decides what it runs in version 1: the API technology, where links are stored, and whether redirects are cached. Redirects are read far more often than links are created, and a link that stops working is the failure users notice most. Where these run in production is [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]] (Aiven and Upstash); with free hosting, redirects are served by the web app reading Redis first, and the API answers cache misses.
+[[URL-ADR-001 - Orchestrate the solution with Aspire|ADR-001]] decided that Aspire runs the solution. This ADR decides what it runs in version 1: the API technology, where links are stored, and whether redirects are cached. Redirects are read far more often than links are created, and a link that stops working is the failure users notice most. Where these run in production is [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]]: on one VPS. The web app serves the redirects and asks the API, which reads Redis first ([[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]).
 
 ## Decision drivers
 
@@ -42,7 +42,7 @@ Proposed: **ASP.NET Core minimal API, PostgreSQL through EF Core, Redis as a red
 - Good: two integrations, references and health checks learned on real resources; the cache-down path is tested (NFR-005).
 - Good: the same data model can grow into the real product.
 - Bad: cache invalidation is needed when a link is disabled ([[URL-108]]).
-- Bad: backups of PostgreSQL become a task once the service is deployed.
+- Bad: backups of PostgreSQL become a task once the service is deployed ([[URL-123]]).
 
 ## Confirmation
 

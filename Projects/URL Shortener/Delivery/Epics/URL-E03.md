@@ -17,11 +17,11 @@ tags:
 
 ## Goal
 
-Version 1 is public on free hosting (Vercel, Render, Aiven, Upstash) at zero cost, with no secret in the repository.
+Version 1 is public on Aniki's VPS at `go.dekoubrown.dev`, deployed by GitHub Actions, backed up outside the server, with no secret in the repository ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]]).
 
 ## Requirements covered
 
-NFR-006, NFR-012 in [[URL Shortener - Brief#3. Requirements|the Brief]]
+NFR-005, NFR-006, NFR-009, NFR-012 to NFR-014 in [[URL Shortener - Brief#3. Requirements|the Brief]]
 
 ## Stories
 

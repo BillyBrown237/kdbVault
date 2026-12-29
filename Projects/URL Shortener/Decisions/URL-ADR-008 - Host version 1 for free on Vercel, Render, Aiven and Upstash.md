@@ -2,15 +2,17 @@
 type: adr
 project: "[[URL Shortener]]"
 adr: "008"
-status: proposed
+status: superseded
 date: 2026-12-22
 deciders: [Aniki]
 tags: [url-shortener, adr, hosting]
 ---
 # ADR-008 · Host version 1 for free on Vercel, Render, Aiven and Upstash
 
-**Status:** proposed · **Date:** 2026-12-22 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
+**Status:** superseded · **Date:** 2026-12-22 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
 
+> **Superseded on 2026-12-29 by [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]].** Aniki has a VPS and dropped free hosting. This record was never deployed.
+>
 > **Supersedes [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash|ADR-004]].** Aniki chose Aiven instead of Neon for PostgreSQL on 2026-12-22. Everything else is carried over from ADR-004 unchanged and is still Aniki's to accept.
 >
 > **Changed 2026-12-28 by [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]:** redirects go through the API, which reads Redis. The hosts stay the same.

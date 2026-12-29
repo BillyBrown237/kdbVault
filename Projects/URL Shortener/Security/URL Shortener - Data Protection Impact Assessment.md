@@ -2,10 +2,10 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: "0.10"
+version: "0.11"
 owner: Aniki
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [url-shortener, dpia]
 ---
 # URL Shortener - Data Protection Impact Assessment
@@ -15,7 +15,7 @@ tags: [url-shortener, dpia]
 | **Status**     | Draft; legal review needed before launch                                                                                                                                                                                          |
 | **Owner**      | Aniki (controller)                                                                                                                                                                                                                |
 | **Frameworks** | Cameroon's 2024 law on personal data protection (verify text and implementing decrees); EU GDPR as the design baseline because the service is public and reachable from the EU; other users' countries to verify                  |
-| **Upstream**   | [[URL Shortener - Brief]] · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] (click records) · [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] (hosting) |
+| **Upstream**   | [[URL Shortener - Brief]] · [[URL-ADR-006 - Click records store coarse, non-identifying fields only\|ADR-006]] (click records) · [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]] (hosting) |
 
 > Engineering assessment, not legal advice.
 
@@ -23,7 +23,7 @@ tags: [url-shortener, dpia]
 
 A public URL shortener. Anyone can create a short link with the web form, with no account. Anyone can follow a short link. Following a link that was created with an API key creates a click record of coarse fields only ([[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]]). Following a link of the form creates none (Aniki, 2026-12-28). People and apps that Aniki gives an API key to, such as [[QR Platform]], create links and read statistics for their own links.
 
-The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Aiven, and Redis on Upstash ([[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]]).
+Everything runs on one VPS rented by Aniki, behind Cloudflare: the web app and the redirects, the API, PostgreSQL and Redis ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]]).
 
 ## 2. Data subjects
 
@@ -38,22 +38,21 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 
 | Data | Subject | Purpose | Lawful basis | Retention | Stored where | Access |
 | --- | --- | --- | --- | --- | --- | --- |
-| Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). The destination of a disabled link is kept (Aniki, 2026-12-28) | Aiven; Upstash (copy of active links) | Aniki; the key holder for their own links |
-| Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | 12 months, then deleted by the API, once a day and each time it starts (Aniki, 2026-12-28; [[URL-107]]). Aiven's backup may hold a deleted row longer: how long it is kept is not stated ([[URL Shortener - Threat Model\|threat model]], open question 3) | Aiven | Aniki; the key holder for their own links |
-| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Vercel derives the country from it | Legitimate interest | Raw IP only while Vercel handles the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Upstash until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Vercel (processing); Render (hash, in transit); Upstash (hash) | Nobody (automated) |
-| Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | Aiven | Aniki |
-| API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | Aiven | Automated |
-| Language chosen on the website: `en` or `fr`, in the cookie `NEXT_LOCALE` ([[URL-119]]) | Visitors who use the language switch | Keep the site in the language they chose | Not decided (open question 6) | One year, or until the visitor deletes it | The visitor's browser; Vercel reads it with each request | Nobody (automated) |
-| Hosting providers' request logs (may include IP addresses) | All | Operated by the providers | Providers' terms | Vercel Hobby runtime logs are kept 1 hour ([vercel.com/docs/plans/hobby](https://vercel.com/docs/plans/hobby)); others not checked | Each provider | Providers; Aniki through their dashboards |
+| Destination URL and short code | Link creators; people named in the URL | Redirect | Legitimate interest | While the link exists; the short code is kept forever so it is never reused (NFR-004). The destination of a disabled link is kept (Aniki, 2026-12-28) | PostgreSQL and Redis (copy of active links) on the VPS; the backup | Aniki; the key holder for their own links |
+| Click record: time, country, device type, browser, OS, referrer domain, bot flag | Visitors | Statistics for key holders (FR-004) | Legitimate interest | 12 months, then deleted by the API, once a day and each time it starts (Aniki, 2026-12-28; [[URL-107]]). The backup holds a deleted row longer (open question 7) | PostgreSQL on the VPS; the backup | Aniki; the key holder for their own links |
+| Visitor IP address | Link creators, visitors | Rate limiting (NFR-008); Cloudflare derives the country from it | Legitimate interest | Raw IP only while Cloudflare, Nginx and the web app handle the request: the web app makes a salted hash of it, and only the hash goes to the API. The hash is in Redis until the rate-limit window ends, one hour after the first submission of the form ([[URL-113]]); never in the database, our logs or our traces | Cloudflare (processing); the VPS (processing, and the hash in Redis) | Nobody (automated) |
+| Key holder's name and contact | API key holders | Issuing and revoking keys; abuse contact | Contract or legitimate interest | While the key is active | PostgreSQL on the VPS; the backup | Aniki |
+| API key hash | API key holders | Authentication (FR-007) | Contract | Until the key is revoked | PostgreSQL on the VPS; the backup | Automated |
+| Language chosen on the website: `en` or `fr`, in the cookie `NEXT_LOCALE` ([[URL-119]]) | Visitors who use the language switch | Keep the site in the language they chose | Not decided (open question 6) | One year, or until the visitor deletes it | The visitor's browser; the web app reads it with each request | Nobody (automated) |
+| Request logs that may include IP addresses | All | Our Nginx writes none (NFR-007, [[URL-122]]); Cloudflare's and the VPS provider's are their own | Providers' terms | Not checked | Each provider | Providers; Aniki through their dashboards |
 
 ## 4. Recipients and processors
 
 | Party | Data | Purpose | Transfer notes |
 | --- | --- | --- | --- |
-| Vercel | All request data, including IP address and user agent while a request is handled | Web app and redirects | Region and data processing terms not checked (open question 2) |
-| Render | Link data, click records and salted IP hashes in transit, key hashes | API | Region and terms not checked |
-| Aiven | Links, click records, key holders, key hashes | Database | Aiven says it "is based in Finland", and its terms are under Finnish law. Its data processing addendum is part of the terms accepted at sign-up, and uses Standard Contractual Clauses when hosting is outside the EEA. The cloud and region of a free service are not stated, and Aiven may change them (open question 2). [Terms](https://aiven.io/terms) and [addendum](https://aiven.io/dpa) read 2026-12-22 |
-| Upstash | Active links, salted IP hashes | Cache and rate limiting | Region chosen at database creation; terms not checked |
+| VPS provider (name not written down) | Everything stored: links, click records, key holders, key hashes; all request data in transit | Hosting | Region and data processing terms not checked (open question 2) |
+| Cloudflare (proxy) | All request data in clear: IP address, user agent, destinations typed in the form, API keys | Protection against floods, HTTPS, the visitor's country | Terms, logs and regions not checked (open question 2) |
+| Backup storage (not chosen) | An encrypted copy of the database | Recovery (NFR-013) | Chosen in [[URL-123]] |
 | Cloudflare (Turnstile) | IP address, TLS fingerprint, user agent, and the site the visitor is on ([privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/), read 2026-12-28), sent by the visitor's browser: its script loads with the page, and the check runs when the form is sent. Our server sends only the token | Bot protection on the form (NFR-011) | Cloudflare says Turnstile doesn't access, store or transmit form entries ([developers.cloudflare.com/turnstile](https://developers.cloudflare.com/turnstile/)); Cloudflare is our processor for the check, and a controller of its own when it uses the same signals to improve Turnstile. No cookie banner (Aniki, 2026-12-28); the doubt that stays is in the [[URL Shortener - Threat Model\|threat model]], open question 2. Where the data goes was not checked |
 | Google (Safe Browsing) | 4-byte hash prefixes of destination URLs, never the full URL | Destination check (NFR-010) | Hash-prefix lookup chosen so full URLs, which may hold personal data, never leave the server |
 | API clients such as [[QR Platform]] | Details and aggregated statistics of their own links only | Their own features | No raw click rows are shared ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]]) |
@@ -66,7 +65,7 @@ The web app and the redirects run on Vercel, the API on Render, PostgreSQL on Ai
 | Personal data inside destination URLs is exposed | Medium | Medium | No public listing of links; only the owning key holder reads details; destinations are never logged | Low |
 | Phishing or malware links harm visitors | Medium | High | Rate limit on the form (NFR-008); Aniki can block any link ([[URL-108]], built); abuse contact on the site; [[URL Shortener - Threat Model\|threat model]] to fill before launch | Medium until the threat model is done |
 | Providers' logs hold IP addresses beyond our control | Certain | Low | Our own code never logs IP addresses; choose regions; read each processor's terms | Low |
-| Database breach | Low | Low | No direct identifiers in click rows; API keys stored as hashes; secrets only in hosts' settings | Low |
+| Database breach | Low | Low | No direct identifiers in click rows; API keys stored as hashes; the database has no public port (NFR-014); backups encrypted (NFR-013); secrets only on the server | Low |
 
 ## 6. Data subject rights
 
@@ -90,11 +89,12 @@ Before version 1 goes public:
 | # | Question | Owner | Needed by |
 | --- | --- | --- | --- |
 | 1 | How long are raw click rows kept before they are deleted or reduced to daily totals? **Answered 2026-12-28:** 12 months, then deleted, with no totals kept | Aniki | Done |
-| 2 | Which regions for Vercel functions, Render, Aiven and Upstash; do their data processing terms fit? Aiven's pages don't say where a free service runs, so note the cloud and region shown when it is created | Aniki | [[URL-110]] |
+| 2 | Which provider and region is the VPS in, and do its data processing terms fit? And Cloudflare's, now that every request passes through it? Before 2026-12-29 this question was about Vercel, Render, Aiven and Upstash | Aniki | [[URL-122]] |
 | 3 | When a link is disabled, is its destination erased (keeping only the reserved short code)? **Answered 2026-12-28:** no, it is kept, to show what an abusive link pointed to and so that re-enabling stays possible | Aniki | Done |
 | 4 | Does Cameroon's 2024 law require a declaration for this processing? | Aniki | Before launch |
 | 5 | When a person asks for the erasure of a destination that holds their personal data, how is it erased? Disabling keeps it, and no endpoint erases it | Aniki | Before launch |
 | 6 | The language cookie holds no identifier. Is naming it in the privacy notice enough, as for Turnstile, and is one year right? What the law asks for such a cookie was not checked | Aniki | Before launch |
+| 7 | How long are backups kept? A copy made on the last day of a click record's 12 months still holds it after its deletion. The privacy notice must say the total | Aniki | [[URL-123]] |
 
 ## 8. Review log
 
@@ -110,3 +110,4 @@ Before version 1 goes public:
 | 2026-12-28 | [[URL-108]]: a disabled link keeps its destination (§3, §6). Open question 3 answered, 5 added |
 | 2026-12-28 | [[URL-119]]: a cookie keeps the language a visitor chose (§3). Open question 6 added |
 | 2026-12-28 | [[URL-107]]: clicks are recorded, for links created with an API key only, and deleted after 12 months (§1, §3, §7). Open question 1 answered |
+| 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): §1, §3 and §4 rewritten for one server behind Cloudflare; Vercel, Render, Aiven and Upstash removed. Cloudflare now sees all traffic. Open question 2 reworded, 7 added |

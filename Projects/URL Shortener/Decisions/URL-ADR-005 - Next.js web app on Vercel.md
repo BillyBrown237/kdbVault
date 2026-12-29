@@ -2,14 +2,14 @@
 type: adr
 project: "[[URL Shortener]]"
 adr: "005"
-status: accepted
+status: superseded
 date: 2026-12-21
 deciders: [Aniki]
 tags: [url-shortener, adr, nextjs]
 ---
 # ADR-005 · Next.js web app on Vercel
 
-**Status:** accepted · **Date:** 2026-12-21 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
+**Status:** superseded by [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]] on 2026-12-29 · **Date:** 2026-12-21 · **Deciders:** Aniki · [[URL Shortener - Decision Log|Decision log]]
 
 ## Context and problem
 

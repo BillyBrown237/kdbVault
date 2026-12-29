@@ -69,9 +69,9 @@ Proposed: **QR Platform calls the public API with its own API key, through one a
 7. **Links created by QR Platform are tagged** (for example `source = qr`). Their clicks then count as scans, and no per-click QR flag is needed ([[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]]).
 
 **Before QR Platform prints real codes:**
-- The short links must use a domain Aniki owns, served by the shortener as a custom domain. Codes printed on `<project>.vercel.app` stay tied to Vercel and that project forever (Brief open question 11).
+- The short links must use a domain Aniki owns, served by the shortener. Since 2026-12-29 they do: `go.dekoubrown.dev`. Printed codes are tied to that name for as long as they exist (Brief open question 11).
 - The shortener must add what QR Platform needs and version 1 lacks: re-enable after disable (pause and resume), schedule and expiry, scan limit, custom status pages.
-- QR Platform's SLO (99.9%, p95 under 20 ms at the origin) can't be promised on free hosting. QR Platform waits for paid hosting, or its SLO changes.
+- QR Platform's SLO (99.9%, p95 under 20 ms at the origin) has to be checked against one server that runs both services ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]]). Either it holds there, or it changes.
 
 ## Consequences
 
@@ -86,4 +86,4 @@ Proposed: **QR Platform calls the public API with its own API key, through one a
 
 ## Links
 
-- [[URL Shortener - Brief]] · [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]] · [[QR Platform]]
+- [[URL Shortener - Brief]] · [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare|ADR-013]] · [[QR Platform]]

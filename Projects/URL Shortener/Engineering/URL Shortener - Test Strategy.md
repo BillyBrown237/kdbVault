@@ -2,7 +2,7 @@
 type: standard
 project: "[[URL Shortener]]"
 status: draft
-version: "0.31"
+version: "0.32"
 owner: Aniki
 created: 2026-12-22
 updated: 2026-12-29
@@ -73,7 +73,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | Integration | xUnit with `Aspire.Hosting.Testing` 17.0.2, in `tests/UrlShortener.AppHost.Tests`. Each run starts the whole AppHost with real PostgreSQL and Redis containers, so it needs a container runtime | The acceptance scenarios of every API endpoint, and the four critical properties (NFR-003, [[URL-104]]) |
 | Web app | Vitest 5 with Testing Library and jsdom, in the web repository, next to the code they test (Aniki, 2026-12-25) | Form states ([[URL-109]]), the redirect with a stand-in for the API ([[URL-106]]), deriving the click fields of ADR-006 ([[URL-107]]), the Turnstile check ([[URL-117]]), the hash that stands for a visitor ([[URL-113]]), the languages ([[URL-119]]) |
 | End to end | None automated yet. The web app and the backend live and start apart ([[URL-ADR-010 - Start the web app and the backend separately\|ADR-010]]), so no automated test crosses the web app and the API. The whole path is proven by hand, with both running (Aniki, 2026-12-26). A manual test of the form on a phone and a desktop (FR-001). No browser tool for now (Aniki, 2026-12-25) | Shorten a URL on the form, open the short link, land on the destination |
-| Load | None in version 1: no requirement sets a throughput or speed target. One check by hand: a short link opened while the API sleeps redirects, or shows the "try again" page and then redirects (NFR-005, [[URL-114]] scenario 2) | — |
+| Load | None in version 1: no requirement sets a throughput or speed target. One check by hand: a short link opened while the API is stopped redirects or shows the "try again" page, and redirects once the API is back (NFR-005, [[URL-114]] scenario 2) | — |
 | Security | NuGet's advisory check, which already runs in every build; a secret scan of the repository (NFR-006; tool not chosen, open question 3); Google's Safe Browsing test URLs (NFR-010); abuse cases from the [[URL Shortener - Threat Model\|threat model]] written as integration tests | Calls with no key or an unknown key (T4), another key's link (T8), `javascript:` and own-domain destinations (T13) |
 | Accessibility | The ESLint accessibility rules of [[Engineering Standards]] §3.2; a manual keyboard pass | The form, the not-found page and the report page |
 
@@ -92,7 +92,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | --- | --- |
 | Every push, to any branch (CI since [[URL-104]]) | Build with warnings as errors; unit tests; integration tests against the AppHost; `aspire publish` for Docker Compose (NFR-009); the secret scan once it is chosen; from [[URL-109]], the web app's lint, type check and tests, in the web app's own repository |
 | After deploy | The API's health endpoint answers and the migrations ran ([[URL-110]] scenario 1); a link created with a key can be read back ([[URL-110]] scenario 2); a URL shortened on the public form redirects ([[URL-114]] scenario 1) |
-| Before launch | The [[URL Shortener - Production Readiness Review\|Production Readiness Review]]; the fresh-clone test of each repository alone (NFR-001); a short link opened while the API sleeps ([[URL-114]] scenario 2); the Vercel firewall rule answers `429` ([[URL-114]] scenario 3); two-factor authentication on every account (NFR-012) |
+| Before launch | The [[URL Shortener - Production Readiness Review\|Production Readiness Review]]; the fresh-clone test of each repository alone (NFR-001); a short link opened while the API is stopped ([[URL-114]] scenario 2); the limits in front answer `429` ([[URL-114]] scenario 3); the server's ports tried from outside ([[URL-122]] scenario 1); a backup restored ([[URL-123]] scenario 2); a broken version rolled back ([[URL-110]] scenario 4); two-factor authentication on every account (NFR-012) |
 
 ## 5. Test data and environments
 
@@ -102,7 +102,7 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 - Safe Browsing refusals are tested with one of Google's published test URLs ([[URL-116]] scenario 1) and a stand-in for Google: a small web server that the integration tests start. They need no Google key and never use a developer's own.
 - Integration tests never use the database of `aspire run`: they start the AppHost with `KeepData=false`, so PostgreSQL is not persistent and has no data volume, and they apply the migrations to that empty database themselves ([[URL Shortener - Engineering Notes|Engineering Notes]] §3).
 - CI needs a container runtime. The CI service is GitHub Actions on a Linux runner, which has Docker ([[URL-104]]).
-- On 2026-12-25 Aniki named a pre-production branch, `staging`. Its environment will probably be on the VPS, once there is money for one ([[URL Shortener - Engineering Notes|Engineering Notes]], open question 1). Until it exists, the after-deploy checks run against production.
+- On 2026-12-25 Aniki named a pre-production branch, `staging`. Its environment comes with [[URL-124]], on the VPS Aniki has since 2026-12-29. Until it exists, the after-deploy checks run against production.
 
 ## 6. Coverage and flakiness
 
@@ -155,3 +155,4 @@ Two more goals shape the suite: one person must be able to keep it fast, and tes
 | 0.29 | 2026-12-28 | [[URL-107]] is pushed: CI runs its tests for the first time |
 | 0.30 | 2026-12-28 | State after [[URL-112]] |
 | 0.31 | 2026-12-29 | [[URL-112]] is pushed: CI runs its tests for the first time |
+| 0.32 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): the checks before launch now cover the server's ports, a restore and a rollback (§3 to §5) |

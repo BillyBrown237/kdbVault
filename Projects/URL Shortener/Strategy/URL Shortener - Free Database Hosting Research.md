@@ -1,18 +1,18 @@
 ---
 type: research
 project: "[[URL Shortener]]"
-status: draft
+status: superseded
 owner: Aniki
-version: 0.2
+version: 0.3
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-29
 tags: [url-shortener, research, hosting, postgresql]
 ---
 # URL Shortener - Free Database Hosting Research
 
 | | |
 | --- | --- |
-| **Status** | Draft · version 0.2 · Aniki chose Aiven on 2026-12-22 |
+| **Status** | Superseded · version 0.3 · Aniki chose Aiven on 2026-12-22, then dropped free hosting for a VPS on 2026-12-29 ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]) |
 | **Owner** | Aniki |
 | **Upstream** | Aniki's request on 2026-12-22 to look at free database hosts beyond the well-known ones · [[URL-ADR-004 - Host version 1 for free on Vercel, Render, Neon and Upstash\|ADR-004]] (named Neon; superseded) |
 | **Downstream** | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] · [[URL Shortener - Brief#Open questions\|Brief open question 12]] · [[URL-110]] · [[URL Shortener - Data Protection Impact Assessment\|DPIA]] (processors and regions) |
@@ -165,3 +165,4 @@ All read 2026-12-22.
 | --- | --- | --- |
 | 0.1 | 2026-12-22 | First version, researched with Claude at Aniki's request |
 | 0.2 | 2026-12-22 | Aniki chose Aiven; ADR-008 supersedes ADR-004. Added from Aiven's pages: the "first few hours" power-off rule, the unstated backup retention (open question 6), the terms and addendum |
+| 0.3 | 2026-12-29 | Superseded: Aniki has a VPS and dropped free hosting ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]) |
