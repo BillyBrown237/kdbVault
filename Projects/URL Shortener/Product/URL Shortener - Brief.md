@@ -2,7 +2,7 @@
 type: brief
 project: "[[URL Shortener]]"
 status: draft
-version: "0.17"
+version: "0.19"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -39,6 +39,7 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 - Staging, a second copy for trying versions, is wanted but the launch does not wait for it ([[URL-124]])
 - Unique-visitor counts (need an identifier per visitor, see [[URL-ADR-006 - Click records store coarse, non-identifying fields only|ADR-006]])
 - Billing or paid plans
+- An admin dashboard for Aniki. It is wanted, and comes after version 1 ([[URL-E05]]): FR-014 to FR-017, NFR-015 and NFR-016 are its requirements
 
 ## 3. Requirements
 
@@ -56,6 +57,10 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | FR-011 | The API explains its errors in English or in French, following the `Accept-Language` header, and in English for any other language. Each refused field is explained in words. The `code` never changes with the language | Should | Integration test; a unit test that both languages hold every text |
 | FR-012 | The website documents the API for key holders: a reference of the public endpoints, and an explanation of each error, to which the error itself points | Should | Tests in the web repository; a check that each error is explained |
 | FR-013 | The website is in English and in French: the form and its messages, the pages a visitor of a short link can get, and the documentation of the API | Should | Component tests; reading both languages on a phone and a desktop |
+| FR-014 | In an admin dashboard, Aniki reads the open abuse reports, then blocks the link or dismisses its reports | Should | Tests in the dashboard's repository; by hand with the real API |
+| FR-015 | In the dashboard, Aniki issues, lists and revokes API keys. A new key is shown once | Should | Tests in the dashboard's repository; by hand with the real API |
+| FR-016 | In the dashboard, Aniki looks up one link by its short code: its destination, state, dates and the key that made it; and can block it. Nothing lists the links | Should | Integration test in the API; tests in the dashboard's repository |
+| FR-017 | A push on Aniki's phone says that a link was reported, and why. It never says which link or where it leads | Should | Integration test; by hand on a phone |
 | NFR-001 | On a fresh clone of the API repository, one command (`aspire run`) starts the API, PostgreSQL, Redis and the Aspire dashboard; the only prerequisites are the .NET 11 SDK, the Aspire CLI and a container runtime. On a fresh clone of the web app's repository, one command (`npm run dev`) starts the web app; it needs only Node.js, its packages, and the address of an API with a key | Must     | Fresh-clone test of each repository on Aniki's PC                                              |
 | NFR-002 | Every .NET project uses the shared service defaults (OpenTelemetry logs, traces and metrics, health checks, service discovery, resilience), and the web app exports OpenTelemetry too. Locally, one redirect appears as one trace in the dashboard | Must     | Manual check in the dashboard                                               |
 | NFR-003 | Integration tests start the whole AppHost and run in CI on every push                                                                                                                                                                              | Should   | CI run                                                                      |
@@ -70,6 +75,8 @@ Aniki wants to learn Aspire (see the [[URL Shortener - Glossary|Glossary]]) on a
 | NFR-012 | Every hosting and source account uses two-factor authentication; the web app key and the admin key are separate and rotatable; API calls are rate limited per key                                                                                  | Must     | Account settings review; integration test                                   |
 | NFR-013 | PostgreSQL is copied every night, encrypted, to a place outside the VPS. Restoring a copy is tested before launch | Must | Restore test; a failed copy on purpose |
 | NFR-014 | From the internet, only Nginx answers, through Cloudflare, and SSH, with keys only. PostgreSQL and Redis have no public port. The server installs security updates by itself | Must | Trying the ports from outside; settings review |
+| NFR-015 | Only Aniki can open the dashboard: Cloudflare Access asks for a sign-in with a second step, and the dashboard checks Access's proof again on each page and each action ([[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access\|ADR-014]]) | Must, for the dashboard | Tests without a valid proof; trying it from outside |
+| NFR-016 | The admin key never reaches a browser, a log or a repository. The dashboard has an admin key of its own, which can be revoked alone | Must, for the dashboard | Search of what the browser receives and of the logs |
 
 FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is retired.
 
@@ -133,3 +140,4 @@ FR-006 (a web page, Could) was merged into FR-001 on 2026-12-21 and its ID is re
 | 0.15 | 2026-12-29 | Aniki's decisions: version 1 runs on his VPS instead of free hosting, short links are on `go.dekoubrown.dev`, GitHub Actions deploys, and QR Platform will share the server ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]). NFR-005, NFR-006 and NFR-009 changed; NFR-013 (backups) and NFR-014 (closed server) added, proposed by Claude. Open questions 3, 7, 9 to 12 updated, 15 added |
 | 0.16 | 2026-12-29 | Aniki's decision ([[URL-115]]): the reports of a harmless link can be dismissed. FR-010 changed |
 | 0.17 | 2026-12-29 | Aniki's decision ([[URL-120]]): the errors are explained on one page, in a list, instead of a page each. FR-012 changed |
+| 0.19 | 2026-12-29 | Aniki's decisions: an admin dashboard after version 1 ([[URL-E05]]), with what the admin key can do today and the look-up of one link, behind Cloudflare Access, in English; a push on the phone when a link is reported. FR-014 to FR-017, NFR-015 and NFR-016 added; their wording and priority are proposed by Claude |

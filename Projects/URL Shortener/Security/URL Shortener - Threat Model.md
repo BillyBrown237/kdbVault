@@ -2,7 +2,7 @@
 type: threat-model
 project: "[[URL Shortener]]"
 status: draft
-version: "0.17"
+version: "0.18"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -15,7 +15,7 @@ tags: [url-shortener, threat-model, security]
 | **Status** | Draft; reviewed again before version 1 goes public and after any security incident |
 | **Owner** | Aniki |
 | **Method** | Data-flow diagram, trust boundaries, STRIDE per element, likelihood × impact |
-| **Scope** | Version 1 (M1 and M2) as designed in [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]: a public form open to anyone, a public API for key holders, one VPS behind Cloudflare. Privacy of click records is in the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] |
+| **Scope** | Version 1 (M1 and M2) as designed in [[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]: a public form open to anyone, a public API for key holders, one VPS behind Cloudflare. Since 2026-12-29 also the admin dashboard that comes after version 1 ([[URL-E05]]): planned, nothing of it is built. Privacy of click records is in the [[URL Shortener - Data Protection Impact Assessment\|DPIA]] |
 | **Upstream** | [[URL Shortener - Brief]] · [[URL Shortener - Decision Log\|Decisions]] · prior work: [[QR Platform - Threat Model]], [[QR Platform - DD-007 Trust and Safety\|QR Platform DD-007]] |
 
 ## 1. Assets
@@ -24,8 +24,8 @@ tags: [url-shortener, threat-model, security]
 | --- | --- |
 | A1 Link integrity (where each short code goes) | Tampering sends every visitor of a shared or printed link to an attacker's page |
 | A2 Domain reputation | If the short domain is blocklisted by browsers, email filters or social networks, every link breaks. Short links are on `go.dekoubrown.dev`; some lists block a whole domain, which would reach everything else on `dekoubrown.dev` |
-| A3 Accounts and server access (GitHub, the VPS provider, the domain's registrar, Cloudflare, Google Cloud; the SSH keys) | Whoever controls them controls the code, the data and the deployments |
-| A4 API keys (web app key, admin key, key holders' keys) | The web app key bypasses the form's protections; the admin key disables any link and, since [[URL-111]], issues and revokes keys |
+| A3 Accounts and server access (GitHub, the VPS provider, the domain's registrar, Cloudflare, Google Cloud; the SSH keys) | Whoever controls them controls the code, the data and the deployments. With the dashboard, the Cloudflare account also opens the door to it (T24) |
+| A4 API keys (web app key, admin key, key holders' keys) | The web app key bypasses the form's protections; the admin key disables any link and, since [[URL-111]], issues and revokes keys. The dashboard will hold an admin key of its own on the server, and the admin key will read one link at a time ([[URL-129]]) |
 | A5 Click records and destination URLs | Personal-data duties (DPIA); destinations can contain personal data |
 | A6 The VPS (processor, memory, disk) | Every part runs on it, and QR Platform will share it. When it is full or down, everything stops ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]) |
 | A7 Availability of redirects | The core promise of a short link |
@@ -49,14 +49,17 @@ flowchart LR
     V[Visitor browser]
     C[API client with a key]
     X[Attacker or bot]
+    A["Aniki's browser"]
   end
   subgraph TB1[Cloudflare]
     CF["Proxy<br/>DDoS protection, 1 rate-limit rule"]
+    CA["Access<br/>sign-in, planned"]
   end
   subgraph TB2[VPS]
     NG["Nginx<br/>limit per address"]
     WEB["Next.js web app<br/>form, redirect"]
     API[ASP.NET Core API]
+    D["Admin dashboard<br/>planned"]
     subgraph TB3[Data network]
       PG[(PostgreSQL)]
       RD[(Redis)]
@@ -67,14 +70,20 @@ flowchart LR
     GSB[Google Safe Browsing]
     GH["GitHub<br/>source, CI, images"]
     BK["Backups<br/>place not chosen"]
+    NT["ntfy<br/>planned"]
   end
   V --> CF
   C --> CF
   X --> CF
+  A --> CA
+  CA -->|"signed token"| NG
   X -.->|"SSH, or 80 and 443 past Cloudflare"| TB2
   CF --> NG
   NG --> WEB
   NG --> API
+  NG --> D
+  D -->|"its own admin key"| API
+  API -->|"a report arrived"| NT
   V -->|challenge| TS
   WEB -->|verify token| TS
   WEB -->|"web app key"| API
@@ -91,6 +100,8 @@ Boundaries crossed by untrusted input:
 - TB1→TB2: Cloudflare decrypts the traffic and encrypts it again for Nginx.
 - TB2→TB3: only the API reaches PostgreSQL and Redis. Neither has a public port.
 - TB4→TB2: deployments from GitHub, over SSH.
+- TB0→TB2, for the dashboard (planned): only through Access, whose token the dashboard checks again. A reported destination comes from a stranger and is shown to Aniki.
+- TB2→TB4, to ntfy (planned): a reason, and nothing about the link or the visitor.
 
 ## 4. STRIDE analysis
 
@@ -104,7 +115,7 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T4 | API | **S**poofing: calls without a valid key, or key guessing | M | H | Every call needs a key (FR-007). Keys are long random secrets, stored hashed, shown once. Unknown keys get `401` before any database work ([[URL-111]]) | L |
 | T5 | API | **D**enial of service: direct floods to `go-api.dekoubrown.dev` | M | M | The same limits in front as T3. Unauthenticated requests rejected cheaply. Per-key rate limits in the API ([[URL-111]]) | M |
 | T6 | Web app key | **E**levation: a leaked web app key creates links without the form's Turnstile and rate limit | L | H | Key only in the web app's settings file on the server, never sent to browsers ([[URL-109]]). Per-key rate limit ([[URL-111]]). Destination checks still run in the API (NFR-010). Rotation documented (NFR-012) | L |
-| T7 | Admin key | **E**levation: the admin key blocks any link. It cannot repoint one. Since [[URL-111]] it also issues and revokes keys through the API | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012). A lost admin key is revoked from the command line, which needs the database credentials and not the key | L |
+| T7 | Admin key | **E**levation: the admin key blocks any link. It cannot repoint one. Since [[URL-111]] it also issues and revokes keys through the API | L | H | Separate from the web app key; held only by Aniki; rotatable; never stored in the repository (NFR-012). A lost admin key is revoked from the command line, which needs the database credentials and not the key. **Planned with the dashboard:** a second admin key, for the dashboard alone, in a settings file on the server that only root can read (NFR-016, [[URL-132]]); and the admin key reads one link at a time, never a list, with each reading logged ([[URL-129]]). Open question 8 asks whether an admin key should work from the internet at all | L |
 | T8 | API | **E**levation (IDOR): a key holder reads, changes or disables another holder's links | M | M | Every query filtered by the calling key; other holders' links answer `404` ([[URL-107]], [[URL-108]], [[URL-111]], [[URL-112]]). Built for reading a link and its statistics, for changing its destination and for disabling it. The web app's key gets `403` on all of them: if it leaks, it cannot open, redirect or stop the links of the form | L |
 | T9 | Links, Redis | **T**ampering: leaked database or Redis credentials let an attacker repoint links (A1) | L | H | Neither has a public port, so a password alone is not enough (NFR-014). Credentials only in the backend's settings file on the server: the web app has none since [[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]. The API sends a visitor only to an `http` or `https` address, whatever Redis holds. Secret scanning on the repository (NFR-006). Rotate on any suspicion | L |
 | T10 | Accounts | **E**levation: takeover of GitHub, the VPS provider, the registrar, Cloudflare or Google Cloud (A3) | L | H | Two-factor authentication on every account; branch protection on the deployed branch; unique passwords from a password manager (NFR-012) | L |
@@ -120,6 +131,11 @@ Rating: likelihood (L/M/H) × impact (L/M/H). **Residual** is the rating after t
 | T20 | VPS | **E**levation: a login by guessed password or stolen key, or an unpatched hole, gives the whole server | M | H | Keys only, no root login, repeated failures blocked, automatic security updates, only SSH and Nginx reachable (NFR-014, [[URL-122]], not built). Containers run without root rights where the image allows it | M |
 | T21 | Deployment | **E**levation: the key GitHub uses to deploy, or a changed workflow, puts an attacker's code on the server | L | H | The key can only start a deployment ([[URL-110]], not built). `main` is protected; actions pinned to commits (T11); two-factor authentication on GitHub (NFR-012) | L |
 | T22 | Nginx | **S**poofing: someone who finds the server's address goes around Cloudflare, and invents the headers that carry the visitor's address and country | M | M | Ports 80 and 443 accept Cloudflare only, and Nginx believes those headers from Cloudflare only (NFR-014, [[URL-122]], [[URL-114]], not built). `ufw` alone does not do this for a port Docker publishes | L |
+| T23 | Admin dashboard | **S**poofing: someone reaches the dashboard without passing Access: at the server's own address, from another container, or because the Access application is missing or too wide | M | H | The dashboard checks Access's token itself, on each page and each action: signature, issuer, application, dates and Aniki's address. Without its settings it does not start (NFR-015, [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access\|ADR-014]], [[URL-126]], not built). The name is added only once Access protects it ([[URL-132]]). Ports accept Cloudflare only (T22) | L |
+| T24 | Admin dashboard | **E**levation: whoever takes Aniki's Cloudflare account, or an unlocked phone with an open session, can block any link, issue keys and look up links. Nothing unblocks a link today, so a wrong block stays. A link cannot be sent elsewhere from the dashboard | L | H | Two-factor authentication on the account (NFR-012), a second step in Access, a session of 8 hours ([[URL-126]], [[URL-132]], not built). The dashboard's key is revoked from the command line without touching another key. The API's log says which key did what | M |
+| T25 | Admin dashboard | **T**ampering: a hostile page or a hostile destination acts through Aniki's browser: a forged action, the dashboard inside a frame, a script hidden in a destination, or a click that opens a harmful page | M | H | An action needs a valid token and the dashboard's own origin. No framing, and a Content-Security-Policy that runs the dashboard's own scripts only ([[URL-125]], not built). A destination is shown as text, never as a link; a decision asks for a confirmation that names the link ([[URL-127]], [[URL-130]], not built) | L |
+| T26 | Admin dashboard | **I**nformation disclosure: a key that was just issued, or a destination, stays in a log, a cache or the browser's history | L | H | Nothing is cached, and a new key is shown once and never put in an address ([[URL-128]], not built). The dashboard logs neither keys nor destinations | L |
+| T27 | Alerts | **S**poofing and **I**nformation disclosure: someone who learns the ntfy channel's name reads the alerts or sends false ones | L | L | The name is long, random and kept as a secret. The message holds a reason and nothing about the link; one alert in 10 minutes at most ([[URL-ADR-016 - Alert Aniki about abuse reports with ntfy\|ADR-016]], [[URL-131]], not built). The list of reports is the truth, not the alert | L |
 
 ## 5. Security requirements
 
@@ -128,6 +144,7 @@ Delivered through the [[URL Shortener - Brief|Brief]]'s requirements:
 - **NFR-010:** every new destination is checked before a link is created. Version 1 uses Safe Browsing v5 hash-prefix lookups, so only 4-byte hash prefixes leave the server. Listed destinations and destinations on other URL shorteners are refused. If the check can't run, creation is refused with "try again later".
 - **NFR-011:** the form requires a Cloudflare Turnstile challenge, verified on the server before the API is called.
 - **NFR-012:** two-factor authentication on every hosting and source account; separate, rotatable web app and admin keys; no secret in the repository.
+- **NFR-015 and NFR-016,** for the admin dashboard: only Aniki opens it, checked by Cloudflare Access and again by the dashboard; its admin key stays on the server and can be revoked alone.
 - **FR-010:** anyone can report a short link from the site; Aniki reviews reports, then blocks the link or dismisses them.
 - **Existing requirements:** FR-003 (destination rules), FR-007 (keys), NFR-006 (secrets), NFR-007 (no personal data in logs) and NFR-008 (form rate limit).
 - **Design rules without their own ID:**
@@ -167,6 +184,7 @@ Facts behind these choices (read 2026-12-21):
 | 5 | Rate-limit values: links per visitor per hour on the form; requests per minute per key on the API. **Answered 2026-12-25, for the API:** 60 a minute for a key holder's key and the admin key, 600 for the web app's key. **Answered 2026-12-26, for the form:** 20 links an hour per visitor. While Redis is down the form works without this limit | Aniki | Done |
 | 6 | T15 asks for a strict Content-Security-Policy. The one sent since [[URL-109]] allows inline scripts and styles (`'unsafe-inline'`): Next.js writes inline scripts into the pages it prerenders, and without that the page never becomes interactive (tried on 2026-12-26, also with Next.js's experimental subresource integrity). The stricter way is a nonce per response, which needs every page rendered per request and does not work with Cache Components, on in the web app (Next.js 16.5.3's own guide, *Content Security Policy*, read 2026-12-25). Accept this policy, or turn Cache Components off and use nonces? | Aniki | [[URL-114]] |
 | 7 | The redirect's lookups and the form's link creations share the web app key's 600 calls a minute. A flood of more than 600 different unknown codes a minute would make the form answer "too many links" and links that are not in Redis answer "try again"; links in Redis keep working. Give lookups a limit of their own, or count on the firewall rule? **Answered 2026-12-28:** a limit of their own, needed now that every redirect asks the API ([[URL-ADR-011 - The web app reaches Redis only through the API\|ADR-011]]). Its value, 6,000 a minute, was chosen by Claude and is Aniki's to accept or change | Aniki | Done |
+| 8 | An admin key works from anywhere on `go-api.dekoubrown.dev`, so a stolen one can be used from the internet. Once the dashboard calls the API inside the server, should the public address refuse admin keys? Proposal: yes. Blocking a link shares its path with the key holders' disabling, so Nginx alone cannot tell them apart and the API has to: that would be one more story in the API's repository | Aniki | [[URL-132]] |
 
 ## 7. Review log
 
@@ -189,3 +207,4 @@ Facts behind these choices (read 2026-12-21):
 | 2026-12-28 | [[URL-112]]: a destination can be changed, with the same check as a new one (T1, T8) | Draft; ratings were not reassessed |
 | 2026-12-29 | Version 1 moves to Aniki's VPS ([[URL-ADR-013 - Host version 1 on one VPS behind Cloudflare\|ADR-013]]): assets A2, A3 and A6, the diagram and the boundaries redrawn, T3, T5, T6, T9, T10 and T19 updated, T20 to T22 added, two accepted risks replaced, open question 3 closed | Draft; the ratings of T19 to T22 are proposals; none of the new mitigations is built yet |
 | 2026-12-29 | [[URL-115]]: the report page and the list of reports are built (T1), with what they do not do | Draft; ratings were not reassessed |
+| 2026-12-29 | The admin dashboard is planned ([[URL-E05]], [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access\|ADR-014]], [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS\|ADR-015]], [[URL-ADR-016 - Alert Aniki about abuse reports with ntfy\|ADR-016]]): assets A3 and A4, the diagram and the boundaries, T7, new threats T23 to T27, open question 8 | Draft; the ratings of T23 to T27 are proposals; nothing of it is built |

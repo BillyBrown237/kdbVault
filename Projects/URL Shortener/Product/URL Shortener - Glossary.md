@@ -2,7 +2,7 @@
 type: glossary
 project: "[[URL Shortener]]"
 status: draft
-version: "0.6"
+version: "0.7"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -26,6 +26,7 @@ tags: [url-shortener, glossary]
 | Active link / disabled link | An active link redirects; a disabled link returns the not-found page and keeps its short code |
 | Blocked link | A link disabled with the admin key, for abuse. Its owner cannot undo it |
 | Abuse report | What a visitor sends about a harmful short link: the link and a reason, never who sent it. It is open until its link is blocked or Aniki dismisses it |
+| Admin dashboard | The private website where Aniki handles abuse reports, blocks links and manages API keys. Planned, after version 1 |
 | API client | Any program that creates or reads links through the API |
 | Visitor | A person who opens a short link or uses the web page |
 | API key | A secret Aniki issues to a person or app; every API call needs one. Stored only as a hash; a key sees only the links created with it |
@@ -36,6 +37,7 @@ tags: [url-shortener, glossary]
 | Free tier | A hosting provider's no-cost plan, with usage limits and, for some, sleep after idle time |
 | VPS | The rented server that runs version 1 since 2026-12-29: the web app, the API, PostgreSQL and Redis |
 | Reverse proxy | The program that receives every request to the VPS and passes it to the right app by its host name. Here: Nginx |
+| Cloudflare Access | The part of Cloudflare that asks who someone is before a request reaches the admin dashboard, and signs a proof that the dashboard checks |
 | Staging | A second, separate copy of the service for trying a version before visitors get it. Production is the copy visitors use |
 | Aspire | Microsoft's open-source (MIT) toolkit for describing, running, observing and deploying a multi-service application from code ([aspire.dev](https://aspire.dev/)) |
 | AppHost | The Aspire project that declares every resource of the solution and how they reference each other; `aspire run` starts it |
