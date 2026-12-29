@@ -1,6 +1,6 @@
 ---
 name: kdb-project-docs
-description: Start, document or extend a project in Aniki's kdb Obsidian vault using his Project Documentation Standard: scaffold projects, add ADRs, design docs, epics, stories, validate.
+description: "Start, document or extend a project in Aniki's kdb Obsidian vault using his Project Documentation Standard: scaffold projects, add ADRs, design docs, epics, stories, validate."
 ---
 
 # kdb project documentation
@@ -18,14 +18,13 @@ Aniki's projects are documented in his Obsidian vault ("kdb") following a writte
 
 ## Step 1: connect to the vault
 
-The vault is on Aniki's Windows computer at `C:\Users\BillyKano\Documents\kdb` (`~/Documents/kdb`).
-1. Call `get_device_info`. If `~/Documents/kdb` is not among the connected folders, call `device_request_folder_access` with `["~/Documents/kdb"]` and a one-line reason.
-2. In `device_bash`, the vault is mounted at `$HOME/mnt/kdb`. Run every script from there:
+The vault is on Aniki's Mac at `/Users/billybrown237/Documents/billy/kdbVault`.
+1. If that folder exists, run every script from it:
    ```bash
-   cd "$HOME/mnt/kdb" && python3 "Standards/Project Documentation Standard/scripts/<script>.py" ...
+   cd "/Users/billybrown237/Documents/billy/kdbVault" && python3 "Standards/Project Documentation Standard/scripts/<script>.py" ...
    ```
-3. If no device tools exist in the session, the vault is unreachable: tell Aniki to open this chat in the Claude desktop app on that computer and send a message there. Do not write project documents from memory as a substitute.
-4. Write helper scripts only outside the vault (`$HOME`), never inside `mnt/kdb`. Deleting inside the vault is not permitted by default.
+2. If it doesn't exist in this session, the vault is unreachable: tell Aniki to open the chat on that Mac. Do not write project documents from memory as a substitute.
+3. Write helper scripts only outside the vault (the session's scratchpad or a temp folder), never inside it. Never delete a note in the vault.
 
 ## Step 2: read the standard
 
