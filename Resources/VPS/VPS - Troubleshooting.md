@@ -56,8 +56,10 @@ flowchart TD
 | `denied` or `unauthorized` while pulling | The server's GitHub token expired | Create a new one, then `sudo docker login ghcr.io -u BillyBrown237` |
 | `manifest unknown` | No image has this name: the build failed, or the SHA is short | Use the 40 characters of a green run |
 | `Permission denied (publickey)` in GitHub | The key's line is wrong in `authorized_keys`, or the secret is incomplete | [[VPS - Automatic Deploys#2. Create a key for the app\|Step 2]]. The secret needs the first and last lines of the key |
-| `Host key verification failed` | The server was reinstalled, or `VPS_KNOWN_HOSTS` is wrong | Do [[VPS - Automatic Deploys#3. Give the key to GitHub\|step 3]] again. If the server was **not** reinstalled, stop and find out why |
+| `Host key verification failed` | `VPS_KNOWN_HOSTS` holds the comment line or the fingerprint instead of the key, `VPS_HOST` is not the same address as in it, or the server was reinstalled | Do [[VPS - Automatic Deploys#3. Give the key to GitHub\|step 3]] again. If the server was **not** reinstalled, stop and find out why |
 | *The previous version runs again* | The new version is not healthy, or its migration failed | Visitors are safe. Read the new version's logs by starting it on the Mac with the same settings |
+| *failed to resolve reference … not found* | The registry does not have this version. The server is signed in, otherwise it would say *denied* or *unauthorized* | On GitHub, look at the run of that commit on `main`: the job of the image is still going, or it failed. Check the version too: it is the commit of `main` |
+| The API's run on GitHub says that an image of `urlshortener/web` cannot be downloaded, or the opposite | `VPS_DEPLOY_KEY` holds the other app's key | [[VPS - Automatic Deploys#3. Give the key to GitHub\|Step 3]]: each repository has its own key. Nothing was changed on the server |
 
 ## I am locked out of SSH
 

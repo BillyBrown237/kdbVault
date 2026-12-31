@@ -89,8 +89,10 @@ The server's own identity goes in too, so that GitHub cannot be sent to a false 
 **Mac**
 
 ```bash
-ssh-keyscan -t ed25519 SERVER_IP
+ssh-keyscan -t ed25519 SERVER_IP 2>/dev/null | grep -v '^#'
 ```
+
+It prints one line, which starts with the address: `SERVER_IP ssh-ed25519 AAAA…`. The secret is this whole line, address included. Without the `grep`, a line that starts with `#` can come first: it is only a comment.
 
 **Server**: compare. Both fingerprints must be the same.
 
@@ -106,13 +108,22 @@ ssh-keyscan -t ed25519 SERVER_IP 2>/dev/null | ssh-keygen -lf -
 
 In the app's repository: **Settings → Secrets and variables → Actions → New repository secret**.
 
-| Secret | Value |
-| --- | --- |
-| `VPS_HOST` | The server's IP address |
-| `VPS_KNOWN_HOSTS` | The whole line given by `ssh-keyscan` |
-| `VPS_DEPLOY_KEY` | The whole content of `~/.ssh/deploy_go-api`, with its first and last lines |
+| Secret            | Value                                                                      |
+| ----------------- | -------------------------------------------------------------------------- |
+| `VPS_HOST`        | The server's IP address, exactly as in the line above. Not a domain name    |
+| `VPS_KNOWN_HOSTS` | The whole line that starts with the address. Not the fingerprint            |
+| `VPS_DEPLOY_KEY`  | The whole content of `~/.ssh/deploy_go-api`, with its first and last lines |
 
-Then delete the private key from the Mac: `rm ~/.ssh/deploy_go-api`. If it is ever needed again, make a new one.
+Each repository has its own `VPS_DEPLOY_KEY`. The key decides which app the server starts, so with the wrong one the server looks for an image that does not exist. The other two secrets are the same in both.
+
+| Repository | Key file on the Mac | What it starts |
+| --- | --- | --- |
+| `UrlShortener-api` | `~/.ssh/deploy_go-api` | `urlshortener/api` |
+| `UrlShortener-web` | `~/.ssh/deploy_go` | `urlshortener/web` |
+
+To copy a private key without opening it: `pbcopy < ~/.ssh/deploy_go-api`.
+
+Once the run on GitHub is green, delete the private key from the Mac: `rm ~/.ssh/deploy_go-api`. If it is ever needed again, make a new one.
 
 ## 4. Add the deployment to the workflow
 

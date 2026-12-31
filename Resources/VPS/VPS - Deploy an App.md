@@ -440,7 +440,7 @@ sudo chown root:root /opt/apps/urlshortener/web/app.env && sudo chmod 600 /opt/a
 
 ### Install the deployment script
 
-Once for the whole server. It starts a version, waits until it is healthy, and goes back to the previous one if it is not. You will use it by hand, and GitHub will use the same one later.
+Once for the whole server. It downloads a version, starts it, waits until it is healthy, and goes back to the last healthy one if it is not. When the image cannot be downloaded, it changes nothing. You will use it by hand, and GitHub will use the same one later.
 
 ```bash
 sudo nano /usr/local/sbin/deploy-app
@@ -476,8 +476,13 @@ cd "$APPS_DIR/$app"
 exec 9> "$LOCK_DIR/deploy-${app//\//_}.lock"
 flock --nonblock 9 || fail "another deployment of $app is running"
 
+# The last version that was healthy. One that never started is not a version to go back to.
 previous=""
-if [[ -f .env ]]; then previous="$(sed -n 's/^TAG=//p' .env)"; fi
+if [[ -f deployments.log ]]; then previous="$(tail -n 1 deployments.log | cut -d ' ' -f 2)"; fi
+
+# First the download: when an image is missing, the running version is not touched.
+TAG="$tag" docker compose --profile migrate pull --quiet --policy missing \
+  || fail "an image of $app $tag cannot be downloaded, so nothing was changed. Did GitHub send it?"
 
 echo "TAG=$tag" > .env
 if migrate && start; then
@@ -501,6 +506,8 @@ sudo chmod 755 /usr/local/sbin/deploy-app
 The script writes the current version in the app's `.env`. Keep that file for the version only: the secrets are in `app.env` and `db.env`.
 
 ### Start the first version
+
+**Before you start,** look at **Packages** on your GitHub profile: the image must be there with this version. The job that sends it runs last, after the tests, so it takes a few minutes after a push to `main`.
 
 Start with the API: the website needs a key that the API's image creates. The version is the full commit SHA that `main` points to: take it from the run on GitHub, or with `git rev-parse origin/main` in the API's repository on the Mac.
 
