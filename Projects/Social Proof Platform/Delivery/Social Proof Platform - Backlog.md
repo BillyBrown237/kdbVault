@@ -2,7 +2,7 @@
 type: backlog
 project: "[[Social Proof Platform]]"
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-31
 tags: [social-proof-platform, backlog]
 ---
 # Social Proof Platform - Backlog
@@ -14,6 +14,10 @@ tags: [social-proof-platform, backlog]
 | **Rules** | Ready = [[Engineering Standards#4. Definition of Ready (story)\|Definition of Ready]] · Done = [[Engineering Standards#5. Definition of Done\|Definition of Done]] |
 
 Live views over the story notes. Status: ⚪ Backlog · 🟢 Ready · 🔵 In progress · 🟣 In review · ✅ Done · ⛔ Dropped.
+
+29 stories cover M0 and M1 (106 points). Three M2 stories were added on 2026-12-31: [[SPP-030]], [[SPP-031]] and [[SPP-032]] (18 points). The other M2 and M3 stories are written after the beta.
+
+**Suggested order:** SPP-001 to SPP-006, then the thinnest complete path (007, 009, 010, 011, 018, 019, 021, 024, 023), then everything else, ending with SPP-029.
 
 ## Now
 
