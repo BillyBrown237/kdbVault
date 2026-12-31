@@ -8,46 +8,12 @@
         "type": "tabs",
         "children": [
           {
-            "id": "2d1427bbfd1de07a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-E01"
-            }
-          },
-          {
-            "id": "383f33f4005d4534",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-122.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "URL-122"
-            }
-          },
-          {
             "id": "95535cb0c9c56dde",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/URL Shortener/Delivery/Stories/URL-114.md",
+                "file": "Projects/Social Proof Platform/Strategy/Social Proof Platform - Competitor Research.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -55,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "URL-114"
+              "title": "Social Proof Platform - Competitor Research"
             }
           },
           {
@@ -64,7 +30,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Resources/VPS/VPS - Deploy an App.md",
+                "file": "Resources/VPS/VPS - Backups.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -72,7 +38,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "VPS - Deploy an App"
+              "title": "VPS - Backups"
             }
           },
           {
@@ -109,8 +75,7 @@
               "title": "URL-110"
             }
           }
-        ],
-        "currentTab": 3
+        ]
       }
     ],
     "direction": "vertical"
@@ -172,8 +137,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "4ba9605f7e72eb9e",
@@ -282,34 +246,36 @@
       "bases:Create new base": false
     }
   },
-  "active": "64298d5d2726012e",
+  "active": "95535cb0c9c56dde",
   "lastOpenFiles": [
-    "Resources/VPS/VPS.md",
-    "Resources/VPS/VPS - Deploy an App.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-114.md",
-    "Projects/URL Shortener/Decisions/URL-ADR-018 - Look up the country in the web app with DB-IP Lite.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-110.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-122.md",
-    "Projects/URL Shortener/Delivery/Epics/URL-E01.md",
-    "Resources/VPS/VPS - Automatic Deploys.md",
-    "Resources/VPS/VPS - Backups.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-125.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-124.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-123.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-128.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-129.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-130.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-131.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-132.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-117.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-116.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-115.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-113.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-112.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-107.md",
-    "Projects/URL Shortener/Delivery/Stories/URL-106.md",
-    "Resources/Claude Skills/dotnet-skills/plugins/dotnet11/README.md",
-    "Resources/Claude Skills/dotnet-skills/plugins/dotnet-ai/skills/technology-selection/SKILL.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-011 - Use .NET 11.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-001 - Modular monolith with ASP.NET Core and Next.js.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-008 - Background work through a database outbox.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-010 - Billing as prepaid periods, with Mobile Money and cards.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-005 - WhatsApp by share link first, API later.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-006 - Text first, voice second, video third.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-002 - Shared PostgreSQL database with row-level security.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-009 - One server in the EU for the beta.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-004 - Cloudflare R2 for media and snapshots.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-003 - Widgets read a static snapshot and render in a shadow root.md",
+    "Projects/Social Proof Platform/Decisions/SPP-ADR-007 - Consent as a versioned record that the author controls.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E08.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E01.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E05.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E07.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E02.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E04.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E06.md",
+    "Projects/Social Proof Platform/Delivery/Epics/SPP-E03.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-032.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-015.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-008.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-009.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-005.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-022.md",
+    "Projects/Social Proof Platform/Delivery/Stories/SPP-013.md",
+    "Projects/Social Proof Platform/Delivery/Stories",
+    "Projects/Social Proof Platform/Delivery/Epics",
     "Resources/VPS",
     "Projects/URL Shortener/Strategy",
     "Projects/URL Shortener/Operations/Runbooks",
@@ -318,8 +284,6 @@
     "Projects/URL Shortener/Delivery/Epics",
     "Projects/URL Shortener/Security",
     "Projects/URL Shortener/Reliability",
-    "Projects/URL Shortener/Product",
-    "Projects/URL Shortener/Operations",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - gloss v2 smile.png",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - gloss v1.png",
     "Business Ideas/Ideas/Naya AI Influencer/Naya AI Influencer - office.png",
