@@ -4,7 +4,7 @@ project: "[[URL Shortener]]"
 key: URL-E01
 title: Aspire foundation
 milestone: M1
-status: In progress
+status: Done
 created: 2026-12-21
 tags:
   - url-shortener

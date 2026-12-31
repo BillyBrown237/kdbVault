@@ -21,11 +21,11 @@ A URL shortener built with Aspire: version 1 is a learning project, designed to 
 
 **Tier:** S · **Key:** URL · **Language:** en · Documented per the [[Project Documentation Standard]].
 
-**Code:** `~/RiderProjects/UrlShortner` (git, working branch `develop`; remote `BillyBrown237/UrlShortener-api` on GitHub, private). The web app has its own repository, `~/WebstormProjects/UrlShortener-web` (remote `BillyBrown237/UrlShortener-web`): it holds the Next.js shell since 2026-12-25, with the same branches as the API repository (working branch `develop`), the form of [[URL-109]] and the redirect of [[URL-106]] since 2026-12-26 and the limit per visitor of [[URL-113]] since 2026-12-28 and the Turnstile check of [[URL-117]], and both languages of [[URL-119]] the clicks of [[URL-107]] the report page of [[URL-115]] and the page of the API's errors of [[URL-120]] (last commit `e0dbed3`, pushed). Since 2026-12-29 `main` of both repositories holds the same commits as `develop`, and GitHub builds the images from it. Neither repository needs the other's code: each starts with its own command ([[URL-ADR-010 - Start the web app and the backend separately|ADR-010]]). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands.
+**Code:** `~/RiderProjects/UrlShortner` (git, working branch `develop`; remote `BillyBrown237/UrlShortener-api` on GitHub, private). The web app has its own repository, `~/WebstormProjects/UrlShortener-web` (remote `BillyBrown237/UrlShortener-web`): it holds the Next.js shell since 2026-12-25, with the same branches as the API repository (working branch `develop`), the form of [[URL-109]] and the redirect of [[URL-106]] since 2026-12-26 and the limit per visitor of [[URL-113]] since 2026-12-28 and the Turnstile check of [[URL-117]], and both languages of [[URL-119]] the clicks of [[URL-107]] the report page of [[URL-115]] and the page of the API's errors of [[URL-120]] (last commit `c0b10a2`, pushed). Since 2026-12-29 GitHub builds the images from `main`, which only Aniki moves up from `develop`. Neither repository needs the other's code: each starts with its own command ([[URL-ADR-010 - Start the web app and the backend separately|ADR-010]]). The solution is `UrlShortener.slnx` and the projects are named `UrlShortener.*`; only the folder keeps the old spelling. The solution skeleton was set up on 2026-12-22 from the Aspire 17.0.2 templates: AppHost, service defaults, API and two test projects. Its README describes the layout and where each story lands.
 
-**Admin dashboard:** planned after version 1 ([[URL-E05]]). Its folder is `~/WebstormProjects/urlshortener-admin`. The project is set up since 2026-12-29 ([[URL-125]]), committed as `6133c7c` and pushed to `main` of `UrlShortener-admin` on GitHub. The check of who is there ([[URL-126]]), the abuse reports ([[URL-127]]) and the API keys ([[URL-128]]) are committed on `develop` as `2d70a8b`, `c352a64` and `5ad1150`, all on GitHub. CI is green and the four stories are Done; the dashboard is not on the server yet ([[URL-132]]).
+**Admin dashboard:** planned after version 1 ([[URL-E05]]). Its folder is `~/WebstormProjects/urlshortener-admin`. The project is set up since 2026-12-29 ([[URL-125]]), committed as `6133c7c` and pushed to `main` of `UrlShortener-admin` on GitHub. The check of who is there ([[URL-126]]), the abuse reports ([[URL-127]]) and the API keys ([[URL-128]]) are committed on `develop` as `2d70a8b`, `c352a64` and `5ad1150`, all on GitHub. CI is green and the four stories are Done; the dashboard is not on the server yet ([[URL-132]]). The API's call that reads one link ([[URL-129]]) is Done too, on `develop` of the API's repository as `fef72d7`. The page that looks a link up and blocks it ([[URL-130]]) is Done as well, on `develop` of the dashboard as `fa2a2ce`. Its designed look ([[URL-133]]) and the button that repeats a block ([[URL-134]]) are there too, as `0590b3e` and `9e9fa8f`, and Done.
 
-**Target:** version 1 public by 2027-01-01, on Aniki's VPS at `go.dekoubrown.dev` · **Current milestone:** M1 Learn Aspire locally (in progress: [[URL-101]] to [[URL-104]] done; [[URL-111]] in review, built before [[URL-105]] which depends on it; [[URL-105]] in review since 2026-12-25: pushed, waiting for the CI result; [[URL-109]] in review since 2026-12-26: pushed in both repositories, waiting for the CI results and the test on a phone; [[URL-106]] in review since 2026-12-26: pushed in both repositories with fixes to the earlier stories, waiting for the CI results; [[URL-113]] in review since 2026-12-26: pushed on 2026-12-28 with the separation of the web app and the backend, waiting for the CI results; [[URL-117]] in review since 2026-12-28: built and proven with Cloudflare's test keys, pushed, waiting for the CI result; since 2026-12-28 the web app talks to the API only and Redis is the API's own, a change to [[URL-106]] and [[URL-113]] that is pushed in both repositories and waits for the CI results, [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]]; [[URL-116]] in review since 2026-12-28: built and proven with a stand-in for Google, pushed in both repositories, waiting for the CI results and a try with a real Google key; [[URL-108]] in review since 2026-12-28: built in the API repository, pushed, waiting for the CI result; [[URL-118]] in review since 2026-12-28: the API's errors in English and French, built in the API repository, pushed, waiting for the CI result; [[URL-119]] in review since 2026-12-28: the website in English and French, pushed in the web repository, waiting for the CI result and a reading on a real phone; [[URL-107]] in review since 2026-12-28: clicks and statistics, pushed in both repositories, waiting for the CI results; [[URL-112]] in review since 2026-12-28: changing a link's destination, built in the API repository, pushed on 2026-12-29, waiting for the CI result; [[URL-115]] in review since 2026-12-29: reporting an abusive link, pushed in both repositories, waiting for the CI results; [[URL-120]] in review since 2026-12-29: each API error explained on the website, pushed in both repositories, waiting for the CI results; [[URL-121]] in review since 2026-12-29: the reference of the API on the website, pushed in both repositories, waiting for the CI results) · **Next step:** the deployment, in this order: [[URL-122]], [[URL-110]] (in progress since 2026-12-29: the code is pushed, the server is not ready), [[URL-123]], [[URL-114]] (in progress since 2026-12-29: the image, the deployment and the country lookup are ready, not committed, waiting for Aniki's review) · **Next decisions:** accept or change ADR-002 and ADR-007; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]).
+**Target:** version 1 public by 2027-01-01, on Aniki's VPS at `go.dekoubrown.dev` · **State on 2026-12-29:** the site and the API are online, and GitHub deploys both · **Milestones:** M1: [[URL-E01]] done, [[URL-E02]] in progress (left: [[URL-109]], [[URL-111]], [[URL-117]]). M2: [[URL-E03]] in progress (left: [[URL-110]], [[URL-114]], [[URL-122]], [[URL-123]]; [[URL-124]] can wait), [[URL-E04]] in progress (left: [[URL-119]]) · **Next step:** the backups, [[URL-123]] · **Next decisions:** accept or change ADR-002 and ADR-007; daily hours until 2027-01-01 ([[URL Shortener - Brief#Open questions|Brief open question 1]]). The status of each story is in the [[URL Shortener - Backlog|backlog]].
 
 ## How to read this project
 
@@ -70,14 +70,14 @@ Locally, the Aspire AppHost runs the API, PostgreSQL and Redis (the last two as 
 | | [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash\|ADR-008]] free hosting with Aiven · [[URL-ADR-005 - Next.js web app on Vercel\|ADR-005]] Next.js on Vercel | Superseded by ADR-013 |
 | | [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access\|ADR-014]] admin dashboard behind Cloudflare Access | Superseded by ADR-017 |
 | Reliability | [[URL Shortener - SLOs and Error Budgets\|SLOs and Error Budgets]] | Draft (template) |
-| Security | [[URL Shortener - Threat Model\|Threat Model]] (27 threats, 5 accepted risks) | Draft v0.23 |
-| Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.16 |
+| Security | [[URL Shortener - Threat Model\|Threat Model]] (27 threats, 5 accepted risks) | Draft v0.26 |
+| Security | [[URL Shortener - Data Protection Impact Assessment\|Data Protection Impact Assessment]] | Draft v0.17 |
 | Operations | [[URL Shortener - Incident Response\|Incident Response]] | Draft (template) |
 | Operations | [[URL Shortener - Postmortem Template\|Postmortem Template]] | Draft (template) |
-| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repositories; 13 open questions, 7 of them answered) | Draft v0.44 |
+| Engineering | [[URL Shortener - Engineering Notes\|Engineering Notes]] (critical path, stack and versions, additions and exceptions, repositories; 13 open questions, 7 of them answered) | Draft v0.46 |
 | Engineering | [[URL Shortener - API Style Guide\|API Style Guide]] (conventions, error catalog, endpoints; proposals marked; 9 open questions, 8 of them answered) | Draft v0.21 |
 | Engineering | [[URL Shortener - Test Strategy\|Test Strategy]] (4 critical properties, levels, gates; 5 open questions, 4 of them answered) | Draft v0.39 |
-| Delivery | [[URL Shortener - Backlog\|Backlog]] (5 epics, 32 stories, 114 points; Must 49) | Draft |
+| Delivery | [[URL Shortener - Backlog\|Backlog]] (5 epics, 34 stories, 118 points; Must 49) | Draft |
 | Launch | [[URL Shortener - Production Readiness Review\|Production Readiness Review]] | Draft (template) |
 
 ## Stack
@@ -86,7 +86,7 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 
 ## Tasks
 
-- [ ] Decide the hours per day until 2027-01-01 and check that the Must stories left (14 points) fit 📅 2026-12-22
+- [ ] Decide the hours per day until 2027-01-01 and check that the Must stories left (24 points on 2026-12-29) fit 📅 2026-12-22
 - [x] Accept or change [[URL-ADR-013 - Host version 1 on one VPS|ADR-013]] (the VPS, without Cloudflare) and [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale|ADR-017]] (the dashboard's private network): both accepted ✅ 2026-12-29
 - [ ] Accept or change ADR-002 and ADR-007 (ADR-006 was accepted on 2026-12-28)
 - [x] Choose the database host: Aiven, chosen on 2026-12-22 ([[URL Shortener - Free Database Hosting Research|research]], [[URL-ADR-008 - Host version 1 for free on Vercel, Render, Aiven and Upstash|ADR-008]])
@@ -96,22 +96,22 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 - [x] Pick the short code format (Brief open question 6): 7 random characters from `a–z A–Z 0–9` ✅ 2026-12-25
 - [x] Fill the API style guide: draft v0.2 written on 2026-12-22
 - [ ] Accept or change the proposals in the [[URL Shortener - API Style Guide|API style guide]] and answer its open questions 2 and 3 before [[URL-105]] (questions 2 and 3 answered on 2026-12-25; the other proposals still wait)
-- [ ] Answer open questions 1 and 2 of the [[URL Shortener - Engineering Notes|Engineering Notes]] (branches, remote, CI) before [[URL-104]]
-- [ ] Answer the threat model's last open question: the Content-Security-Policy
+- [x] Answer open questions 1 and 2 of the [[URL Shortener - Engineering Notes|Engineering Notes]] (branches, remote, CI) before [[URL-104]] ✅ 2026-12-29
+- [x] Answer the threat model's last open question: the Content-Security-Policy ✅ 2026-12-29
 - [ ] Turn on two-factor authentication on GitHub, the VPS provider, the domain's registrar, Cloudflare (for Turnstile only) and Google Cloud before deploying
 - [ ] Before launch: privacy notice and abuse contact, Contabo's data processing agreement (in its customer portal), processors' regions and terms ([[URL Shortener - Data Protection Impact Assessment|DPIA]])
 - [x] Start M1 with [[URL-101]] (in progress since 2026-12-22)
-- [ ] Test the form of [[URL-109]] on a phone and a desktop, and read the CI results of both repositories
+- [ ] Test the form of [[URL-109]] on a phone (a desktop and the CI results: done on 2026-12-29)
 - [ ] To run the web app: make `.env.local` from `.env.example` in the web repository, with the API's address and the web app's key
 - [ ] Say whether one trace across the web app and the API, and JavaScript resources in Aspire, are still wanted ([[URL Shortener - Brief|Brief]], open question 14)
-- [ ] Answer the open questions [[URL-109]] left: the Content-Security-Policy (threat model, question 6)
+- [x] Answer the open questions [[URL-109]] left: the Content-Security-Policy (threat model, question 6) ✅ 2026-12-29
 - [x] Review [[URL-106]] and the fixes of the code review, then commit them in both repositories ✅ 2026-12-26
-- [ ] Read the CI results of [[URL-106]] and of the fixes in both repositories
+- [x] Read the CI results of [[URL-106]] and of the fixes in both repositories ✅ 2026-12-29
 - [x] Review [[URL-113]] and the separation of the web app and the backend, then commit them in both repositories ✅ 2026-12-28
-- [ ] Read the CI results of [[URL-113]] and of the separation in both repositories
+- [x] Read the CI results of [[URL-113]] and of the separation in both repositories ✅ 2026-12-29
 - [x] Review [[URL-117]], then commit it in the web repository ✅ 2026-12-28
 - [x] Review [[URL-116]], then commit it in both repositories ✅ 2026-12-28
-- [ ] Read the CI results of [[URL-117]], [[URL-116]], [[URL-108]], [[URL-118]], [[URL-119]], [[URL-107]], [[URL-112]], [[URL-115]], [[URL-120]], [[URL-121]] and of the change of [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]] in both repositories
+- [x] Read the CI results of [[URL-117]], [[URL-116]], [[URL-108]], [[URL-118]], [[URL-119]], [[URL-107]], [[URL-112]], [[URL-115]], [[URL-120]], [[URL-121]] and of the change of [[URL-ADR-011 - The web app reaches Redis only through the API|ADR-011]] in both repositories ✅ 2026-12-29
 - [ ] Create a Google API key for Safe Browsing, keep it in the API's user secrets and try one of Google's test pages ([[URL-116]])
 - [x] Before [[URL-108]] and [[URL-112]]: say whether "at once" and "the next redirect" allow the 30 seconds of memory: they do ✅ 2026-12-28
 - [x] Review [[URL-108]], then commit it in the API repository ✅ 2026-12-28
@@ -128,7 +128,10 @@ Aspire 17 AppHost in C# on .NET 11 · ASP.NET Core minimal API · Next.js web ap
 - [x] Review [[URL-121]] and read its French texts, then commit it in both repositories ✅ 2026-12-29
 - [x] Review the code of [[URL-110]] and the choices listed in its notes, then commit it in the API repository ✅ 2026-12-29
 - [x] Review the image, the deployment and the country lookup of [[URL-114]] and the stricter token check of [[URL-117]], and read the new French texts, then commit them in the web repository ✅ 2026-12-29
-- [ ] Copy the four changed Nginx files to the server ([[URL-114]], *Build*)
+- [x] Review the templates for pull requests and issues, then commit them in both repositories ✅ 2026-12-29
+- [x] Review the fix that keeps the form when the language changes ([[URL-119]]), then commit it in the web repository ✅ 2026-12-29
+- [x] Move `main` up in both repositories, then start the website's new version on the server ✅ 2026-12-29
+- [x] Copy the four changed Nginx files to the server ([[URL-114]], *Build*) ✅ 2026-12-29
 - [x] Choose the location database and the limits in front of the site: left to Claude, [[URL-ADR-018 - Look up the country in the web app with DB-IP Lite|ADR-018]] and [[URL-114]] ✅ 2026-12-29
 - [x] Before launch: say how Aniki learns that a report arrived ([[URL-115]]): a push on the phone with ntfy ([[URL-131]]). Until that is built, the list must be looked at ✅ 2026-12-29
 - [x] Review the plan of the admin dashboard ([[URL-E05]], [[URL-125]] to [[URL-132]]): approved, with [[URL-ADR-014 - Protect the admin dashboard with Cloudflare Access|ADR-014]], [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS|ADR-015]] and [[URL-ADR-016 - Alert Aniki about abuse reports with ntfy|ADR-016]] accepted. ADR-014 was replaced the same day by [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale|ADR-017]] ✅ 2026-12-29

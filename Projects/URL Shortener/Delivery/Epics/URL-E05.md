@@ -60,13 +60,14 @@ views:
 
 ## Done when
 
-All eight stories are Done. None of them is a Must, so the launch of version 1 does not wait for this epic.
+All ten stories are Done. None of them is a Must, so the launch of version 1 does not wait for this epic.
 
 ## Order
 
 1. [[URL-125]] to [[URL-128]]: the dashboard, built and tried on Aniki's Mac with what the API does today.
 2. [[URL-129]], then [[URL-130]]: looking up one link. The first is a change in the API's repository.
-3. [[URL-132]]: the dashboard on the VPS, once [[URL-110]] and [[URL-122]] are done.
-4. [[URL-131]] stands alone, in the API's repository. It can come before all the others.
+3. [[URL-133]]: the designed look, added on 2026-12-29 because Aniki found the first one bad. Then [[URL-134]], a small addition to the page of a link.
+4. [[URL-132]]: the dashboard on the VPS, once [[URL-110]] and [[URL-122]] are done.
+5. [[URL-131]] stands alone, in the API's repository. It can come before all the others.
 
 Decisions: [[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale|ADR-017]] (the private network and who gets in) · [[URL-ADR-015 - Run the admin dashboard as its own app on the VPS|ADR-015]] (where it runs) · [[URL-ADR-016 - Alert Aniki about abuse reports with ntfy|ADR-016]] (alerts)

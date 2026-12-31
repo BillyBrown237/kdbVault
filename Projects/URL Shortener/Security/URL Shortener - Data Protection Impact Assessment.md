@@ -2,7 +2,7 @@
 type: dpia
 project: "[[URL Shortener]]"
 status: draft
-version: "0.16"
+version: "0.17"
 owner: Aniki
 created: 2026-12-21
 updated: 2026-12-29
@@ -56,6 +56,7 @@ Everything runs on one VPS rented by Aniki: the web app and the redirects, the A
 | Cloudflare (Turnstile) | IP address, TLS fingerprint, user agent, and the site the visitor is on ([privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/), read 2026-12-28), sent by the visitor's browser: its script loads with the page, and the check runs when the form is sent. Our server sends only the token | Bot protection on the form (NFR-011) | Cloudflare says Turnstile doesn't access, store or transmit form entries ([developers.cloudflare.com/turnstile](https://developers.cloudflare.com/turnstile/)); Cloudflare is our processor for the check, and a controller of its own when it uses the same signals to improve Turnstile. No cookie banner (Aniki, 2026-12-28); the doubt that stays is in the [[URL Shortener - Threat Model\|threat model]], open question 2. Where the data goes was not checked |
 | Google (Safe Browsing) | 4-byte hash prefixes of destination URLs, never the full URL | Destination check (NFR-010) | Hash-prefix lookup chosen so full URLs, which may hold personal data, never leave the server |
 | Tailscale (planned, with the admin dashboard) | About Aniki only: the account's name, the devices, their addresses, and when they connect to the dashboard. It cannot read the traffic, so it sees no link, report or key | The private network ([[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale\|ADR-017]]) | It processes data in Canada, Germany, the United States and the United Kingdom ([privacy policy](https://tailscale.com/privacy-policy), read 2026-12-29). No data of visitors or key holders goes there |
+| ntfy (built, not on the server yet, [[URL-131]]) | About visitors and key holders: nothing. How many reports arrived and for which reasons, never the link or its destination. It sees the address of our server, and Aniki's phone receives from it | Tell Aniki that a link was reported ([[URL-ADR-016 - Alert Aniki about abuse reports with ntfy\|ADR-016]]) | It keeps messages for 12 hours by default, up to 14 days in its database backups, and IP addresses in its logs. The iPhone app receives through Google's Firebase and Apple ([privacy](https://docs.ntfy.sh/privacy/), read 2026-12-29) |
 | API clients such as [[QR Platform]] | Details and aggregated statistics of their own links only | Their own features | No raw click rows are shared ([[URL-ADR-007 - QR Platform uses the URL Shortener API and keeps a link mapping table\|ADR-007]]) |
 
 ## 5. Risks to individuals
@@ -118,3 +119,4 @@ Before version 1 goes public:
 | 2026-12-29 | Cloudflare no longer sees the requests ([[URL-ADR-013 - Host version 1 on one VPS\|ADR-013]]): §1, §3 and §4 changed, open question 2 shorter. It stays a processor for Turnstile. The country will be looked up on the server. Tailscale added for the planned dashboard, with Aniki's own data only ([[URL-ADR-017 - Put the admin dashboard on a private network with Tailscale\|ADR-017]]) |
 | 2026-12-29 | Open question 2 reworded: it still asked about Cloudflare as if every request passed through it. Cloudflare is used for Turnstile only; nothing else changes |
 | 2026-12-29 | [[URL-114]]: where the country is looked up, the count per address in Nginx, and Nginx's error log (§3) |
+| 2026-12-29 | [[URL-131]]: ntfy added to the recipients (§4). It gets no personal data of visitors or key holders |

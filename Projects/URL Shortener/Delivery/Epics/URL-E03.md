@@ -4,7 +4,7 @@ project: '[[URL Shortener]]'
 key: URL-E03
 title: First deployment
 milestone: M2
-status: Backlog
+status: In progress
 created: 2026-12-21
 tags:
 - url-shortener
