@@ -3,24 +3,24 @@ type: research
 project: "[[Social Proof Platform]]"
 status: draft
 owner: Aniki
-version: 0.1
+version: 0.2
 created: 2026-11-03
-updated: 2026-11-04
+updated: 2027-01-01
 tags: [social-proof-platform, research, competitors]
 ---
 # Social Proof Platform - Competitor Research
 
 | | |
 | --- | --- |
-| **Status** | Draft · version 0.1 |
+| **Status** | Draft · version 0.2 |
 | **Owner** | Aniki |
 | **Upstream** | [[Social Proof Platform]] |
 | **Downstream** | [[Social Proof Platform - PRD\|PRD]] (requirements will be chosen from this inventory) |
-| **Researched** | 2026-11-03, public websites only (no logged-in screens) |
+| **Researched** | 2026-11-03, public websites; 2027-01-01, Senja logged in, from Dexter's 23 screenshots of a free account |
 
 ## Overview
 
-This inventory holds **204 items**: 191 product features and 13 trust and community practices that are not features but that customers clearly value. Items 1-158 come from Senja and Testimonial.to; items 159-162 are proof types Aniki added; items 163-204 come from Shapo and Trustmary. Every competitor item comes from the public websites listed under *Sources*.
+This inventory holds **211 items**: 198 product features and 13 trust and community practices that are not features but that customers clearly value. Items 1-158 come from Senja and Testimonial.to; items 159-162 are proof types Aniki added; items 163-204 come from Shapo and Trustmary; items 205-211 come from a logged-in look at Senja. Every other competitor item comes from the public websites listed under *Sources*.
 
 Items are numbered once and never renumbered, so they can be referred to later ("feature 68"). Nothing here is prioritised yet; MVP and later phases will be decided in the PRD and roadmap.
 
@@ -412,9 +412,23 @@ Rules and practices that make the platform credible (4 features + 2 non-features
 | 203 | Multilingual website (non-feature) | Trustmary | Marketing site available in 6 languages, including French. |
 | 204 | Public rights charter (non-feature) | Trustmary | A published list of what every customer and every business has a right to (authentic reviews, fair treatment, the right to learn from failures). |
 
+## AB. Senja, seen from inside
+
+Seen in a free Senja account on 2027-01-01 (7 features). The feedback, thank-you, sales popup and Voice of Customer screens were not opened: items 209 to 211 rely on Senja's menus and public pages.
+
+| # | Feature | Source | Description |
+| --- | --- | --- | --- |
+| 205 | Website scan at sign-up | Senja | The owner gives a web address; testimonials found there are imported and already turned into a wall, widgets and images on the welcome screen. No check that the account owns the website is visible. |
+| 206 | Private feedback forms | Senja | A form whose answers stay private and are kept with the customer's record, beside the public "proof" form. |
+| 207 | Form templates | Senja | Ready-made forms for a use (SaaS, sponsor, course) in the window that creates a form. |
+| 208 | Automations by event | Senja | Four triggers (purchase, testimonial received, testimonial approved, private feedback) followed by a delay and an action: thank, ask for a testimonial, ask for feedback. On every plan, according to its help page. |
+| 209 | Recent sales popups | Senja | Small popups on the website showing recent purchases read from Stripe. |
+| 210 | Questions to your testimonials | Senja | Ready reports and free questions over up to 1,000 testimonials ("Voice of Customer"). |
+| 211 | Customers can react to a thank-you | Senja | A thank-you message carries a one-click reaction, and its status is followed (sent, opened, reacted, redeemed). |
+
 ## Growth accelerators
 
-Three priorities Aniki set to speed up growth. They are strategy, not features, so they are numbered G1-G3 and do not change the 204-item count.
+Three priorities Aniki set to speed up growth. They are strategy, not features, so they are numbered G1-G3 and do not change the 211-item count.
 
 | # | Priority | Description | Starting points from the research |
 | --- | --- | --- | --- |
@@ -427,20 +441,22 @@ Three priorities Aniki set to speed up growth. They are strategy, not features, 
 | # | Question | Owner |
 | --- | --- | --- |
 | 1 | Do the descriptions of items 159-161 (recommendations, references, endorsements) match what was meant? | Aniki |
-| 2 | Which features do competitors have only inside the app (roles, notification settings, bulk actions, account deletion, data retention, empty states)? Needs logged-in review of free plans. | Aniki |
+| 2 | Which features do competitors have only inside the app (roles, notification settings, bulk actions, account deletion, data retention, empty states)? Needs logged-in review of free plans. Answered on 2027-01-01 for Senja's menus, forms, import, automations and general settings; still open for its roles and notification settings, and for the other competitors. | Aniki |
 | 3 | Which USP candidates (G1) do real target users actually value? | Aniki |
 
 ## Sources
 
-All pages read on 2026-11-03.
+All pages read on 2026-11-03, except those marked 2027-01-01.
 
 - Senja: [homepage](https://senja.io/), [pricing](https://senja.io/pricing), [widgets](https://senja.io/testimonial-widgets), [import](https://senja.io/testimonial-software/import), [video](https://senja.io/testimonial-software/video), [gifts](https://senja.io/customer-success-software/gifts), [analysis](https://senja.io/testimonial-software/analysis), [about](https://senja.io/about), [world tour](https://senja.io/world-tour), [blog](https://senja.io/blog), [agency resell](https://senja.io/agency-resell)
 - Testimonial.to: [homepage](https://testimonial.to/), [features](https://testimonial.to/features), [pricing](https://testimonial.to/pricing), [widgets](https://testimonial.to/widgets), [free tools](https://testimonial.to/tools)
 - Shapo: [features](https://shapo.io/features), [forms](https://shapo.io/collection-forms), [AI surveys](https://shapo.io/ai-surveys), [Review Booster](https://shapo.io/review-booster)
 - Trustmary: [homepage](https://trustmary.com/), [collect](https://trustmary.com/collect/), [showcase](https://trustmary.com/showcase-reviews/), [insights](https://trustmary.com/insights/)
+- Senja, 2027-01-01: [Our app compared with Senja](https://claude.ai/artifact/JEzf2Y2RhNXaQmEEY1q23t), from Dexter's screenshots, with its help pages on [automations](https://support.senja.io/what-can-i-automate-in-senja-gtxx7), [thank-yous](https://support.senja.io/how-do-i-send-thank-you-notes-from-the-thank-yous-page-h9rcf), [Voice of Customer](https://support.senja.io/how-to-analyze-my-testimonials-necd1) and [plan limits](https://support.senja.io/what-are-the-differences-between-the-free-and-paid-plans-sdcfs), and the [sales widget](https://senja.io/compare/useproof-alternative)
 
 ## Change log
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-11-04 | Migrated from the Claude doc "Testimonial Platform — Master Feature List" (researched 2026-11-03) |
+| 0.2 | 2027-01-01 | Added section AB with items 205-211, from Dexter's screenshots of a Senja account; items 1-204 unchanged |

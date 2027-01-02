@@ -15,7 +15,7 @@ tags: [social-proof-platform, epic]
 
 ## Goal
 
-The owner decides what is published, without being able to change the author's words.
+The owner decides what is published, without being able to change the author's words. Spelling and marked excerpts are the exception (FR-032).
 
 ## Requirements covered
 

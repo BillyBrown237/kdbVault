@@ -19,7 +19,7 @@ An owner can join, brand a workspace and leave cleanly.
 
 ## Requirements covered
 
-FR-003, FR-004, NFR-007 in [[Social Proof Platform - PRD|the PRD]]
+FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, NFR-007 in [[Social Proof Platform - PRD|the PRD]]
 
 ## Stories
 

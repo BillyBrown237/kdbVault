@@ -15,7 +15,9 @@ tags: [social-proof-platform, backlog]
 
 Live views over the story notes. Status: ⚪ Backlog · 🟢 Ready · 🔵 In progress · 🟣 In review · ✅ Done · ⛔ Dropped.
 
-29 stories cover M0 and M1 (106 points). Three M2 stories were added on 2026-12-31: [[SPP-030]], [[SPP-031]] and [[SPP-032]] (18 points). The other M2 and M3 stories are written after the beta.
+29 stories cover M0 and M1 (106 points). Nineteen M2 stories were added since 2026-12-31: [[SPP-030]], [[SPP-031]], [[SPP-032]], [[SPP-033]], [[SPP-034]], [[SPP-035]], [[SPP-036]], [[SPP-037]], [[SPP-038]], [[SPP-039]], [[SPP-040]], [[SPP-041]], [[SPP-042]], [[SPP-043]], [[SPP-044]], [[SPP-045]], [[SPP-046]], [[SPP-047]] and [[SPP-048]] (136 points). The other M2 and M3 stories are written after the beta. "Connect your payments" is kept for M3 and gets no story before the three checks in the [[Social Proof Platform - Roadmap|Roadmap]].
+
+Ideas for later, not chosen with the automations of [[SPP-044]] and [[SPP-045]]: tell the customer that their testimonial is online, and alert the owner to private feedback.
 
 **Suggested order:** SPP-001 to SPP-006, then the thinnest complete path (007, 009, 010, 011, 018, 019, 021, 024, 023), then everything else, ending with SPP-029.
 

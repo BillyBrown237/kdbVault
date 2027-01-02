@@ -19,7 +19,7 @@ An author can leave a testimonial easily on a modest phone, with recorded permis
 
 ## Requirements covered
 
-FR-010, FR-011, FR-012, FR-013, FR-014, FR-016, FR-017, FR-018, NFR-002, NFR-008 in [[Social Proof Platform - PRD|the PRD]]
+FR-010, FR-011, FR-012, FR-013, FR-014, FR-016, FR-017, FR-018, FR-019, FR-027, FR-028, FR-037, FR-038, FR-039, NFR-002, NFR-008 in [[Social Proof Platform - PRD|the PRD]]
 
 ## Stories
 

@@ -5,7 +5,7 @@ status: draft
 version: 0.2
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [social-proof-platform, design-doc]
 doc: "DD-001"
 ---
@@ -112,7 +112,8 @@ erDiagram
   COLLECTION_FORM ||--o{ TESTIMONIAL : receives
   REQUEST |o--o| TESTIMONIAL : "is answered by"
   TESTIMONIAL ||--|{ TESTIMONIAL_ANSWER : contains
-  TESTIMONIAL ||--|{ CONSENT_RECORD : "is permitted by"
+  TESTIMONIAL ||--o{ CONSENT_RECORD : "is permitted by"
+  TESTIMONIAL ||--o| IMPORT_RECORD : "or was brought in with"
   TESTIMONIAL ||--o{ MANAGE_TOKEN : "is managed with"
   TESTIMONIAL ||--o| PHOTO : has
   TESTIMONIAL ||--o| RECORDING : has
@@ -127,13 +128,15 @@ erDiagram
 | `user` | email, password hash, email verified at, language. No `workspace_id` |
 | `workspace` | name, slug, logo, accent colour, default language, wall enabled, status (active, suspended, deleting) |
 | `membership` | user, role (`owner` in M1) |
-| `collection_form` | one per workspace: revision, and as one JSON value the welcome message, which optional fields are asked, and the questions (id, text in French and English, required). No row until the owner changes the default form |
-| `request` | recipient name, token (readable, because the owner sends the same link again as a reminder, and it only opens the name beside it), sent, opened and answered at, testimonial. For reminders: email (erased when none is left to send), language, first and second reminder at, why and when they ended |
+| `collection_form` | one per workspace: revision, and as one JSON value the welcome message, which optional fields are asked, and the questions (id, text in French and English, required). Since SPP-037 also up to twelve services (short id used in links, name, its tag) and one language written by the owner (name, code, texts of the page). No row until the owner changes the default form |
+| `request` | recipient name, token (readable, because the owner sends the same link again as a reminder, and it only opens the name beside it), sent, opened and answered at, testimonial, id of the service asked about (SPP-037). For reminders: email (erased when none is left to send), language, first and second reminder at, why and when they ended. Phone, only to open the owner's WhatsApp, erased with the answer |
 | `reminder_refusal` | fingerprint of a mailbox (half a SHA-256), refused at. No `workspace_id`, because a refusal counts for every business. The application can only ask about one address |
 | `testimonial` | proof type, status, rating (1–5 or empty), language, author name, role, company, email, submission key, submitted, decided and withdrawn at |
 | `testimonial_answer` | question text as shown, answer text, position |
+| `wording` | one per testimonial that was ever corrected or shortened: corrected, agreed and proposed texts, chosen sentences by number, when the author refused or asked for their own words. The answers themselves are never changed |
 | `tag`, `testimonial_tag` | name (unique per workspace, ignoring capitals); which testimonial has which tag. Private to the owner, never in a snapshot |
 | `consent_record` | purposes, wording version, language, given at, withdrawn at |
+| `import_record` | testimonial, source, written on, imported at and by, the owner's declaration word for word with its version and language. Takes the place of a consent record and is never presented as one |
 | `manage_token` | testimonial, token hash, last used at |
 | `photo` | testimonial (empty until sent), dimensions, uploaded at. The file's key is made from the ids |
 | `recording` | testimonial (empty until sent), length in seconds, uploaded at. An MP3 of at most two minutes, about 600 KB. The file's key is made from the ids |
@@ -141,6 +144,9 @@ erDiagram
 | `widget_item` | widget, testimonial, position |
 | `report` | page (form or public page), reason, details, reporter email, announced and closed at. The application can add one but not read its details or email |
 | `operator_action` | operator name, action, target, note, time. Only the operator's commands can read or add |
+| `subscription` | one per workspace that ever paid: plan, paid until, what invoices say about the buyer |
+| `payment` | key made by the page, plan, months, amount, method, phone (erased when it ends), its last two digits, status, the provider's reference |
+| `invoice` | number without gaps in a year, and a copy of everything it says. It has no link to the workspace, because it outlives it |
 | `audit_event` | actor, action, target, time. No testimonial text |
 | `outbox` | type, payload identifiers, attempts, next attempt, completed at |
 
@@ -247,11 +253,31 @@ As built on 2026-12-30: the private link is `/m#t=…`. The author's own device 
 - It has no framework, cookies, storage, visitor identifiers or calls to the API. All content is inserted as text, and links accept only `https`.
 - On any error it draws nothing and stays silent, so the host page is never damaged.
 - It reserves space from the layout settings to limit page jumps, and loads images only when near the screen.
-- Views come from aggregated CDN request counts, not from tracking people. As built on 2026-12-30, until there is a CDN: the API adds up openings in memory and writes daily totals per business every 10 seconds (`measurement.daily_counts`). The application can add to them and read totals over all businesses, not single rows.
+- Views come from aggregated CDN request counts, not from tracking people. As built on 2026-12-30, until there is a CDN: the API adds up openings in memory and writes daily totals per business every 10 seconds (`measurement.daily_counts`). The application can add to them, read totals over all businesses and, since SPP-033, the days of the business that is signed in, but not the table itself. That story also counts forms that someone began to fill in.
 
 As built on 2026-12-30: the snapshot is a row in the database (`display.snapshots`), written in one transaction, so an old job can never overwrite a newer one. The wall at `/t/{slug}` reads it through the API, which keeps the answer in memory for 60 seconds. The wall adds the brand itself. When widgets are built, the CDN caches the same data. Each item also carries the language of the author's words, which screen readers need, and leaves out `id` and `photo` until a feature needs them. With SPP-030 an item can also have `recording` (`url`, `seconds`), and then `answers` may be empty. A check every 30 seconds publishes any snapshot that differs from what is approved.
 
 As built on 2026-12-30 for widgets: `/s/{publicId}.json` is answered by the API from published copies only. A widget that shows the newest ones reads the wall's snapshot; one with picked testimonials keeps its own copy, written in the same transaction. The public fields are the same as the wall's, so nothing new becomes public. The file has `schema`, `layout`, `theme` (`mode`, `accent`, `font`), `language`, `autoplay`, `site` and `items`; items carry `language` and no `id`. Fields the owner hides are not sent. Without a CDN in front, widgets do not yet keep working when the API is down (NFR-004). Nothing is reserved before the file arrives, because the code on the website does not know the layout; the script loads 800 px ahead of the visitor instead.
+
+As built on 2026-12-31 (SPP-034): the layout `badge` sends an empty `items` and a `badge` with `count`, `business`, `page` and up to five `people` (`name`, `photo`), all of them already public on the wall. It never carries ratings, and imported testimonials do not count. One approved testimonial can have a link, `/v/{id}`, kept in `display.shared_links`. It is not a snapshot: each visit looks up whether the testimonial is still approved, so it ends at once. Its preview picture, `/v/{id}/picture`, may be kept for four minutes. The form can be shown inside the owner's website at `/c/{slug}/embed`, in a frame. Only the websites in `accounts.workspaces.form_sites` may show it (`frame-ancestors`); every other page refuses all frames. The widget script only sets the frame's height.
+
+As built on 2026-12-31 (SPP-038): `answers` holds what is shown, corrected and shortened. When that is an excerpt, `full` holds the whole text, and the page or widget must say "Extrait" or "Excerpt" and offer it. One method (`Shown`) decides this for the wall, the widget, the link, its picture and the export, so they cannot differ.
+
+As built on 2026-12-31 (SPP-036): a sixth module, Billing. The public sees the approved testimonials that were approved first, up to the plan's limit. The same method decides this for the wall, widgets, links, photos and recordings, and the check every 30 seconds also publishes snapshots whose plan has ended. `branded` says whether to show our link. A provider's message is never believed: it only makes us ask the provider, and the worker asks too while a payment waits. Without a provider nothing is sold and nothing is limited.
+
+As built on 2027-01-01 (SPP-040): no new tables. `accounts.users` gains `name`; `accounts.workspaces` gains `website`, `whatsapp`, `town`, `wall_listed`, `new_testimonials` (at once, daily, never), `withdrawal_emails` and `weekly_summary`. The daily email and the weekly summary are outbox jobs with a fixed identity per period, so they are queued only once. `GET /v1/me/data` builds the account's file when asked and stores nothing. Every configuration key is described in one list (`SettingsCheck`); in production the API and the worker refuse to start while one is missing or wrong.
+
+As built on 2027-01-01 (SPP-041): three new tables that belong to a person, so no row policy covers them and every query names the user. `accounts.sessions` has one row for each signed-in browser; the cookie names it, and every request looks it up. `accounts.security_events` keeps 90 days of activity. `accounts.two_steps` holds the encrypted secret and the fingerprints of the recovery codes. `accounts.users` gains `pending_email`. The Data Protection keys in the database are encrypted with `Keys:Secret`, which is only on the server.
+
+As built on 2027-01-01 (SPP-042): `accounts.platform_settings` is a single row with what counts for everybody, today `require_two_step`. `accounts.administrators` names who may change it; the application's database role can only read that table, and the operator's command on the server fills it. `/v1/admin/…` answers 404 to everybody else. The check that an open session has its second step is part of the lookup of the session, so the decision counts from the next request. `two_steps` gains `next_secret`, for moving to another phone.
+
+As built on 2027-01-01 (SPP-043): a seventh module, Quiz, which belongs to no business. `quiz.participants` holds one row for each address, with its latest answers, when they agreed to tips, and when the score was sent. `quiz.departures` holds only fingerprints of addresses that want no more emails; the application's role cannot read it, and asks two database functions instead. `POST /v1/public/quiz` counts the points and gives the same kind of answer whether or not an email goes out. `/v1/admin/quiz` lists, exports and erases. The worker sends the emails and erases old addresses, and a restore repeats the erasures.
+
+As built on 2027-01-01 (SPP-044 and SPP-045): a new table, `collection.automations`, holds the owner's texts and the number of days, and is deleted with the account. `collection.requests` gains `served_on`, `ask_on` and `sent_by_us`. `accounts.workspaces` gains `ask_list_emails`.
+
+As built on 2027-01-01 (SPP-046): `collection.added_forms` holds the forms beside the main one, which keeps the business's own address and has no id. `collection.feedback` holds private feedback in a table of its own, and nothing public reads it; it is erased after 365 days. `measurement.form_counts` counts the openings of each form. A closed form answers 404 `form.closed`.
+
+As built on 2027-01-01 (SPP-048): `collection.screenshots` holds the owner's private proof of an imported testimonial. Only members of the business can open it; no public address leads to it, and it is erased with its testimonial. The browser cuts, covers and reads the picture before sending it. Photos and screenshots that are never used are erased after 24 hours.
 
 Example snapshot, which is the complete list of public fields:
 
@@ -299,6 +325,7 @@ Endpoints and error codes are listed in the [[Social Proof Platform - API Style 
 | Object storage or CDN down | Widgets draw nothing; photos missing | External probe on a test widget | Silent failure in the script; old copy served for up to an hour |
 | Email provider down | No notifications; password reset delayed | Failed job rate | Retries; the dashboard still shows new testimonials |
 | Bad widget release | Broken display on every customer's site | Test widget on real site builders | Release to our own site first; one-step return to the previous file |
+| Payment provider down | Nobody can pay; plans keep running, with 14 days of grace | Failed or waiting payments | The worker keeps asking; the operator can enter a payment by hand |
 | Junk flood on one form | Owner's inbox fills | Submissions per form | Limits per form; challenge; pause the form |
 | Wrong workspace set in code | Possible data leak | Isolation suite | Database policy refuses the query |
 

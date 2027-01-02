@@ -19,7 +19,7 @@ Authors stay in control and abuse can be stopped.
 
 ## Requirements covered
 
-FR-015, FR-050, FR-051, NFR-007 in [[Social Proof Platform - PRD|the PRD]]
+FR-015, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, NFR-007 in [[Social Proof Platform - PRD|the PRD]]
 
 ## Stories
 

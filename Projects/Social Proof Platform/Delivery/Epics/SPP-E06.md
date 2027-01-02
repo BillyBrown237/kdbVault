@@ -19,7 +19,7 @@ Approved testimonials appear on the owner's site quickly and safely.
 
 ## Requirements covered
 
-FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, NFR-001, NFR-004, NFR-006, NFR-008, NFR-010 in [[Social Proof Platform - PRD|the PRD]]
+FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-047, FR-048, FR-049, NFR-001, NFR-004, NFR-006, NFR-008, NFR-010 in [[Social Proof Platform - PRD|the PRD]]
 
 ## Stories
 

@@ -5,7 +5,7 @@ status: draft
 version: 0.3
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [social-proof-platform, standard]
 ---
 # Social Proof Platform - API Style Guide
@@ -46,6 +46,10 @@ tags: [social-proof-platform, standard]
 | `form.inactive` | 410 | The collection page is closed |
 | `testimonial.invalid-transition` | 409 | The action is not allowed from the current state |
 | `testimonial.withdrawn` | 409 | The author has withdrawn it; it cannot be published |
+| `correction.needs-author` | 409 | More than spelling changes; send again with `askAuthor` to ask the author |
+| `correction.no-author` | 409 | The same for an imported testimonial, whose author has no private page |
+| `correction.too-much` | 409 | This is rewriting, which is never allowed |
+| `correction.kept` | 409 | The author wants exactly their own words |
 | `consent.required` | 400 | Permission was not given |
 | `consent.outdated` | 409 | The wording changed while the page was open; show the new wording |
 | `form.outdated` | 409 | The business changed its questions while the page was open; show the new ones |
@@ -57,10 +61,24 @@ tags: [social-proof-platform, standard]
 | `recording.too-large` | 413 | Over 1 MB |
 | `recording.unsupported` | 415 | Not an MP3 of the kind the page makes, or longer than two minutes |
 | `widget.modified` | 412 | Someone else changed the widget since the owner loaded it |
+| `testimonial.not-approved` | 409 | Only an approved testimonial can have a link |
 | `widget.too-many` | 409 | The business already has 20 widgets |
+| `request.phone-invalid` | 400 | Not a complete phone number: 9 digits for Cameroon, otherwise + and the country code |
+| `import.declaration-required` | 400 | The owner did not tick the declaration |
+| `import.declaration-outdated` | 409 | Its text changed; check the file again and show the new one |
+| `import.limited` | 429 | More than 2,000 testimonials imported in a day |
 | `tag.exists` | 409 | The business already has a tag with this name; capitals make no difference |
 | `tag.too-many` | 409 | The business already has 50 tags |
 | `resource.modified` | 412 | Someone changed it since it was loaded |
+| `billing.closed` | 409 | Nothing is sold, because no payment provider is set up |
+| `payment.phone-invalid` | 400 | Not a mobile number of Cameroon |
+| `payment.limited` | 429 | Too many attempts for this number or business in an hour |
+| `payment.in-progress` | 409 | Another payment of this business still waits for the phone |
+| `payment.notice-refused` | 401 | A message about a payment without the provider's signature |
+| `payment.not-checked` | 503 | The provider could not be asked now; it should send its message again |
+| `plan.smaller` | 409 | A bigger plan is still paid for |
+| `plan.far-ahead` | 409 | The plan would be paid for more than a year ahead |
+| `workspace.suspended` | 409 | A suspended business cannot pay |
 | `media.unsupported` | 415 | Not an accepted image |
 | `media.too-large` | 413 | Over 5 MB |
 | `submission.refused` | 403 | It looks automated: the hidden field was filled in, or it was sent within 3 seconds |
@@ -89,8 +107,13 @@ These serve our own front end in M1. A public API is planned for M3.
 | `POST /v1/me/delete` | Delete the account with its business; the password is in the body, so this is a `POST` | FR-004 |
 | `GET /v1/workspaces/{id}/onboarding` | Which steps of the new owner's guide are done, found out from what was really done | FR-022 |
 | `POST /v1/workspaces/{id}/onboarding/link-shared`, `/page-shared` | The owner copied or sent an address. Only the first time is noted | FR-022 |
-| `GET, PUT /v1/form` | Read or replace the business's one form. `If-Match` carries its `revision` | FR-010, FR-011 |
+| `GET, POST /v1/forms`, `GET, PUT, DELETE /v1/forms/{id}`, `POST /v1/forms/{id}/close`, `/open` | The business's forms. The main one has the id `main` and can be neither closed nor deleted. `If-Match` carries the `revision` (SPP-046; `/v1/form` before) | FR-010, FR-011, FR-038 |
 | `GET, POST /v1/requests`, `DELETE /v1/requests/{id}` | List (`?status=created`, `opened` or `answered`), create or forget named requests | FR-021 |
+| `POST /v1/requests/list/check`, `POST /v1/requests/list` | Read a list of up to 200 customers; prepare a link for each. Repeating it asks nobody twice | Capability 19 |
+| `GET /v1/requests/unsent` | Requests whose message the owner has not sent yet | Capability 19 |
+| `POST /v1/testimonials/import/check`, `POST /v1/testimonials/import` | Read up to 500 lines and say what is wrong; add them, all or none. Repeating it adds nothing | Capability 28 |
+| `POST /v1/testimonials/import/one`, `/import/photos`, `/import/screenshots` | Add one by hand or from a screenshot; its pictures are uploaded first (SPP-048) | FR-081 |
+| `GET /v1/workspaces/{id}/screenshots/{id}` | A screenshot, for members of the business only | FR-081 |
 | `GET /v1/testimonials?status=&tag=&rating=&language=` | Inbox. `tag` is an id or `none`, `rating` is 1 to 5 or `none`. The counts per status follow the other filters | FR-030, capability 36 |
 | `GET, POST /v1/tags`, `PATCH, DELETE /v1/tags/{id}` | The business's private tags, each with how many testimonials have it | Capability 34 |
 | `PUT /v1/testimonials/{id}/tags` | Replace all tags of a testimonial: `ids` of known ones, `names` of new ones | Capability 34 |
@@ -99,15 +122,21 @@ These serve our own front end in M1. A public API is planned for M3.
 | `POST /v1/me/password` | Change the password while signed in; other devices are signed out and an email says so | `auth.password-wrong` |
 | `GET, DELETE /v1/testimonials/{id}` | Read or delete one | FR-030 |
 | `POST /v1/testimonials/{id}/approve`, `/reject`, `/unpublish` | Decide. `If-Match` carries the `revision` from the list; repeating the same decision is harmless | FR-031 |
+| `PUT /v1/testimonials/{id}/correction` | Show corrected answers. More than spelling needs `askAuthor` and then waits. Needs `If-Match` | FR-032 |
+| `GET /v1/testimonials/{id}/sentences`, `PUT /v1/testimonials/{id}/excerpt` | The sentences of each answer; the ones to show, by number, or `null` for everything. `PUT` needs `If-Match` | FR-032 |
+| `POST /v1/public/manage/wording/agree`, `/decline`, `/keep` | The author answers a correction (with `If-Match`), or asks for exactly their own words | FR-032 |
 | `GET /v1/workspaces/{id}/photos/{photoId}` | A testimonial's photo, for its own business only | FR-013 |
 | `GET /v1/workspaces/{id}/recordings/{recordingId}` | A testimonial's voice recording, for its own business only | SPP-030 |
 | `GET /v1/testimonials/export?language=` | Every testimonial as CSV for Excel: `;` between cells in French, `,` in English. Statuses are included by name, so withdrawn ones stay out | FR-034 |
 | `GET, POST /v1/widgets`, `GET, PUT, DELETE /v1/widgets/{id}` | Manage widgets. `PUT` replaces all settings and needs `If-Match` | FR-041 to FR-043 |
 | `GET /v1/testimonials/by-id?id=…&id=…` | Up to 50 testimonials by id, for the ones picked in a widget | FR-042 |
+| `GET /v1/billing`, `PUT /v1/billing/details` | The plan, its limit and what each plan costs now; what invoices say about the buyer | FR-070 to FR-074 |
+| `GET, POST /v1/billing/payments`, `GET /v1/billing/payments/{id}`, `POST …/{id}/cancel` | List, start, follow or stop waiting for a payment. The page makes the `key`, so repeating asks for the money once | FR-070 |
+| `GET /v1/billing/invoices/{id}` | One invoice, with the payment's id | FR-073 |
 
 A user with several workspaces names the active one in an `X-Workspace-Id` header, which the API checks against their memberships.
 
-There is deliberately no endpoint that changes an author's words (FR-032).
+There is deliberately no endpoint that changes an author's words (FR-032). A testimonial's `answers` are always the original; `wording` says how it is shown (`shown`, `full`, `corrected`, `proposed`, `declined`, `kept`).
 
 **Public pages (no account)**
 
@@ -124,6 +153,7 @@ There is deliberately no endpoint that changes an author's words (FR-032).
 | `GET /v1/public/walls/{slug}` | Brand and up to 100 approved testimonials for the wall, kept in memory for 60 seconds. 404 when switched off (`PATCH /v1/workspaces/{id}` with `wallEnabled`) | FR-040 |
 | `GET /v1/public/walls/{slug}/recordings/{recordingId}` | A voice recording on the wall, only while its testimonial is approved | SPP-030 |
 | `POST /v1/public/reports` | Report a page: `page` (`form` or `wall`), `slug`, `reason` (`fake`, `mine`, `offensive`, `illegal`, `other`), optional `details` and `email` | FR-050 |
+| `POST /v1/public/payments/notice` | The payment provider says that something happened. It only makes us ask how the payment stands | FR-070 |
 
 **Static files (CDN)**
 

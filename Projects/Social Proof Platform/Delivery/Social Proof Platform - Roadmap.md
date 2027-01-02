@@ -2,10 +2,10 @@
 type: roadmap
 project: "[[Social Proof Platform]]"
 status: draft
-version: 0.2
+version: 0.3
 owner: Aniki
 created: 2026-11-04
-updated: 2026-12-29
+updated: 2027-01-01
 tags: [social-proof-platform, roadmap]
 ---
 # Social Proof Platform - Roadmap
@@ -57,10 +57,18 @@ tags: [social-proof-platform, roadmap]
 **In parallel, because they take time:** start Meta Business verification; collect French, English and Pidgin voice samples and test transcription.
 
 ### M2 · Paid launch
-**Goal:** the first paying customers. Voice notes with transcription, reminders, tags, plans, Mobile Money and cards. Stories are written after the beta.
+**Goal:** the first paying customers. Voice notes with transcription, reminders, tags, plans, Mobile Money and cards. Stories are written after the beta. Plans and Mobile Money: [[SPP-E09]].
 
 ### M3 · Reach
-**Goal:** more ways in and larger customers. WhatsApp inbound, video, imports, teams and a public API. Not designed yet.
+**Goal:** more ways in and larger customers. WhatsApp inbound, video, imports, teams, a public API and connecting a business's payments. Not designed yet.
+
+**Connect your payments** (future version, asked for by Dexter on 2027-01-01): when a customer pays through the business's Mobile Money provider, the app can ask that customer for a testimonial. Money sent to a personal number stays invisible to the app. Before the design:
+
+- Ask 5 to 10 target businesses how they are paid.
+- Ask Notch Pay and Tranzak for read-only access. Their documentation looks like the best fit, but nothing was tested with a real account.
+- Ask the lawyer whether contact details from a payment may be used for this.
+
+What each provider sends is in [Our app compared with Senja](https://claude.ai/artifact/JEzf2Y2RhNXaQmEEY1q23t).
 
 ## 2. Sizing and calendar
 
@@ -80,3 +88,4 @@ Interviews, legal review and the beta itself are not included.
 | --- | --- | --- |
 | 0.1 | 2026-11-04 | First draft (template) |
 | 0.2 | 2026-12-29 | First full draft, written for the owner's review |
+| 0.3 | 2027-01-01 | Added "Connect your payments" to M3, as a future version |

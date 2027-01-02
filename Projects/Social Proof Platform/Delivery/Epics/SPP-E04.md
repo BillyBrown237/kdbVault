@@ -19,7 +19,7 @@ A new owner reaches a first testimonial without help.
 
 ## Requirements covered
 
-FR-020, FR-021, FR-022, FR-024 in [[Social Proof Platform - PRD|the PRD]]
+FR-020, FR-021, FR-022, FR-024, FR-025, FR-026, FR-029, FR-080, FR-081 in [[Social Proof Platform - PRD|the PRD]]
 
 ## Stories
 

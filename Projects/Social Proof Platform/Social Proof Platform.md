@@ -26,9 +26,9 @@ A testimonial and social-proof platform, built in Africa for businesses worldwid
 | Area | Document | Status |
 | --- | --- | --- |
 | Strategy | [[Social Proof Platform - PRFAQ\|PRFAQ]] | **Blank template** |
-| Strategy | [[Social Proof Platform - Competitor Research\|Competitor Research]] (**the list of 204 features**, with sources) | Draft |
-| Product | [[Social Proof Platform - PRD\|PRD]] (goals, users, journeys, FR and NFR requirements, metrics) | Draft, to review, v0.3 |
-| Product | [[Social Proof Platform - Capability Map\|Capability Map]] (**the same 204 features sorted** into M1, M2, M3, later or no) | Draft, to review |
+| Strategy | [[Social Proof Platform - Competitor Research\|Competitor Research]] (**the list of 211 items**, with sources) | Draft |
+| Product | [[Social Proof Platform - PRD\|PRD]] (goals, users, journeys, FR and NFR requirements, metrics) | Draft, to review, v0.15 |
+| Product | [[Social Proof Platform - Capability Map\|Capability Map]] (**the same 211 items sorted** into M1, M2, M3, later or no) | Draft, to review |
 | Product | [[Social Proof Platform - Glossary\|Glossary]] | Draft, to review |
 | Design | [[Social Proof Platform - DD-001 System Architecture\|DD-001 System Architecture]] | Draft, to review |
 | Decisions | [[Social Proof Platform - Decision Log\|Decision Log]] (11 decisions) | All accepted |
@@ -44,8 +44,8 @@ A testimonial and social-proof platform, built in Africa for businesses worldwid
 | Engineering | [[Social Proof Platform - Test Strategy\|Test Strategy]] | Draft, to review |
 | Delivery | [[Social Proof Platform - Roadmap\|Roadmap]] | Draft, to review |
 | Delivery | [[Social Proof Platform - Risk Register\|Risk Register]] (12 risks) | Draft, to review |
-| Delivery | [[Social Proof Platform - Backlog\|Backlog]] (8 epics, 32 stories, 124 points) | Live |
-| | [[SPP-E01\|E01]] Foundations · [[SPP-E02\|E02]] Accounts and workspace · [[SPP-E03\|E03]] Collection · [[SPP-E04\|E04]] Requests and onboarding · [[SPP-E05\|E05]] Review · [[SPP-E06\|E06]] Display · [[SPP-E07\|E07]] Privacy and safety · [[SPP-E08\|E08]] Beta readiness | In progress |
+| Delivery | [[Social Proof Platform - Backlog\|Backlog]] (9 epics, 48 stories, 242 points) | Live |
+| | [[SPP-E01\|E01]] Foundations · [[SPP-E02\|E02]] Accounts and workspace · [[SPP-E03\|E03]] Collection · [[SPP-E04\|E04]] Requests and onboarding · [[SPP-E05\|E05]] Review · [[SPP-E06\|E06]] Display · [[SPP-E07\|E07]] Privacy and safety · [[SPP-E08\|E08]] Beta readiness · [[SPP-E09\|E09]] Plans and payments | In progress |
 | Launch | [[Social Proof Platform - Production Readiness Review\|Production Readiness Review]] (2026-12-31) | Draft; result: not ready for real customers |
 | Launch | [[Social Proof Platform - Launch Plan\|Launch Plan]] | **Blank template** |
 
@@ -75,7 +75,8 @@ A testimonial and social-proof platform, built in Africa for businesses worldwid
 ### Technical groundwork
 
 - [ ] Start Meta Business verification for the WhatsApp Cloud API (it takes time)
-- [ ] Compare Mobile Money providers for Cameroon: CinetPay, Notch Pay, Flutterwave
+- [ ] Compare Mobile Money providers for Cameroon: CinetPay, Notch Pay, Flutterwave (fees of Notch Pay, Fapshi, Tranzak and pawaPay are in [[SPP-036]]; CinetPay's and Flutterwave's are still missing)
+- [ ] Decide the plans and prices, then open an account with a Mobile Money provider ([[SPP-036]])
 - [ ] Test Whisper transcription on French, English and Pidgin voice notes
 - [ ] Choose whether and with whom to turn voice notes into text, after a test on real French, English and Pidgin samples (options and prices: [[SPP-030|SPP-030 Leave a voice testimonial]])
 - [x] Draft the solution structure (ASP.NET Core + Next.js: projects, layers, main entities) (draft, 2026-12-29, to review)

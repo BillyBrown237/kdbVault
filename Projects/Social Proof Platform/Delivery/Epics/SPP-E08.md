@@ -19,7 +19,7 @@ The first version is proven safe to open to real businesses.
 
 ## Requirements covered
 
-NFR-003, NFR-004, NFR-008, NFR-009, NFR-010 in [[Social Proof Platform - PRD|the PRD]]
+FR-060, FR-061, FR-062, FR-063, NFR-003, NFR-004, NFR-008, NFR-009, NFR-010 in [[Social Proof Platform - PRD|the PRD]]
 
 ## Stories
 
